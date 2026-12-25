@@ -9,22 +9,58 @@ developmentStatus: concept
 softwareType: "standalone/other"
 description:
   en:
-    shortDescription: Template for FPSOT specification repositories.
+    shortDescription: Rules for building a Public Sector Capability as plain-Java modules and Quarkus extension blocks that a public body assembles, overrides, deploys and supports.
     longDescription: >
-      Starting point for an FPSOT specification repository. It holds the
-      layout, the Community Specification License files, and the CI that
-      checks requirement IDs, links, languages and prose.
+      The FPSOT capability specification sets how a Public Sector Capability
+      is built, assembled, deployed, released and documented. One identifier
+      names the repository, the root package, the configuration prefix, the
+      REST path segment and the database schema of a capability. Plain-Java
+      modules hold the model, the rules and the ports; Quarkus extension
+      blocks wrap them so that an application adds them with one dependency.
+      An adopter replaces a rule by one of two routes, a default that backs
+      off or a selected alternative that takes over, and any tie fails the
+      build. One bill of materials per capability imported after the Quarkus
+      core, one schema per capability, ports designed as remote so that the
+      embedded and the remote mode behave the same, a JVM artifact first with
+      native as a declared and proven option, Maven Central with a software
+      bill of materials, provenance and VEX, a dated support window per
+      release and a steward posture under the Cyber Resilience Act.
     features:
-      - Specification repository layout
+      - One identifier for the repository, package, prefix, path and schema
+      - Two override routes with build-time failure on a tie
+      - One BOM per capability imported after quarkus-bom
+      - Names that keep several capabilities apart in one application
+      - Embedded and remote modes of the same ports
+      - JVM first, native declared per module and proven in CI
+      - Release, support window and documentation rules
   fr:
-    shortDescription: Gabarit des dépôts de spécification de FPSOT.
+    shortDescription: Règles pour construire une capacité du secteur public en modules Java ordinaires et blocs d’extension Quarkus qu’un organisme public assemble, remplace, déploie et soutient.
     longDescription: >
-      Point de départ d'un dépôt de spécification de FPSOT. Il contient la
-      structure, les fichiers de la Community Specification License, et
-      l'intégration continue qui vérifie les identifiants, les liens, les
-      langues et la rédaction.
+      La spécification FPSOT sur les capacités fixe la construction,
+      l’assemblage, le déploiement, la publication et la documentation d’une
+      capacité du secteur public. Un seul identifiant nomme le dépôt, le
+      paquet racine, le préfixe de configuration, le segment de chemin REST
+      et le schéma de base de données d’une capacité. Des modules Java
+      ordinaires tiennent le modèle, les règles et les ports; des blocs
+      d’extension Quarkus les enveloppent pour qu’une application les ajoute
+      avec une dépendance. Un adoptant remplace une règle par l’une de deux
+      voies, une valeur par défaut qui s’efface ou une alternative
+      sélectionnée qui l’emporte, et toute égalité fait échouer la
+      construction. Une nomenclature par capacité importée après le cœur
+      Quarkus, un schéma par capacité, des ports conçus comme distants pour
+      que les modes intégré et distant se comportent de même, un artefact JVM
+      d’abord et le natif comme option déclarée et prouvée, Maven Central
+      avec nomenclature logicielle, provenance et VEX, une fenêtre de soutien
+      datée par version et une posture de gestionnaire selon le règlement sur
+      la cyberrésilience.
     features:
-      - Structure d'un dépôt de spécification
+      - Un identifiant pour le dépôt, le paquet, le préfixe, le chemin et le schéma
+      - Deux voies de remplacement avec échec de construction sur égalité
+      - Une BOM par capacité importée après quarkus-bom
+      - Des noms qui séparent plusieurs capacités dans une application
+      - Modes intégré et distant des mêmes ports
+      - JVM d’abord, natif déclaré par module et prouvé en intégration continue
+      - Règles de publication, de fenêtre de soutien et de documentation
 legal:
   license: Community-Spec-1.0
 maintenance:

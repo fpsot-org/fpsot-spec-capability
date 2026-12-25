@@ -1,33 +1,37 @@
-= FPSOT specification template
+= FPSOT capability specification
 
-This repository is the starting point for an FPSOT specification.
-Create a new repository from it, then replace this text.
-
-== Start a specification
-
-. Set `SPEC_PREFIX` in `.github/workflows/ci.yml` to the three-letter prefix of the requirement IDs.
-. Replace the titles in `spec/`, `docs/antora.yml`, `publiccode.yml`, `AGENTS.md`, `NOTICE` and `skill/SKILL.md`.
-. Replace the example requirement TPL-001 and the example row in `jurisdictions/baseline.yaml`.
-. List each spec page in `spec/<lang>/book.adoc`. The glossary stays the last include.
-
-Each page ends with a document history.
-Each guide page sets `:page-type:` to tutorial, how-to, reference or explanation.
-Write abbreviations and defined terms as `{abbr-…}` and `{term-…}` from the term base of `fpsot-spec-writing`.
-Write English in US spelling.
-Each page that cites outside sources ends with a References section, right before its document history.
-Each code block names its language, such as `[source,text]` or `[source,plantuml]`.
-The continuous integration writes `_fpsot-terms.adoc`, the glossaries and the comparison pages. Git ignores them.
+Rules for building a Public Sector Capability, `fpsot-psc-<id>`: plain-Java modules for the model, the rules and the ports, and Quarkus extension blocks that a public body assembles into its own application or runs as a separate service.
+One identifier names the repository, the root package, the configuration prefix, the REST path segment and the database schema.
+An adopter replaces a rule by one of two routes, and any tie fails the build.
+One bill of materials per capability, one schema per capability, ports designed as remote, a JVM artifact first with native as a declared and proven option, Maven Central with a software bill of materials, provenance and VEX, a dated support window per release.
+Every answer to a question of assembly comes from the Quarkus build, never from a deployment.
+Version 0.1 is a draft.
 
 == Implement this spec
 
 Read the normative text in `spec/en/` or `spec/fr/`.
-Each requirement has an ID, such as `XYZ-001`.
-Check your implementation against every requirement.
+Each requirement has an ID from `CAP-001` to `CAP-904`.
+
+* Define the capability by one id, declare its conformance classes `core`, `service` and `deployable`, state its GovStack alignment, and let no build read a manifest (CAP-001 to CAP-008).
+* Lay out one Maven reactor with the fixed module kinds, keep the plain-Java modules free of framework imports, own one root package, fill the extension descriptor and provide the Quarkus capability name (CAP-100 to CAP-110).
+* Expose each default rule as a `@DefaultBean`, accept the two override routes, fail the build on a tie or a missing provider, classify every public type as provider or consumer, and prove it with a `QuarkusExtensionTest` (CAP-200 to CAP-208).
+* Publish a BOM that imports `quarkus-bom`, keep the modules in lockstep, pass the Enforcer rules, target the current Quarkus LTS stream and ship a reference assembly (CAP-300 to CAP-309).
+* Keep two capabilities apart with one schema, one path prefix, one OpenAPI document, one configuration prefix, owned qualifiers and owned events (CAP-400 to CAP-410).
+* Design every port as remote, select the mode by a build property, ship the client, mark idempotency and test both modes (CAP-500 to CAP-506).
+* Ship a `fast-jar`, declare and prove native support per module, pin the builder and the base image by digest, sign the image (CAP-600 to CAP-609).
+* Release to Maven Central with SBOM, provenance, VEX and reproducible jars, name the Quarkus stream of each release, publish the steward policy, deprecate over two minors (CAP-700 to CAP-708).
+* Document the capability: README with the module matrix, changelog, security policy, Antora docs with the extension points, Javadoc, `publiccode.yml`, both languages (CAP-800 to CAP-807).
+* Run the conformance suite against the reference assembly, tag the scenarios by rule, test the composition with a second capability (CAP-900 to CAP-904).
+* Run `bash examples/test-examples.sh` to check the example files, after `pip install --require-hashes -r examples/requirements.txt`, and `bash model/test-model.sh` to check the model with the LinkML tools of `model/requirements.txt`.
 
 == Adopt this spec
 
-Read the guides in `docs/modules/en/pages/` or `docs/modules/fr/pages/`.
-They explain what the spec gives your organization and how to require it.
+Read the guide in `docs/modules/en/pages/index.adoc` or `docs/modules/fr/pages/index.adoc`.
+It takes a body from two capabilities on Maven Central to one application that runs both, with the synthetic example of `examples/`.
+A request for proposals can require a capability to claim a conformance class of this specification and to name its Quarkus stream.
+The comparison data in `jurisdictions/` shows the support windows, the steward posture, the reuse duties, the language duties and the licenses for Canada, Québec and France, with the acts of the European Union in the baseline.
+The page `questions-for-counsel.adoc` is informative and lists the legal questions that a lawyer must settle.
+This specification is not legal advice.
 
 == Layout
 
@@ -36,10 +40,19 @@ They explain what the spec gives your organization and how to require it.
 | Folder | Content
 
 | `spec/`
-| Normative text, in English and French. `book.adoc` joins the pages into one book.
+| Normative text, in English and French. `book.adoc` joins the pages into one book, published as PDF with each release.
 
 | `docs/`
 | Guides, in the Antora folder layout.
+
+| `model/`
+| The LinkML model of the documentation data that a capability publishes, its generated JSON Schema and SHACL shapes, an unchanged copy of the data types model, valid and invalid examples and their test.
+
+| `support/`
+| The Quarkus streams that the pages name, with their dates and sources.
+
+| `examples/`
+| Synthetic POM fragments, an extension descriptor, an `application.properties`, an ArchUnit test, an override test, native metadata, a migration, a `publiccode.yml`, scenarios in English and French, the check script, its test and the broken copies.
 
 | `skill/`
 | The agent skill: a short summary that cites requirement IDs.
@@ -48,10 +61,10 @@ They explain what the spec gives your organization and how to require it.
 | Machine-checkable rules.
 
 | `diagrams/`
-| PlantUML sources and their rendered SVG files.
+| PlantUML sources of the module kinds, the override precedence, the deployment modes and the assembly pipeline, with their rendered SVG files.
 
 | `jurisdictions/`
-| Comparison data per jurisdiction. `baseline.yaml` lists the compared requirements.
+| Comparison data: support windows, steward posture, reuse, languages and licenses per jurisdiction.
 |===
 
 == License

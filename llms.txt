@@ -1,0 +1,33 @@
+# FPSOT capability specification
+
+> The rules for building a Public Sector Capability, `fpsot-psc-<id>`: plain-Java modules for the model, the rules and the ports, Quarkus extension blocks that a public body assembles into its own application or runs as a separate service, and the contract that lets a body replace one rule without forking the rest. One identifier names the repository, the root package, the configuration prefix, the REST path segment and the database schema. Two override routes, one failure mode: a default backs off, a selected alternative takes over, and any tie fails the build. One BOM per capability imported after `quarkus-bom`, one schema per capability, ports designed as remote, JVM first with native as a declared and proven option, Maven Central with SBOM, provenance and VEX, a dated support window per release and a steward posture under the Cyber Resilience Act. Layer 1, prefix CAP.
+
+## Specification
+
+- [Overview](spec/en/index.adoc): what a capability is, roles, conformance classes, GovStack alignment, the French term, no manifest; CAP-001 to CAP-008.
+- [Modules](spec/en/modules.adoc): module kinds and suffixes, import boundaries, root package, discovery, the extension descriptor, capability names; CAP-100 to CAP-110.
+- [Override](spec/en/override.adoc): the two routes, precedence, ties, missing providers, chains, modes, provider and consumer types, the test; CAP-200 to CAP-208.
+- [Assembly](spec/en/assembly.adoc): the BOM, lockstep, import order, Enforcer rules, optional dependencies, streams, Maven 4, the platform BOM, the reference assembly; CAP-300 to CAP-309.
+- [Collisions](spec/en/collisions.adoc): migrations, schema, HTTP root, OpenAPI documents, endpoints, port 9000, configuration prefix, qualifiers, events, outbox; CAP-400 to CAP-410.
+- [Embedded and remote](spec/en/embedded-and-remote.adoc): ports as remote, the mode property, the client, idempotency, proto, tests in both modes; CAP-500 to CAP-506.
+- [Packaging](spec/en/packaging.adoc): fast-jar, AOT cache, native opt-in and declaration, metadata, the builder, the build record, container images, probes, rule engines; CAP-600 to CAP-609.
+- [Release and support](spec/en/release-and-support.adoc): Maven Central, SBOM, provenance and VEX, reproducible jars, the support window, the steward policy, deprecation; CAP-700 to CAP-708.
+- [Documentation](spec/en/documentation.adoc): README, changelog, security policy, Antora docs, Javadoc, publiccode.yml, languages; CAP-800 to CAP-807.
+- [Conformance](spec/en/conformance.adoc): the suite, Gherkin, the composition test, the proof of concept, the support matrix; CAP-900 to CAP-904.
+- [Questions for counsel](spec/en/questions-for-counsel.adoc): informative, not legal advice.
+- [Comparison](spec/en/comparison.adoc): informative; business capability, packaged business capability, building block, interoperability solution, Public Sector Capability.
+
+## Model, data and examples
+
+- [LinkML model](model/capability.yaml), its [JSON Schema](model/capability.schema.json) and [SHACL shapes](model/capability.shacl.ttl), with [valid](model/examples/valid/) and [invalid](model/examples/invalid/) examples
+- [Quarkus streams](support/quarkus-streams.yaml)
+- [Comparison data](jurisdictions/)
+- Examples: [parent POM](examples/pom-psc-parent.xml), [BOM](examples/pom-bom.xml), [runtime POM](examples/pom-runtime.xml), [adopter POM](examples/pom-adopter.xml), [extension descriptor](examples/quarkus-extension.yaml), [application.properties](examples/application.properties), [ArchUnit test](examples/ArchitectureTest.java), [override test](examples/OverrideTest.java), [native metadata](examples/reachability-metadata.json), [migration](examples/db/migration/example/V001__license.sql)
+- [Scenarios](examples/features/en/capability.feature)
+- Diagrams: [module kinds](diagrams/module-kinds-en.puml), [override precedence](diagrams/override-precedence-en.puml), [deployment modes](diagrams/deployment-modes-en.puml), [assembly pipeline](diagrams/assembly-pipeline-en.puml)
+- [How-to guide: assemble two capabilities](docs/modules/en/pages/index.adoc)
+
+## Optional
+
+- [Agent skill](skill/SKILL.md)
+- [Français](spec/fr/index.adoc)
