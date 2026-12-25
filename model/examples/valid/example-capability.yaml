@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The descriptor of the synthetic capability "example" at release 1.2.0, claiming every class
+# and both modes (CAP-003, CAP-501). Documentation data only; no build reads it (CAP-008).
+id: example
+title: {en: Example capability, fr: Capacité exemple}
+function: {en: Register and renew a fictional license of a public body, fr: Inscrire et renouveler un permis fictif d’un organisme public}
+specificationVersion: 1.2.0
+conformanceClasses: [core, service, deployable]
+deploymentModes: [embedded, remote]
+govstackBuildingBlock: registration
+govstackAlignmentMode: remote
+quarkusStream: "3.40"
+fullSupportEnd: "2027-09-30"
+securityFixesEnd: "2031-06-30"
+repositoryUrl: https://example.org/fpsot/fpsot-psc-example
+modules:
+  - {kind: model, artifactId: fpsot-psc-example-model, status: stable, nativeSince: 1.0.0}
+  - {kind: rules, artifactId: fpsot-psc-example-rules, status: stable, nativeSince: 1.0.0}
+  - {kind: api, artifactId: fpsot-psc-example-api, status: stable, nativeSince: 1.0.0}
+  - {kind: runtime, artifactId: fpsot-psc-example-runtime, status: stable, nativeSince: 1.0.0}
+  - {kind: deployment, artifactId: fpsot-psc-example-deployment, status: stable, nativeSince: 1.0.0}
+  - {kind: client, artifactId: fpsot-psc-example-client, status: preview, nativeSince: 1.1.0}
+  - {kind: bom, artifactId: fpsot-psc-example-bom, status: stable, jvmOnly: true}
+  - {kind: app, artifactId: fpsot-psc-example-app, status: stable, nativeSince: 1.0.0}
+  - {kind: adapter, artifactId: fpsot-psc-example-adapter-govstack, status: experimental, jvmOnly: true}
+providerTypes:
+  - {typeName: org.fpsot.psc.example.rules.RenewalEligibility, kind: provider, since: 1.0.0, module: fpsot-psc-example-rules}
+  - {typeName: org.fpsot.psc.example.api.LicensePort, kind: provider, since: 1.0.0, module: fpsot-psc-example-api}
+  - {typeName: org.fpsot.psc.example.api.LicenseView, kind: consumer, since: 1.0.0, module: fpsot-psc-example-api}
+supportMatrix:
+  - {artifactId: fpsot-psc-example-runtime, quarkusStream: "3.40", jvm: true, native: true, architectures: [amd64], release: 1.2.0}
+  - {artifactId: fpsot-psc-example-client, quarkusStream: "3.40", jvm: true, native: true, architectures: [amd64], release: 1.2.0}
+  - {artifactId: fpsot-psc-example-adapter-govstack, quarkusStream: "3.40", jvm: true, native: false, architectures: [amd64, arm64], release: 1.2.0}

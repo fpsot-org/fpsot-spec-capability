@@ -1,0 +1,890 @@
+{
+    "$defs": {
+        "Any": {
+            "additionalProperties": true,
+            "description": "Any JSON value: a string, a number, a boolean, an object or a list. Used only where the type of a value depends on another field, such as a fact or a parameter. DAT-090.",
+            "title": "Any",
+            "type": [
+                "null",
+                "boolean",
+                "object",
+                "number",
+                "string"
+            ]
+        },
+        "CapabilityDescriptor": {
+            "additionalProperties": false,
+            "description": "The documentation data that one capability publishes about one release of itself. A build never reads it. CAP-003, CAP-004, CAP-008, CAP-703.",
+            "properties": {
+                "conformanceClasses": {
+                    "description": "The conformance classes that the release claims, in order. A claim of service includes core, and a claim of deployable includes service. CAP-003.",
+                    "items": {
+                        "$ref": "#/$defs/ConformanceClass"
+                    },
+                    "type": "array"
+                },
+                "deploymentModes": {
+                    "description": "The deployment modes that the release supports and tests. CAP-501, CAP-505.",
+                    "items": {
+                        "$ref": "#/$defs/DeploymentMode"
+                    },
+                    "type": "array"
+                },
+                "fullSupportEnd": {
+                    "description": "The last day of full support of the release, no later than the end date of its Quarkus stream. CAP-703.",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                    "type": "string"
+                },
+                "function": {
+                    "$ref": "#/$defs/MultilingualText",
+                    "description": "The one public-sector function that the capability covers, in English and French. CAP-001."
+                },
+                "govstackAlignmentMode": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/DeploymentMode"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ],
+                    "description": "The deployment mode in which the alignment statement holds. Never a claim of GovStack compliance. CAP-004."
+                },
+                "govstackBuildingBlock": {
+                    "description": "The GovStack building block that the capability aligns with, as a lowercase code such as registration, or absent when it aligns with none. CAP-004.",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "description": "The capability id, such as example. CAP-001.",
+                    "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                    "type": "string"
+                },
+                "modules": {
+                    "description": "Every module of the release, one entry per artifact id. CAP-100, CAP-603, CAP-800.",
+                    "items": {
+                        "$ref": "#/$defs/ModuleEntry"
+                    },
+                    "type": "array"
+                },
+                "providerTypes": {
+                    "description": "Every public type of the release with its kind, so that an adopter knows what it may implement. CAP-207, CAP-803.",
+                    "items": {
+                        "$ref": "#/$defs/ProviderType"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "quarkusStream": {
+                    "description": "The Quarkus stream with long-term support that the release targets, such as 3.40. CAP-305, CAP-703.",
+                    "pattern": "^[1-9][0-9]*\\.[0-9]+$",
+                    "type": "string"
+                },
+                "repositoryUrl": {
+                    "description": "The address of the repository fpsot-psc-<id>. NAM-020.",
+                    "format": "uri",
+                    "type": "string"
+                },
+                "securityFixesEnd": {
+                    "description": "The last day on which the major version receives security fixes, five years after its first release when the capability makes that promise. CAP-704.",
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "specificationVersion": {
+                    "description": "The release of the capability that this descriptor describes. CAP-301.",
+                    "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+                    "type": "string"
+                },
+                "supportMatrix": {
+                    "description": "The rows of the published support matrix of the release. CAP-904.",
+                    "items": {
+                        "$ref": "#/$defs/SupportMatrixRow"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "title": {
+                    "$ref": "#/$defs/MultilingualText",
+                    "description": "The name of the capability in English and French, such as Example capability. CAP-806."
+                }
+            },
+            "required": [
+                "id",
+                "title",
+                "function",
+                "specificationVersion",
+                "conformanceClasses",
+                "deploymentModes",
+                "quarkusStream",
+                "fullSupportEnd",
+                "repositoryUrl",
+                "modules"
+            ],
+            "title": "CapabilityDescriptor",
+            "type": "object"
+        },
+        "ConformanceClass": {
+            "description": "A conformance class of the capability specification. A claim of service includes core, and a claim of deployable includes service. CAP-003.",
+            "enum": [
+                "core",
+                "service",
+                "deployable"
+            ],
+            "title": "ConformanceClass",
+            "type": "string"
+        },
+        "DateInterval": {
+            "additionalProperties": false,
+            "description": "A span between two dates. The end is excluded and may be absent. DAT-023.",
+            "properties": {
+                "end": {
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "start": {
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "start"
+            ],
+            "title": "DateInterval",
+            "type": "object"
+        },
+        "DeploymentMode": {
+            "description": "How a capability runs: inside the Quarkus application of a body, or as a separate service that the application calls over the network. CAP-501, CAP-506.",
+            "enum": [
+                "embedded",
+                "remote"
+            ],
+            "title": "DeploymentMode",
+            "type": "string"
+        },
+        "Examples": {
+            "additionalProperties": false,
+            "description": "Container used only to test the examples of this schema.",
+            "properties": {
+                "active": {
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                },
+                "actor": {
+                    "pattern": "^\\S{1,255}$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "appointment": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/ZonedLocalDateTime"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "birthDate": {
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "createdAt": {
+                    "format": "date-time",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "digest": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "fee": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/Money"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "holiday": {
+                    "pattern": "^--[0-9]{2}-[0-9]{2}$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    "type": "string"
+                },
+                "jurisdiction": {
+                    "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,3})?$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "language": {
+                    "pattern": "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "legalBasis": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/LegalSource"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "location": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/Point"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "name": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/MultilingualText"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "openingTime": {
+                    "pattern": "^[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "processingTime": {
+                    "pattern": "^P(?:[0-9]+W|(?=[0-9]|T[0-9])(?:[0-9]+Y)?(?:[0-9]+M)?(?:[0-9]+D)?(?:T(?=[0-9])(?:[0-9]+H)?(?:[0-9]+M)?(?:[0-9]+S)?)?)$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "ruleVersion": {
+                    "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "sources": {
+                    "items": {
+                        "$ref": "#/$defs/ProfileSource"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "validity": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/DateInterval"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "value": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/Any"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "visibility": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/VisibilityClass"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "id"
+            ],
+            "title": "Examples",
+            "type": "object"
+        },
+        "GeometryType": {
+            "description": "",
+            "enum": [
+                "Point"
+            ],
+            "title": "GeometryType",
+            "type": "string"
+        },
+        "InstantInterval": {
+            "additionalProperties": false,
+            "description": "A span between two instants. The end is excluded and may be absent. DAT-023.",
+            "properties": {
+                "end": {
+                    "format": "date-time",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "start": {
+                    "format": "date-time",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "start"
+            ],
+            "title": "InstantInterval",
+            "type": "object"
+        },
+        "LegalSource": {
+            "additionalProperties": false,
+            "description": "A provision of a law, a regulation, a policy or an order, by stable URI. DAT-098.",
+            "properties": {
+                "citation": {
+                    "description": "The short citation as the issuer writes it, such as SOR/2025-272, s. 105. DAT-098.",
+                    "pattern": "\\S",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "otherLanguageUris": {
+                    "description": "The URI of the same provision in each other official language. DAT-098.",
+                    "items": {
+                        "format": "uri",
+                        "type": "string"
+                    },
+                    "type": [
+                        "array",
+                        "null"
+                    ]
+                },
+                "uri": {
+                    "description": "A stable URI of the provision, down to the article or paragraph when one exists. DAT-098.",
+                    "format": "uri",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "uri"
+            ],
+            "title": "LegalSource",
+            "type": "object"
+        },
+        "ModuleEntry": {
+            "additionalProperties": false,
+            "description": "One module of a capability: its kind, its artifact id, its status and whether it supports a native image. The native values mirror the Maven properties fpsot.native.since and fpsot.native of the module. CAP-100, CAP-603.",
+            "properties": {
+                "artifactId": {
+                    "description": "The Maven artifact id of the module, such as fpsot-psc-example-rules. NAM-023, CAP-100.",
+                    "pattern": "^fpsot-psc-[a-z][a-z0-9]*(-[a-z0-9]+)*-(model|rules|api|runtime|deployment|client|bom|app|proto|adapter-[a-z0-9]+(-[a-z0-9]+)*)$",
+                    "type": "string"
+                },
+                "jvmOnly": {
+                    "description": "True when the module declares fpsot.native=jvm-only. A module has either nativeSince or jvmOnly true, never both and never neither. CAP-603.",
+                    "type": [
+                        "boolean",
+                        "null"
+                    ]
+                },
+                "kind": {
+                    "$ref": "#/$defs/ModuleKind",
+                    "description": "The kind of the module, which fixes its suffix. CAP-100."
+                },
+                "nativeSince": {
+                    "description": "The release of the capability that first supported a native image for this module, the value of the Maven property fpsot.native.since. Absent when the module is JVM only. CAP-603.",
+                    "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "status": {
+                    "$ref": "#/$defs/ModuleStatus",
+                    "description": "The maturity that the module declares. CAP-104."
+                }
+            },
+            "required": [
+                "kind",
+                "artifactId",
+                "status"
+            ],
+            "title": "ModuleEntry",
+            "type": "object"
+        },
+        "ModuleKind": {
+            "description": "The kind of a module of a capability, which fixes its artifact id suffix and its job. CAP-100.",
+            "enum": [
+                "model",
+                "rules",
+                "api",
+                "runtime",
+                "deployment",
+                "client",
+                "bom",
+                "app",
+                "proto",
+                "adapter"
+            ],
+            "title": "ModuleKind",
+            "type": "string"
+        },
+        "ModuleStatus": {
+            "description": "The maturity that a module declares, with the same values as metadata.status of the Quarkus extension descriptor. CAP-104, COD-208.",
+            "enum": [
+                "stable",
+                "preview",
+                "experimental",
+                "deprecated"
+            ],
+            "title": "ModuleStatus",
+            "type": "string"
+        },
+        "Money": {
+            "additionalProperties": false,
+            "description": "An amount of money. DAT-050 to DAT-053.",
+            "properties": {
+                "amount": {
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+                    "type": "string"
+                },
+                "currency": {
+                    "pattern": "^[A-Z]{3}$",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "amount",
+                "currency"
+            ],
+            "title": "Money",
+            "type": "object"
+        },
+        "MultilingualText": {
+            "additionalProperties": {
+                "pattern": "\\S",
+                "type": [
+                    "string",
+                    "null"
+                ]
+            },
+            "description": "Text in English and French, keyed by language tag. Other language tags are allowed as extra members. DAT-004 to DAT-006.",
+            "properties": {
+                "en": {
+                    "pattern": "\\S",
+                    "type": "string"
+                },
+                "fr": {
+                    "pattern": "\\S",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "en",
+                "fr"
+            ],
+            "title": "MultilingualText",
+            "type": "object"
+        },
+        "Point": {
+            "additionalProperties": false,
+            "description": "A GeoJSON point: longitude, then latitude, in WGS 84 decimal degrees. DAT-080, DAT-081.",
+            "properties": {
+                "coordinates": {
+                    "items": {
+                        "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                },
+                "type": {
+                    "$ref": "#/$defs/GeometryType"
+                }
+            },
+            "required": [
+                "type",
+                "coordinates"
+            ],
+            "title": "Point",
+            "type": "object"
+        },
+        "ProfileSource": {
+            "additionalProperties": false,
+            "description": "An outside source that a profile relies on, with whether the research read it. DAT-097.",
+            "properties": {
+                "archive": {
+                    "description": "An archived copy of the source. DAT-097.",
+                    "format": "uri",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "date": {
+                    "description": "The date of the source or of its consolidation, as its publisher gives it. DAT-097.",
+                    "pattern": "\\S",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "id": {
+                    "description": "The code of the source within the profile, which parameters of the profile cite. DAT-097.",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "type": "string"
+                },
+                "title": {
+                    "description": "The title of the source, as its publisher gives it. DAT-097.",
+                    "pattern": "\\S",
+                    "type": "string"
+                },
+                "url": {
+                    "description": "The address of the source. DAT-097.",
+                    "format": "uri",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "verification": {
+                    "$ref": "#/$defs/Verification",
+                    "description": "Whether the research read the source at its origin or in an archived copy. DAT-097."
+                },
+                "version": {
+                    "description": "The version of the source, when it has one. DAT-097.",
+                    "pattern": "\\S",
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "id",
+                "title",
+                "verification"
+            ],
+            "title": "ProfileSource",
+            "type": "object"
+        },
+        "ProviderType": {
+            "additionalProperties": false,
+            "description": "One public type of a capability and whether an adopter implements it or only calls it. CAP-207.",
+            "properties": {
+                "kind": {
+                    "$ref": "#/$defs/TypeKind",
+                    "description": "Whether the type is a provider type or a consumer type. CAP-207."
+                },
+                "module": {
+                    "description": "The artifact id of the module that declares the type. CAP-100.",
+                    "pattern": "^fpsot-psc-[a-z][a-z0-9]*(-[a-z0-9]+)*-(model|rules|api|runtime|deployment|client|bom|app|proto|adapter-[a-z0-9]+(-[a-z0-9]+)*)$",
+                    "type": "string"
+                },
+                "since": {
+                    "description": "The release of the capability that introduced the type, the value of its Javadoc @since tag. CAP-804.",
+                    "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+                    "type": "string"
+                },
+                "typeName": {
+                    "description": "The fully qualified name of the type, such as org.fpsot.psc.example.rules.IncomeLimit. CAP-102.",
+                    "pattern": "^org\\.fpsot\\.psc\\.[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)*\\.[A-Z][A-Za-z0-9]*$",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "typeName",
+                "kind",
+                "since",
+                "module"
+            ],
+            "title": "ProviderType",
+            "type": "object"
+        },
+        "SupportMatrixRow": {
+            "additionalProperties": false,
+            "description": "One row of the support matrix of a release: one module on one Quarkus stream, with its JVM and native support and the architectures that the suite proved. CAP-603, CAP-904.",
+            "properties": {
+                "architectures": {
+                    "description": "The processor architectures on which the suite ran, as lowercase codes such as amd64 and arm64. A native row lists only the architectures that had their own build. CAP-607.",
+                    "items": {
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "type": "string"
+                    },
+                    "type": "array"
+                },
+                "artifactId": {
+                    "description": "The module that the row describes. CAP-100.",
+                    "pattern": "^fpsot-psc-[a-z][a-z0-9]*(-[a-z0-9]+)*-(model|rules|api|runtime|deployment|client|bom|app|proto|adapter-[a-z0-9]+(-[a-z0-9]+)*)$",
+                    "type": "string"
+                },
+                "jvm": {
+                    "description": "True when the conformance suite passed on the JVM for this module and stream. CAP-900.",
+                    "type": "boolean"
+                },
+                "native": {
+                    "description": "True when the suite passed against the native executable for this module and stream. CAP-603, CAP-900.",
+                    "type": "boolean"
+                },
+                "quarkusStream": {
+                    "description": "The Quarkus stream that the suite ran on, such as 3.40. CAP-703.",
+                    "pattern": "^[1-9][0-9]*\\.[0-9]+$",
+                    "type": "string"
+                },
+                "release": {
+                    "description": "The release of the capability that the row describes. CAP-301.",
+                    "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "artifactId",
+                "quarkusStream",
+                "jvm",
+                "native",
+                "architectures",
+                "release"
+            ],
+            "title": "SupportMatrixRow",
+            "type": "object"
+        },
+        "TypeKind": {
+            "description": "Whether an adopter implements a public type or only calls it. An abstract method added to a provider type is a major change. CAP-207.",
+            "enum": [
+                "provider",
+                "consumer"
+            ],
+            "title": "TypeKind",
+            "type": "string"
+        },
+        "Verification": {
+            "description": "Whether the research read a source at its origin. DAT-097.",
+            "enum": [
+                "read",
+                "to-be-verified"
+            ],
+            "title": "Verification",
+            "type": "string"
+        },
+        "VisibilityClass": {
+            "description": "Who may see a field, from the widest to the narrowest. This list only carries the codes; informative: REG-070 of the registry specification defines what each class means. DAT-090.",
+            "enum": [
+                "public",
+                "parties",
+                "agency",
+                "restricted"
+            ],
+            "title": "VisibilityClass",
+            "type": "string"
+        },
+        "ZonedLocalDateTime": {
+            "additionalProperties": false,
+            "description": "A wall-clock date and time with the time zone it belongs to. DAT-015.",
+            "properties": {
+                "localDateTime": {
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?$",
+                    "type": "string"
+                },
+                "timeZone": {
+                    "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$",
+                    "type": "string"
+                }
+            },
+            "required": [
+                "localDateTime",
+                "timeZone"
+            ],
+            "title": "ZonedLocalDateTime",
+            "type": "object"
+        }
+    },
+    "$id": "https://fpsot.org/model/capability",
+    "$schema": "https://json-schema.org/draft/2019-09/schema",
+    "additionalProperties": false,
+    "description": "The documentation data that one capability publishes about one release of itself. A build never reads it. CAP-003, CAP-004, CAP-008, CAP-703.",
+    "metamodel_version": "1.12.0",
+    "properties": {
+        "conformanceClasses": {
+            "description": "The conformance classes that the release claims, in order. A claim of service includes core, and a claim of deployable includes service. CAP-003.",
+            "items": {
+                "$ref": "#/$defs/ConformanceClass"
+            },
+            "type": "array"
+        },
+        "deploymentModes": {
+            "description": "The deployment modes that the release supports and tests. CAP-501, CAP-505.",
+            "items": {
+                "$ref": "#/$defs/DeploymentMode"
+            },
+            "type": "array"
+        },
+        "fullSupportEnd": {
+            "description": "The last day of full support of the release, no later than the end date of its Quarkus stream. CAP-703.",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+        },
+        "function": {
+            "$ref": "#/$defs/MultilingualText",
+            "description": "The one public-sector function that the capability covers, in English and French. CAP-001."
+        },
+        "govstackAlignmentMode": {
+            "anyOf": [
+                {
+                    "$ref": "#/$defs/DeploymentMode"
+                },
+                {
+                    "type": "null"
+                }
+            ],
+            "description": "The deployment mode in which the alignment statement holds. Never a claim of GovStack compliance. CAP-004."
+        },
+        "govstackBuildingBlock": {
+            "description": "The GovStack building block that the capability aligns with, as a lowercase code such as registration, or absent when it aligns with none. CAP-004.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "id": {
+            "description": "The capability id, such as example. CAP-001.",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+        },
+        "modules": {
+            "description": "Every module of the release, one entry per artifact id. CAP-100, CAP-603, CAP-800.",
+            "items": {
+                "$ref": "#/$defs/ModuleEntry"
+            },
+            "type": "array"
+        },
+        "providerTypes": {
+            "description": "Every public type of the release with its kind, so that an adopter knows what it may implement. CAP-207, CAP-803.",
+            "items": {
+                "$ref": "#/$defs/ProviderType"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "quarkusStream": {
+            "description": "The Quarkus stream with long-term support that the release targets, such as 3.40. CAP-305, CAP-703.",
+            "pattern": "^[1-9][0-9]*\\.[0-9]+$",
+            "type": "string"
+        },
+        "repositoryUrl": {
+            "description": "The address of the repository fpsot-psc-<id>. NAM-020.",
+            "format": "uri",
+            "type": "string"
+        },
+        "securityFixesEnd": {
+            "description": "The last day on which the major version receives security fixes, five years after its first release when the capability makes that promise. CAP-704.",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "specificationVersion": {
+            "description": "The release of the capability that this descriptor describes. CAP-301.",
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+            "type": "string"
+        },
+        "supportMatrix": {
+            "description": "The rows of the published support matrix of the release. CAP-904.",
+            "items": {
+                "$ref": "#/$defs/SupportMatrixRow"
+            },
+            "type": [
+                "array",
+                "null"
+            ]
+        },
+        "title": {
+            "$ref": "#/$defs/MultilingualText",
+            "description": "The name of the capability in English and French, such as Example capability. CAP-806."
+        }
+    },
+    "required": [
+        "id",
+        "title",
+        "function",
+        "specificationVersion",
+        "conformanceClasses",
+        "deploymentModes",
+        "quarkusStream",
+        "fullSupportEnd",
+        "repositoryUrl",
+        "modules"
+    ],
+    "title": "capability",
+    "type": "object",
+    "version": "0.1.0"
+}
+

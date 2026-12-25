@@ -1,0 +1,221 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+id: https://fpsot.org/model/capability
+name: capability
+title: FPSOT capability model
+description: >-
+  LinkML model of the FPSOT capability specification: the documentation data that a Public
+  Sector Capability publishes about itself. A capability descriptor names the capability, its
+  function, the conformance classes it claims (CAP-003), the GovStack building block it aligns
+  with and in which mode (CAP-004), the Quarkus stream of the release and its support dates
+  (CAP-703, CAP-704), its modules with their kind, status and native support (CAP-100, CAP-603),
+  its provider and consumer types (CAP-207) and the rows of its support matrix (CAP-904). This
+  data describes a capability for people and catalogs. A build never reads it: Maven POMs and
+  Quarkus extension descriptors alone assemble a capability (CAP-008). The model imports the
+  FPSOT data types model, release v0.2.0, for every date, version, code and text (DMO-012,
+  DMO-024), and says nothing about storage (DMO-003). Each element cites its requirement IDs.
+version: 0.1.0
+license: Community-Spec-1.0
+prefixes:
+  linkml: https://w3id.org/linkml/
+  dat: https://fpsot.org/model/data-types/
+  cap: https://fpsot.org/model/capability/
+default_prefix: cap
+default_range: string
+imports:
+  - linkml:types
+  # A copy of model/data-types.yaml, release v0.2.0 of the FPSOT data types specification, with no
+  # change (DMO-012).
+  - imports/data-types
+
+types:
+  CapabilityId:
+    typeof: CodeValue
+    description: "The lowercase capability id that names the repository, the root package, the configuration prefix, the REST path segment and the database schema of one capability, such as example. CAP-001."
+    pattern: "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+  CapabilityArtifactId:
+    typeof: string
+    description: "The Maven artifact id of one module of a capability: the prefix fpsot-psc-<id> and one of the fixed suffixes of CAP-100, such as fpsot-psc-example-rules. NAM-023."
+    pattern: "^fpsot-psc-[a-z][a-z0-9]*(-[a-z0-9]+)*-(model|rules|api|runtime|deployment|client|bom|app|proto|adapter-[a-z0-9]+(-[a-z0-9]+)*)$"
+  QuarkusStream:
+    typeof: string
+    description: "A Quarkus release stream, major and minor only, such as 3.40. The streams a page may name are listed in support/quarkus-streams.yaml. CAP-305, CAP-703."
+    pattern: "^[1-9][0-9]*\\.[0-9]+$"
+  JavaTypeName:
+    typeof: string
+    description: "The fully qualified name of a public Java type of the capability, under its root package org.fpsot.psc.<id>. CAP-102, CAP-207."
+    pattern: "^org\\.fpsot\\.psc\\.[a-z][a-z0-9]*(\\.[a-z][a-z0-9]*)*\\.[A-Z][A-Za-z0-9]*$"
+
+enums:
+  ModuleKind:
+    description: "The kind of a module of a capability, which fixes its artifact id suffix and its job. CAP-100."
+    permissible_values:
+      model: {description: "The generated classes of the LinkML source of the capability, suffix -model. DMO-010 to DMO-017."}
+      rules: {description: "The plain-Java rules, with no framework import, suffix -rules. CAP-101."}
+      api: {description: "The ports and the contracts, in plain Java, suffix -api. CAP-101."}
+      runtime: {description: "The runtime module of the Quarkus extension, suffix -runtime. COD-201."}
+      deployment: {description: "The deployment module of the Quarkus extension, suffix -deployment. COD-201."}
+      client: {description: "The remote adapter that implements the ports over the network, suffix -client. CAP-502."}
+      bom: {description: "The bill of materials that manages every module of the capability, suffix -bom. CAP-300."}
+      app: {description: "The reference assembly that composes every block, suffix -app. CAP-308."}
+      proto: {description: "The gRPC contracts as .proto files, suffix -proto, optional. CAP-504."}
+      adapter: {description: "An adapter onto an outside interface, such as a GovStack building block, suffix -adapter-<name>, optional. CAP-005."}
+  ConformanceClass:
+    description: "A conformance class of the capability specification. A claim of service includes core, and a claim of deployable includes service. CAP-003."
+    permissible_values:
+      core: {description: "The model, the plain-Java rules and the ports, with no Quarkus dependency."}
+      service: {description: "The Quarkus extension blocks and the HTTP or gRPC contracts, on top of core."}
+      deployable: {description: "The reference assembly, its container image and its probes, on top of service."}
+  ModuleStatus:
+    description: "The maturity that a module declares, with the same values as metadata.status of the Quarkus extension descriptor. CAP-104, COD-208."
+    permissible_values:
+      stable: {description: "The module keeps its contract across minor releases."}
+      preview: {description: "The module works and its contract may still change."}
+      experimental: {description: "The module is an experiment and may disappear."}
+      deprecated: {description: "The module waits for its removal under CAP-706."}
+  TypeKind:
+    description: "Whether an adopter implements a public type or only calls it. An abstract method added to a provider type is a major change. CAP-207."
+    permissible_values:
+      provider: {description: "A type that an adopter implements, such as a rule interface, a port or an SPI."}
+      consumer: {description: "A type that an adopter only calls."}
+  DeploymentMode:
+    description: "How a capability runs: inside the Quarkus application of a body, or as a separate service that the application calls over the network. CAP-501, CAP-506."
+    permissible_values:
+      embedded: {description: "The application of the body adds the blocks of the capability and calls the ports in its own process."}
+      remote: {description: "The capability runs as a separate service, and the client module calls its ports over the network."}
+
+classes:
+  CapabilityDescriptor:
+    tree_root: true
+    description: "The documentation data that one capability publishes about one release of itself. A build never reads it. CAP-003, CAP-004, CAP-008, CAP-703."
+    attributes:
+      id:
+        identifier: true
+        range: CapabilityId
+        description: "The capability id, such as example. CAP-001."
+      title:
+        required: true
+        range: MultilingualText
+        description: "The name of the capability in English and French, such as Example capability. CAP-806."
+      function:
+        required: true
+        range: MultilingualText
+        description: "The one public-sector function that the capability covers, in English and French. CAP-001."
+      specificationVersion:
+        required: true
+        range: SemanticVersion
+        description: "The release of the capability that this descriptor describes. CAP-301."
+      conformanceClasses:
+        required: true
+        multivalued: true
+        range: ConformanceClass
+        description: "The conformance classes that the release claims, in order. A claim of service includes core, and a claim of deployable includes service. CAP-003."
+      deploymentModes:
+        required: true
+        multivalued: true
+        range: DeploymentMode
+        description: "The deployment modes that the release supports and tests. CAP-501, CAP-505."
+      govstackBuildingBlock:
+        range: CodeValue
+        description: "The GovStack building block that the capability aligns with, as a lowercase code such as registration, or absent when it aligns with none. CAP-004."
+      govstackAlignmentMode:
+        range: DeploymentMode
+        description: "The deployment mode in which the alignment statement holds. Never a claim of GovStack compliance. CAP-004."
+      quarkusStream:
+        required: true
+        range: QuarkusStream
+        description: "The Quarkus stream with long-term support that the release targets, such as 3.40. CAP-305, CAP-703."
+      fullSupportEnd:
+        required: true
+        range: CalendarDate
+        description: "The last day of full support of the release, no later than the end date of its Quarkus stream. CAP-703."
+      securityFixesEnd:
+        range: CalendarDate
+        description: "The last day on which the major version receives security fixes, five years after its first release when the capability makes that promise. CAP-704."
+      repositoryUrl:
+        required: true
+        range: uri
+        description: "The address of the repository fpsot-psc-<id>. NAM-020."
+      modules:
+        required: true
+        multivalued: true
+        range: ModuleEntry
+        description: "Every module of the release, one entry per artifact id. CAP-100, CAP-603, CAP-800."
+      providerTypes:
+        multivalued: true
+        range: ProviderType
+        description: "Every public type of the release with its kind, so that an adopter knows what it may implement. CAP-207, CAP-803."
+      supportMatrix:
+        multivalued: true
+        range: SupportMatrixRow
+        description: "The rows of the published support matrix of the release. CAP-904."
+
+  ModuleEntry:
+    description: "One module of a capability: its kind, its artifact id, its status and whether it supports a native image. The native values mirror the Maven properties fpsot.native.since and fpsot.native of the module. CAP-100, CAP-603."
+    attributes:
+      kind:
+        required: true
+        range: ModuleKind
+        description: "The kind of the module, which fixes its suffix. CAP-100."
+      artifactId:
+        required: true
+        range: CapabilityArtifactId
+        description: "The Maven artifact id of the module, such as fpsot-psc-example-rules. NAM-023, CAP-100."
+      status:
+        required: true
+        range: ModuleStatus
+        description: "The maturity that the module declares. CAP-104."
+      nativeSince:
+        range: SemanticVersion
+        description: "The release of the capability that first supported a native image for this module, the value of the Maven property fpsot.native.since. Absent when the module is JVM only. CAP-603."
+      jvmOnly:
+        range: boolean
+        description: "True when the module declares fpsot.native=jvm-only. A module has either nativeSince or jvmOnly true, never both and never neither. CAP-603."
+
+  ProviderType:
+    description: "One public type of a capability and whether an adopter implements it or only calls it. CAP-207."
+    attributes:
+      typeName:
+        required: true
+        range: JavaTypeName
+        description: "The fully qualified name of the type, such as org.fpsot.psc.example.rules.IncomeLimit. CAP-102."
+      kind:
+        required: true
+        range: TypeKind
+        description: "Whether the type is a provider type or a consumer type. CAP-207."
+      since:
+        required: true
+        range: SemanticVersion
+        description: "The release of the capability that introduced the type, the value of its Javadoc @since tag. CAP-804."
+      module:
+        required: true
+        range: CapabilityArtifactId
+        description: "The artifact id of the module that declares the type. CAP-100."
+
+  SupportMatrixRow:
+    description: "One row of the support matrix of a release: one module on one Quarkus stream, with its JVM and native support and the architectures that the suite proved. CAP-603, CAP-904."
+    attributes:
+      artifactId:
+        required: true
+        range: CapabilityArtifactId
+        description: "The module that the row describes. CAP-100."
+      quarkusStream:
+        required: true
+        range: QuarkusStream
+        description: "The Quarkus stream that the suite ran on, such as 3.40. CAP-703."
+      jvm:
+        required: true
+        range: boolean
+        description: "True when the conformance suite passed on the JVM for this module and stream. CAP-900."
+      native:
+        required: true
+        range: boolean
+        description: "True when the suite passed against the native executable for this module and stream. CAP-603, CAP-900."
+      architectures:
+        required: true
+        multivalued: true
+        range: CodeValue
+        description: "The processor architectures on which the suite ran, as lowercase codes such as amd64 and arm64. A native row lists only the architectures that had their own build. CAP-607."
+      release:
+        required: true
+        range: SemanticVersion
+        description: "The release of the capability that the row describes. CAP-301."

@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Invalid: a provider type declared outside the root package org.fpsot.psc.<id> (CAP-102, CAP-207).
+# expect-json: 'com.example.rules.RenewalEligibility' does not match
+id: example
+title: {en: Example capability, fr: Capacité exemple}
+function: {en: Register a fictional license, fr: Inscrire un permis fictif}
+specificationVersion: 1.0.0
+conformanceClasses: [core]
+deploymentModes: [embedded]
+quarkusStream: "3.40"
+fullSupportEnd: "2027-09-30"
+repositoryUrl: https://example.org/fpsot/fpsot-psc-example
+modules:
+  - {kind: rules, artifactId: fpsot-psc-example-rules, status: stable, nativeSince: 1.0.0}
+providerTypes:
+  - {typeName: com.example.rules.RenewalEligibility, kind: provider, since: 1.0.0, module: fpsot-psc-example-rules}

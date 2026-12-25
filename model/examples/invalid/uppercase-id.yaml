@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Invalid: the capability id carries an upper-case letter, so it cannot name a package, a schema
+# or a configuration prefix (CAP-001).
+# expect-json: 'Example' does not match
+id: Example
+title: {en: Example capability, fr: Capacité exemple}
+function: {en: Register a fictional license, fr: Inscrire un permis fictif}
+specificationVersion: 1.0.0
+conformanceClasses: [core]
+deploymentModes: [embedded]
+quarkusStream: "3.40"
+fullSupportEnd: "2027-09-30"
+repositoryUrl: https://example.org/fpsot/fpsot-psc-example
+modules:
+  - {kind: rules, artifactId: fpsot-psc-example-rules, status: stable, nativeSince: 1.0.0}

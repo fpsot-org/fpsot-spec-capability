@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Invalid: the descriptor names no Quarkus stream, so a reader cannot tell when full support ends
+# (CAP-703).
+# expect-json: 'quarkusStream' is a required property
+id: example
+title: {en: Example capability, fr: Capacité exemple}
+function: {en: Register a fictional license, fr: Inscrire un permis fictif}
+specificationVersion: 1.0.0
+conformanceClasses: [core]
+deploymentModes: [embedded]
+fullSupportEnd: "2027-09-30"
+repositoryUrl: https://example.org/fpsot/fpsot-psc-example
+modules:
+  - {kind: rules, artifactId: fpsot-psc-example-rules, status: stable, nativeSince: 1.0.0}
