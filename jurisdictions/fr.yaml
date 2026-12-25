@@ -1,0 +1,17 @@
+# Comparison data. The format is defined by fpsot-spec-doc (model/jurisdiction.yaml).
+# France is a comparison only: the Socle interministériel de logiciels libres and the use of
+# publiccode.yml by the European catalogs. The pages were read on 2026-12-24. This file is
+# informational and not legal advice.
+code: FR
+name: {en: France, fr: France}
+rows:
+  - id: CAP-001
+    text: {en: "The Socle interministériel de logiciels libres is the list of free software that the French State has recommended since 2013; volunteer public servants act as referents of each entry, and the list is published under the Licence Ouverte 2.0 without a guarantee of the State.", fr: "Le Socle interministériel de logiciels libres est la liste des logiciels libres que l’État français préconise depuis 2013; des agents publics volontaires sont référents de chaque entrée, et la liste est publiée sous la Licence Ouverte 2.0 sans garantie de l’État."}
+    status: same
+    source: {title: "Socle interministériel de logiciels libres, data.gouv.fr", date: "2026-12-24", url: "https://www.data.gouv.fr/fr/datasets/socle-interministeriel-de-logiciels-libres/", archive: "https://web.archive.org/web/20250324205136/https://www.data.gouv.fr/fr/datasets/socle-interministeriel-de-logiciels-libres/"}
+    last_checked: "2026-12-24"
+  - id: CAP-805
+    text: {en: "The publiccode.yml schema, version 0.8.0 with a 1.0 release candidate, requires a software type, a development status, a license as an SPDX expression, a maintenance type with contractor end dates, and the available languages as BCP 47 tags; the European open-source catalog and the Italian reuse catalog read it, and Italy makes it mandatory for public software.", fr: "Le schéma publiccode.yml, version 0.8.0 avec une version candidate 1.0, exige un type de logiciel, un état de développement, une licence en expression SPDX, un type de maintenance avec les dates de fin des prestataires, et les langues disponibles en étiquettes BCP 47; le catalogue européen des logiciels libres et le catalogue italien de réutilisation le lisent, et l’Italie le rend obligatoire pour les logiciels publics."}
+    status: same
+    source: {title: "publiccode.yml core schema", version: "0.8.0", date: "2026-12-24", url: "https://publiccodeyml.github.io/v0/schema.core.html", archive: "https://web.archive.org/web/20261103005943/https://publiccodeyml.github.io/v0/schema.core.html"}
+    last_checked: "2026-12-24"
