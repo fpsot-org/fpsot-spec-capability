@@ -1,0 +1,28 @@
+@startuml assembly-pipeline-en
+' SPDX-License-Identifier: Community-Spec-1.0
+' From the Maven modules of a capability to a deployment (spec/en/assembly.adoc and packaging.adoc, CAP-300 to CAP-302, CAP-600 to CAP-607).
+title From Maven modules to a deployment
+skinparam monochrome true
+skinparam componentStyle rectangle
+left to right direction
+rectangle "Capability repository fpsot-psc-example" {
+  [Maven reactor:\n-model, -rules, -api,\n-runtime, -deployment,\n-client, -bom, -app] as reactor
+  [Jars and BOM\non Maven Central\n(CAP-700)] as central
+  reactor --> central : release
+}
+rectangle "Adopter" {
+  [Application POM:\nimport quarkus-bom,\nthen fpsot-psc-example-bom\n(CAP-302)] as pom
+  [Quarkus build:\naugmentation, ArC,\ncapabilities, enforcer\n(CAP-303)] as build
+  [fast-jar (default, CAP-600)] as jar
+  [Native executable\n(opt-in, CAP-602, CAP-603)] as native
+  [Container image\npinned base, signed\n(CAP-607)] as image
+  [Deployment with probes\n(CAP-608)] as deploy
+  central --> pom
+  pom --> build
+  build --> jar
+  build --> native
+  jar --> image
+  native --> image
+  image --> deploy
+}
+@enduml

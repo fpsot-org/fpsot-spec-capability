@@ -1,0 +1,168 @@
+= Remplacement
+include::_fpsot-terms.adoc[]
+
+Une capacité livre des règles qu’un organisme peut devoir remplacer.
+Un plafond de revenu diffère selon la province.
+Un délai d’avis diffère selon la loi.
+DEC-003 renvoie à cette spécification la façon dont un système trouve un {term-rule-provider}, choisit un défaut et applique un remplacement.
+Cette page répond par deux voies et un seul mode d’échec.
+Un défaut s’efface, une alternative l’emporte, et toute égalité fait échouer la construction.
+
+La spécification {abbr-cdi-first} 4.1 règle l’essentiel.
+Quarkus met en œuvre CDI Lite, où seule `@Priority` sélectionne une alternative et où `beans.xml` ne sélectionne rien.
+La résolution écarte d’abord les beans qui ne sont pas des alternatives, puis garde les alternatives de plus haute priorité.
+Tout autre résultat qu’un seul bean restant est une dépendance ambiguë, qui arrête le déploiement.
+Quarkus ajoute `@DefaultBean`, un bean qui s’écarte dès qu’un autre bean des mêmes types et qualificateurs existe.
+La spécification sur le code garde les idiomes qui rendent cela réalisable, selon COD-204 à COD-206.
+
+image::../../diagrams/override-precedence-fr.svg["Diagramme d’activité des beans candidats d’un type vers un seul bean ou un échec de construction : écarter les beans par défaut quand un bean non par défaut existe; garder les alternatives sélectionnées de plus haute priorité; s’il reste exactement un bean, il est choisi; sinon la construction échoue par dépendance ambiguë; aucun candidat fait échouer la construction par dépendance non satisfaite."]
+
+== Les parties
+
+[[CAP-200]]
+*CAP-200.* Chaque règle ou port remplaçable DOIT être un type fournisseur de CAP-207 dans le module `-rules` ou `-api`.
+Le défaut de la capacité DOIT être une classe Java ordinaire dans le même module.
+Le module `-runtime` DOIT exposer ce défaut par un producteur annoté `@DefaultBean` et `@ApplicationScoped`, selon COD-205.
+Vérification : le test ArchUnit de `examples/ArchitectureTest.java`, et revue des producteurs.
+
+L’interface de la règle et sa classe par défaut s’exécutent dans n’importe quel programme Java.
+Un test appelle le défaut sans conteneur.
+Le producteur est le seul endroit où la capacité touche CDI, et COD-204 lui donne la visibilité du paquet.
+La référence CDI de Quarkus décrit `@DefaultBean` comme une capacité que CDI lui-même n’offre pas.
+Le résolveur ArC le traite comme un bean de réserve.
+Il écarte la réserve en premier dès qu’un bean non par défaut des mêmes types existe.
+
+== Deux voies
+
+[[CAP-201]]
+*CAP-201.* Un adoptant DOIT remplacer un défaut par l’une de deux voies.
+Voie 1, l’effacement : l’adoptant déclare tout bean des mêmes types et qualificateurs, et le producteur `@DefaultBean` s’efface.
+Voie 2, la prise de relais : l’adoptant déclare un bean annoté `@Alternative` et `@Priority`, ou le nomme dans `quarkus.arc.selected-alternatives`.
+Une capacité NE DOIT PAS documenter une autre voie de remplacement ni en dépendre.
+Vérification : `examples/OverrideTest.java`, et revue de la documentation de CAP-803.
+
+La voie 1 convient au cas courant, où un organisme remplace une règle.
+La voie 2 convient à un organisme qui garde deux candidats, comme une bibliothèque partagée et un correctif local.
+La propriété `quarkus.arc.selected-alternatives` reconnaît des noms de classes et des motifs de paquets.
+Elle donne aux beans reconnus la priorité `Integer.MAX_VALUE`.
+Spring Boot, Micronaut et Helidon écrivent la même forme de contrat.
+Chacun a une règle d’effacement, une règle de prise de relais et un échec franc pour le reste.
+
+[[CAP-202]]
+*CAP-202.* L’alternative sélectionnée de plus haute priorité DOIT l’emporter.
+À défaut, un seul bean non par défaut DOIT l’emporter.
+À défaut encore, le bean par défaut de plus haute priorité DOIT l’emporter.
+Toute égalité DOIT faire échouer la construction.
+Une capacité ou un adoptant NE DOIT PAS compter sur l’ordre des jars dans le chemin de classes.
+Vérification : `examples/OverrideTest.java`, qui attend l’échec de la construction sur une égalité.
+
+ArC signale une égalité par l’erreur `AmbiguousResolutionException`, dont le message commence par `Ambiguous dependencies for type`.
+Deux beans par défaut de même priorité produisent cette même erreur générique.
+Deux alternatives de même priorité la produisent aussi.
+La spécification CDI qualifie les deux cas de problème de déploiement qui interrompt le démarrage.
+Un choix silencieux du dernier jar cacherait une erreur de configuration dans un système gouvernemental.
+
+== Fournisseurs manquants
+
+[[CAP-203]]
+*CAP-203.* Un fournisseur requis absent d’un assemblage DOIT faire échouer la construction.
+Le module `-deployment` DOIT le signaler par un `ValidationErrorBuildItem` quand l’injection seule ne l’attrape pas.
+Seule une condition qui dépend d’une configuration `RUN_TIME` PEUT échouer au démarrage, et elle DOIT alors lever une `ConfigurationException`.
+Vérification : `examples/OverrideTest.java`, qui attend l’échec de la construction sans le fournisseur.
+
+Quarkus résout l’injection au moment de la construction, donc un point d’injection non satisfait fait déjà échouer la construction.
+Un fournisseur qu’une étape de construction cherche par son nom a besoin de l’erreur de validation explicite.
+Le guide d’intégration CDI montre le motif : consommer `ValidationPhaseBuildItem`, produire `ValidationErrorBuildItem`.
+Une valeur que seul le déploiement connaît, comme une clé, ne peut pas échouer avant le démarrage.
+
+[[CAP-204]]
+*CAP-204.* Une capacité NE DOIT PAS employer `java.util.ServiceLoader` pour choisir un seul fournisseur.
+Elle PEUT employer `ServiceLoader` pour collecter chaque fournisseur, puis les ordonner par une priorité explicite que la capacité définit.
+Un module qui livre un fichier de service DOIT aussi enregistrer ses fournisseurs par un `ServiceProviderBuildItem` pour les images natives.
+Vérification : revue des fichiers `META-INF/services` et du module de déploiement.
+
+La plateforme Java ne définit pas l’ordre des fournisseurs entre modules ou entre jars du chemin de classes.
+Un seul gagnant choisi par `ServiceLoader` changerait donc avec l’ordre des dépendances.
+Le guide sur l’écriture d’extensions dit que l’élément de construction ne remplace pas le fichier de service.
+Les deux sont nécessaires.
+
+== Chaînes et modes
+
+[[CAP-205]]
+*CAP-205.* Une capacité DOIT injecter une chaîne de règles qui s’appliquent toutes comme `@All List<T>`, ordonnée par `@Priority`.
+Un défaut de la capacité DOIT employer une priorité dans la bande de `Interceptor.Priority.LIBRARY_BEFORE`, de 1000 à 1999.
+Une règle d’un adoptant DOIT employer une priorité de `Interceptor.Priority.APPLICATION`, 2000, ou plus.
+Vérification : revue des priorités, et `examples/OverrideTest.java`.
+
+ArC ordonne une liste `@All` par priorité.
+Les bandes viennent de la spécification Interceptors, où les plus petites valeurs s’exécutent en premier.
+Une capacité qui laisse libre la bande d’application permet à un adoptant d’ajouter une règle avant ou après chaque défaut.
+
+[[CAP-206]]
+*CAP-206.* Une capacité DOIT choisir un mode ou une mise en œuvre par `@IfBuildProperty` ou `@UnlessBuildProperty` sur une propriété `fpsot.<id>.`.
+Un commutateur d’exécution DOIT employer `@LookupIfProperty` ou la configuration ordinaire.
+Une capacité NE DOIT PAS employer une propriété de construction comme voie de remplacement d’une règle.
+Vérification : revue des conditions, et `examples/application.properties`.
+
+Quarkus évalue `@IfBuildProperty` au moment de la construction, et une valeur fixée à l’exécution n’a aucun effet sur lui.
+Cela fait de la propriété le bon outil pour un choix fixé par assemblage, comme le mode de CAP-501.
+Cela en fait le mauvais outil pour une règle.
+Un organisme remplace une règle par l’une des deux voies de CAP-201.
+
+== Ce sur quoi un adoptant peut compter
+
+[[CAP-207]]
+*CAP-207.* Chaque type public DOIT porter l’une de deux classes dans sa Javadoc et dans la configuration de COD-109.
+Un type fournisseur est un type qu’un adoptant met en œuvre : une interface de règle, un port ou une SPI.
+Un type consommateur est un type qu’un adoptant ne fait qu’appeler.
+Une méthode abstraite ajoutée à un type fournisseur DOIT être un changement majeur selon VCS-106.
+Une méthode `default` ajoutée à un type fournisseur PEUT être un changement mineur.
+Vérification : la configuration japicmp ou Revapi de la capacité, et revue de la Javadoc.
+
+japicmp et Revapi voient une méthode ajoutée à une interface comme compatible pour les appelants et incompatible pour les implémenteurs.
+Apache Commons impose une méthode `default` dans ce cas.
+La plateforme Eclipse et l’OSGi Alliance traitent le changement comme incompatible quand des clients mettent l’interface en œuvre.
+Les adoptants mettent en œuvre les règles d’une capacité par conception, donc la lecture stricte s’applique aux types fournisseurs.
+
+== Le test
+
+[[CAP-208]]
+*CAP-208.* Le module `-deployment` DOIT tenir un `QuarkusExtensionTest` qui prouve trois cas.
+Les cas sont un remplacement par chaque voie, une égalité qui fait échouer la construction, et un fournisseur manquant.
+Vérification : `examples/OverrideTest.java`, comme forme du test.
+
+`QuarkusExtensionTest` construit une petite application à partir des classes que le test nomme.
+`setExpectedException` affirme que la construction échoue avec l’exception donnée.
+Le test s’exécute dans le module de déploiement, non dans une application, comme le demande le guide sur l’écriture d’extensions.
+
+== Références
+
+=== Références normatives
+
+* link:https://jakarta.ee/specifications/cdi/4.1/jakarta-cdi-spec-4.1[Jakarta Contexts and Dependency Injection 4.1], Eclipse Foundation, 2024. link:https://web.archive.org/web/20260818212926/https://jakarta.ee/specifications/cdi/4.1/jakarta-cdi-spec-4.1[Copie archivée]
+* link:https://quarkus.io/guides/cdi-reference[Contexts and Dependency Injection], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20261111141800/https://quarkus.io/guides/cdi-reference[Copie archivée]
+* link:https://quarkus.io/guides/cdi-integration[CDI integration guide], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20261111141800/https://quarkus.io/guides/cdi-integration[Copie archivée]
+* link:https://quarkus.io/guides/writing-extensions[Writing your own extension], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20261219041028/https://quarkus.io/guides/writing-extensions[Copie archivée]
+* link:https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html[Class ServiceLoader, Java SE 21 API], Oracle. link:https://web.archive.org/web/20261005125858/https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html[Copie archivée]
+* link:https://jakarta.ee/specifications/interceptors/2.2/apidocs/jakarta.interceptor/jakarta/interceptor/Interceptor.Priority.html[Interceptor.Priority, Jakarta Interceptors 2.2 API], Eclipse Foundation. link:https://web.archive.org/web/20261225044208/https://jakarta.ee/specifications/interceptors/2.2/apidocs/jakarta.interceptor/jakarta/interceptor/Interceptor.Priority.html[Copie archivée]
+
+=== Références informatives
+
+* link:https://raw.githubusercontent.com/quarkusio/quarkus/e5a274a5079dae1181adde8965eb053ded0051bc/independent-projects/arc/processor/src/main/java/io/quarkus/arc/processor/Beans.java[Beans.java, processeur ArC], Quarkus, source au commit e5a274a.
+* link:https://raw.githubusercontent.com/quarkusio/quarkus/e5a274a5079dae1181adde8965eb053ded0051bc/extensions/arc/runtime/src/main/java/io/quarkus/arc/properties/IfBuildProperty.java[IfBuildProperty.java], Quarkus, source au commit e5a274a.
+* link:https://siom79.github.io/japicmp/MavenPlugin.html[japicmp Maven plugin], japicmp, lu le 2026-12-24. link:https://web.archive.org/web/20260814005222/https://siom79.github.io/japicmp/MavenPlugin.html[Copie archivée]
+* link:https://revapi.org/revapi-java/0.28.4/differences.html[Java API differences], Revapi, version 0.28.4. link:https://web.archive.org/web/20260618150637/https://revapi.org/revapi-java/0.28.4/differences.html[Copie archivée]
+* link:https://raw.githubusercontent.com/apache/commons-parent/33f58d82576329889501452e9f3bcb52cb534b5a/pom.xml[commons-parent pom.xml], Apache Commons, source au commit 33f58d8.
+* link:https://raw.githubusercontent.com/eclipse-platform/eclipse.platform/bb7011576911d4765b5f9384d84bd455cc16d947/docs/Evolving-Java-based-APIs.md[Evolving Java-based APIs], Eclipse Platform, source au commit bb70115.
+* link:https://docs.osgi.org/whitepaper/semantic-versioning/040-semantic-versions.html[Semantic Versions, OSGi Semantic Versioning whitepaper], OSGi Working Group, Eclipse Foundation. link:https://web.archive.org/web/20260306020903/https://docs.osgi.org/whitepaper/semantic-versioning/040-semantic-versions.html[Copie archivée]
+* link:https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html[Creating Your Own Auto-configuration, Spring Boot reference], Broadcom, lu le 2026-12-24. link:https://web.archive.org/web/20261218112306/https://docs.spring.io/spring-boot/reference/features/developing-auto-configuration.html[Copie archivée]
+* link:https://raw.githubusercontent.com/micronaut-projects/micronaut-core/f4abe7235affcb4601417c54f029121f4e9f0d43/inject/src/main/java/io/micronaut/context/annotation/Primary.java[Primary.java], Micronaut Core 4.9.x, source au commit f4abe72.
+* link:https://helidon.io/docs/v4/se/injection[Helidon SE Injection], Oracle, Helidon 4. link:https://web.archive.org/web/20260716165518/https://helidon.io/docs/v4/se/injection[Copie archivée]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |Non publiée |Première version.
+|===

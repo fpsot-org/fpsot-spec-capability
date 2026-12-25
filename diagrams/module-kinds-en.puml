@@ -1,0 +1,36 @@
+@startuml module-kinds-en
+' SPDX-License-Identifier: Community-Spec-1.0
+' The modules of a capability and their allowed dependencies (spec/en/modules.adoc, CAP-100 to CAP-105).
+title The modules of a capability and their allowed dependencies
+skinparam monochrome true
+skinparam componentStyle rectangle
+package "Plain Java, no framework import (CAP-101)" {
+  [fpsot-psc-example-model] as model
+  [fpsot-psc-example-rules] as rules
+  [fpsot-psc-example-api] as api
+}
+package "Quarkus extension (COD-201)" {
+  [fpsot-psc-example-runtime] as runtime
+  [fpsot-psc-example-deployment] as deployment
+}
+[fpsot-psc-example-client] as client
+[fpsot-psc-example-app\n(reference assembly, CAP-308)] as app
+[fpsot-psc-example-bom\n(manages every version, CAP-300)] as bom
+rules --> model
+api --> model
+runtime --> rules
+runtime --> api
+runtime --> [io.quarkus:quarkus-core]
+deployment --> runtime
+client --> api
+app --> deployment
+app --> client
+bom ..> model : manages
+bom ..> runtime : manages
+bom ..> app : manages
+note right of deployment
+  Never the other way:
+  runtime never depends
+  on deployment.
+end note
+@enduml

@@ -1,0 +1,129 @@
+= Embedded and remote
+include::_fpsot-terms.adoc[]
+
+A body runs a capability in one of two modes.
+In embedded mode, its own Quarkus application adds the blocks of the capability.
+It then calls the ports in the same process.
+In remote mode, the capability runs as a separate service, and the application calls the same ports over the network.
+The two modes behave the same only if every port treats its caller as remote.
+This page sets that discipline, the switch between the modes and the tests that prove both.
+
+Quarkus provides every ingredient and no first-class feature for the pattern.
+A port is a Java interface in the `-api` module.
+A local bean implements it in the `-runtime` module.
+A remote adapter in the `-client` module wraps a {abbr-rest-first} client that implements the same interface.
+A build property picks one of the two.
+
+image::../../diagrams/deployment-modes-en.svg["Two deployments of one port: in embedded mode the application of the body holds the runtime block, the local adapter and the database schema of the capability in one process; in remote mode the application holds only the client block, which calls the capability service over HTTP, and the service holds the runtime block and its schema."]
+
+== Ports as remote
+
+[[CAP-500]]
+*CAP-500.* Every operation on a port MUST own its transaction.
+A port operation MUST NOT use the semantics of `TxType.MANDATORY` or `TxType.SUPPORTS`.
+A side effect that another process must see MUST go through the outbox of CAP-410.
+Check: the ArchUnit test of `examples/ArchitectureTest.java`, which refuses the two transaction types on a port, and review.
+
+Quarkus does not support distributed transactions, and a transaction context travels only to calls nested in the same process.
+A port that joins the transaction of its caller in embedded mode would behave differently behind a network.
+Owning the transaction in both modes removes the difference.
+Spring Modulith makes the same choice for its module listeners, which start a new transaction.
+
+== The mode
+
+[[CAP-501]]
+*CAP-501.* An assembly MUST select the mode of a capability by the build property `fpsot.<id>.mode`.
+The values are `embedded`, the default, and `remote`.
+The local adapter and the remote adapter MUST each be enabled by `@IfBuildProperty` on that property, under CAP-206.
+Check: `examples/check-examples.py` on `examples/application.properties`, and `examples/OverrideTest.java`.
+
+The build of the assembly fixes the mode, which matches the build-time model of Quarkus.
+Dead code of the other mode leaves the application.
+A toggle at run time would let a deployment change the shape of an application without a build.
+That is a deployment risk.
+
+[[CAP-506]]
+*CAP-506.* An embedded deployment MUST be a Quarkus application that adds the blocks of the capability as Quarkus extensions.
+A capability MUST NOT claim to run embedded in a host that is not a Quarkus application.
+Check: review of the documentation of CAP-803.
+
+Quarkus documents no way to run as a library inside another framework.
+Its model does at build time what other frameworks do at run time.
+A foreign host would skip that step.
+The remote mode serves a body whose application is not Quarkus.
+
+== The remote adapter
+
+[[CAP-502]]
+*CAP-502.* The remote adapter MUST live in the `-client` module.
+It MUST wrap an interface annotated `@RegisterRestClient(configKey = "<id>")`, configured under `+quarkus.rest-client.<id>.*+`.
+It MUST set `connect-timeout` and `read-timeout`.
+It MUST NOT disable `verify-host` in a production profile.
+Check: `examples/check-examples.py` on `examples/application.properties`, and review of the client module.
+
+The REST client guide makes an interface injectable and configured by its config key.
+The default read timeout is 30000 milliseconds, which a capability sets on purpose rather than by default.
+The {abbr-tls-first} configuration of the client follows SEC-040.
+
+[[CAP-503]]
+*CAP-503.* The contract and the Javadoc of every port operation MUST mark it idempotent or not.
+The remote adapter MUST apply `@Retry`, `@Timeout` and `@CircuitBreaker` only to idempotent operations.
+A non-idempotent write MUST carry an `Idempotency-Key` header.
+The service MUST answer 400 when a required key is missing, and 422 when a key returns with another payload.
+It MUST answer 409 while the first request is still in flight.
+Check: review of the contract and of the fault tolerance annotations, and the scenarios of `examples/features/`.
+
+SmallRye Fault Tolerance offers `retry-on` and `abort-on` as its only knobs, so idempotency is a duty of the contract.
+The header follows the Internet-Draft `draft-ietf-httpapi-idempotency-key-header`, revision 09 of 2026-11-21, which is not an RFC.
+This specification adopts its three status codes as the {abbr-fpsot-first} convention and tracks the draft.
+
+[[CAP-504]]
+*CAP-504.* A capability that exposes gRPC MUST ship its `.proto` files in a `-proto` artifact.
+The files MUST declare one protobuf package per capability.
+A consumer MUST read them through `quarkus.generate-code.grpc.scan-for-proto`.
+Check: review of the `-proto` module.
+
+The gRPC code generation reference asks to package the `.proto` files rather than the generated classes.
+Quarkus then generates optimized classes in the consumer.
+One package per capability keeps two capabilities from colliding on a message name.
+
+== Tests in both modes
+
+[[CAP-505]]
+*CAP-505.* The reference assembly MUST run its integration tests in both modes.
+A `@TestProfile` MUST switch the mode through `getConfigOverrides()`.
+The {abbr-ci-first} MUST run the two modes as a matrix with `fail-fast` set to `false`.
+Check: review of the test profiles and of the {abbr-ci} workflow.
+
+A `@QuarkusTest` boots the application of its own Maven module.
+A test profile can change configuration but not the set of jars.
+The remote mode of the reference assembly therefore runs the service and the client from the same reactor.
+GitHub Actions stops the other jobs of a matrix on the first failure unless `fail-fast` is `false`.
+Spring Modulith tests a module alone or with its neighbors, which is the closest documented model.
+
+== References
+
+=== Normative
+
+* link:https://quarkus.io/guides/transaction[Using transactions in Quarkus], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20260818114021/https://quarkus.io/guides/transaction[Archived copy]
+* link:https://quarkus.io/guides/rest-client[Using the REST client], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20261205011651/https://quarkus.io/guides/rest-client[Archived copy]
+* link:https://quarkus.io/guides/smallrye-fault-tolerance[SmallRye Fault Tolerance], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20260811114443/https://quarkus.io/guides/smallrye-fault-tolerance[Archived copy]
+* link:https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/[The Idempotency-Key HTTP Header Field], IETF Datatracker, Internet-Draft revision 09, 2026-11-21. link:https://web.archive.org/web/20261220061333/https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/[Archived copy]
+* link:https://quarkus.io/guides/grpc-generation-reference[gRPC code generation reference], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20260716232334/https://quarkus.io/guides/grpc-generation-reference[Archived copy]
+* link:https://quarkus.io/guides/getting-started-testing[Testing your application], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20261018023113/https://quarkus.io/guides/getting-started-testing[Archived copy]
+* link:https://quarkus.io/guides/cdi-reference[Contexts and Dependency Injection], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20261111141800/https://quarkus.io/guides/cdi-reference[Archived copy]
+
+=== Informative
+
+* link:https://quarkus.io/container-first/[Container first], Quarkus, read 2026-12-24. link:https://web.archive.org/web/20261208052022/https://quarkus.io/container-first/[Archived copy]
+* link:https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax[Workflow syntax for GitHub Actions], GitHub Docs, read 2026-12-24. link:https://web.archive.org/web/20261225011621/https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax[Archived copy]
+* link:https://docs.spring.io/spring-modulith/reference/testing.html[Integration Testing Application Modules, Spring Modulith reference], Broadcom, version 2.2.0. link:https://web.archive.org/web/20261104005228/https://docs.spring.io/spring-modulith/reference/testing.html[Archived copy]
+* link:https://docs.spring.io/spring-modulith/reference/events.html[Working with Application Events, Spring Modulith reference], Broadcom, version 2.2.0. link:https://web.archive.org/web/20261104005229/https://docs.spring.io/spring-modulith/reference/events.html[Archived copy]
+
+== Document history
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Change
+|0.1.0 |Unreleased |First version.
+|===

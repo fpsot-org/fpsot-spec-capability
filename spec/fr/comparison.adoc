@@ -1,0 +1,75 @@
+= Comparaison
+include::_fpsot-terms.adoc[]
+
+Cette page est informative.
+Elle ne fixe aucune règle.
+Elle place la capacité de cette spécification à côté de quatre notions que les lecteurs peuvent connaître sous d’autres noms.
+Chaque ligne donne le terme anglais, le terme français que cette spécification emploie, et ce que la notion couvre.
+
+== Cinq notions
+
+[cols="2,2,4,3",options="header"]
+|===
+|Notion |Terme français |Ce qu’elle couvre |Source
+
+|Business capability
+|Capacité d’affaires
+|Ce qu’une organisation peut faire, énoncé sans sa mise en œuvre. Une unité abstraite de l’architecture d’entreprise. La définition de The Open Group se trouve derrière un mur de connexion [à vérifier].
+|TOGAF Standard, guide Business Capabilities [à vérifier]
+
+|Packaged business capability
+|Capacité d’affaires conditionnée
+|Une unité logicielle qu’un fournisseur conditionne autour d’une fonction d’affaires, avec son schéma de données, ses services et son {abbr-api-first}. Un terme d’une firme d’analystes, lu par des glossaires de fournisseurs [à vérifier].
+|Glossaire d’analystes [à vérifier]
+
+|Building block
+|Brique
+|Un composant logiciel réutilisable qui fournit un service numérique de base à grande échelle, expose des API {abbr-rest-first} et se livre comme conteneur. Ouvert ou propriétaire.
+|Terminologie commune GovStack, version 2.2.0
+
+|Interoperability solution
+|Solution d’interopérabilité
+|Un actif réutilisable portant sur des exigences juridiques, organisationnelles, sémantiques ou techniques. Les cadres, les lignes directrices, les spécifications, les services et le code source documenté comptent tous.
+|Règlement (UE) 2024/903, article 2
+
+|Public Sector Capability
+|Capacité du secteur public
+|Un ensemble versionné de modèles, de règles, de contrats et de logiciels pour une fonction du secteur public, livré d’abord en bibliothèques et adoptable par parties. Ouvert par définition. L’unité de cette spécification.
+|CAP-001
+|===
+
+== Où se situe la capacité
+
+Une capacité a le contenu d’une capacité d’affaires conditionnée.
+Ce sont un modèle, des règles, des contrats et du code autour d’une fonction.
+Elle a la finalité publique d’une brique.
+Elle diffère des deux sur un point.
+Un organisme peut la consommer sous le niveau de l’{abbr-api}, comme module Java ordinaire.
+C’est pourquoi elle revendique l’alignement avec GovStack et non la conformité, selon CAP-004.
+
+La notion de l’Union européenne est la plus large des quatre.
+Une capacité correspond à ses quatre couches.
+Le modèle est sémantique et les contrats sont techniques.
+Les règles portent les paramètres juridiques, et la documentation porte la partie organisationnelle.
+
+Le catalogue français du portail Interoperable Europe emploie « solutions d’interopérabilité » pour ses entrées.
+La capacité d’affaires de l’architecture d’entreprise est la clé de nommage.
+Une capacité de cette spécification met en œuvre une capacité d’affaires.
+
+== Références
+
+=== Références informatives
+
+* link:https://specs.govstack.global/architecture/2-common-terminology.md[Common Terminology, GovStack Architecture], GovStack, version 2.2.0, lu le 2026-12-24. link:https://web.archive.org/web/20261225043742/https://specs.govstack.global/architecture/2-common-terminology.md[Copie archivée]
+* link:https://eur-lex.europa.eu/eli/reg/2024/903/oj/eng[Règlement (UE) 2024/903, règlement pour une Europe interopérable], Journal officiel de l’Union européenne, 2024-03-13. link:https://web.archive.org/web/20261220020758/https://eur-lex.europa.eu/eli/reg/2024/903/oj/eng[Copie archivée]
+* link:https://interoperable-europe.ec.europa.eu/fr/interoperabilite-resolutions-catalogue[Catalogue de solutions d’interopérabilité], Interoperable Europe, Commission européenne, lu le 2026-12-24. link:https://web.archive.org/web/20261225044143/https://interoperable-europe.ec.europa.eu/fr/interoperabilite-resolutions-catalogue[Copie archivée]
+* link:https://pubs.opengroup.org/togaf-standard/business-architecture/business-capabilities.html[Business Capabilities, TOGAF Standard], The Open Group, non lu à la source, connexion requise [à vérifier]. link:https://web.archive.org/web/20250127081316/https://pubs.opengroup.org/togaf-standard/business-architecture/business-capabilities.html[Copie archivée]
+* link:https://spryker.com/glossary/pbcs-packaged-business-capabilities[Packaged business capabilities, glossary], Spryker, glossaire de fournisseur [à vérifier]. link:https://web.archive.org/web/20260215194531/https://spryker.com/glossary/pbcs-packaged-business-capabilities[Copie archivée]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |Non publiée |Première version.
+|===

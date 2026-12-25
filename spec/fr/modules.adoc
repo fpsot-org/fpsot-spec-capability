@@ -1,0 +1,171 @@
+= Modules
+include::_fpsot-terms.adoc[]
+
+Une capacité est un réacteur Maven avec un ensemble fixe de genres de modules.
+Chaque genre a un travail et un suffixe.
+Les modules en Java ordinaire portent le modèle, les règles et les ports, et n’importent aucun cadriciel.
+Les blocs d’extension Quarkus les enveloppent pour qu’une application les ajoute avec une seule dépendance.
+Cette page fixe les genres, leurs frontières et les fichiers que chacun livre.
+La spécification sur le code possède le code qu’ils contiennent, selon COD-100 à COD-114 et COD-200 à COD-213.
+
+== Genres de modules
+
+[[CAP-100]]
+*CAP-100.* Un {term-repository} de capacité DOIT être un réacteur Maven dont les modules portent ces suffixes d’identifiant d’artefact selon NAM-023.
+Les genres obligatoires sont `-model`, `-rules`, `-api`, `-runtime`, `-deployment`, `-client`, `-bom` et `-app`.
+Les genres facultatifs sont `-proto` et `-adapter-<name>`.
+Un nom de répertoire PEUT être court, comme `rules`.
+L’identifiant d’artefact DOIT porter le préfixe complet, comme `fpsot-psc-example-rules`.
+Vérification : `examples/check-examples.py` sur le POM parent des exemples, et revue du réacteur.
+
+Le module `-model` tient les classes générées de la source LinkML selon DMO-010 à DMO-017.
+Le module `-rules` tient les règles en Java ordinaire, et le module `-api` tient les ports et les contrats.
+Les modules `-runtime` et `-deployment` forment l’extension Quarkus, selon COD-201.
+Le module `-client` tient l’adaptateur distant de la xref:embedded-and-remote.adoc[page sur les modes intégré et distant].
+Le module `-bom` gère les versions, et le module `-app` est l’assemblage de référence de CAP-308.
+
+Un module `-proto` livre les contrats gRPC de CAP-504.
+Un module `-adapter-<name>` met la capacité en correspondance avec une interface externe, comme une brique GovStack selon CAP-005.
+Une sortie de moteur d’entités de DMO-072, comme Apache OFBiz, est un autre adaptateur facultatif derrière les mêmes ports.
+Un module `-api` distinct garde les types fournisseurs de CAP-207 visibles pour la vérification de compatibilité de COD-109.
+
+[[CAP-101]]
+*CAP-101.* Les modules `-model`, `-rules` et `-api` NE DOIVENT PAS importer `+jakarta.*+` ni `+io.quarkus.*+`, selon COD-205.
+Le module `-runtime` DOIT dépendre seulement de `io.quarkus:quarkus-core`, d’autres artefacts d’exécution et des modules en Java ordinaire de la capacité.
+Le module `-runtime` NE DOIT PAS dépendre d’un artefact de déploiement, selon COD-201.
+Vérification : le test ArchUnit de `examples/ArchitectureTest.java`, et la règle `bannedDependencies` de COD-201.
+
+Le guide sur l’écriture d’extensions énonce la séparation entre exécution et déploiement.
+Les modules en Java ordinaire s’exécutent dans n’importe quel programme Java et se testent sans conteneur.
+Un organisme qui ne revendique que la classe `core` de CAP-003 dépend d’eux et de rien d’autre.
+
+== Paquets et découverte
+
+[[CAP-102]]
+*CAP-102.* Une capacité DOIT posséder un paquet racine, `org.fpsot.psc.<id>`, selon NAM-021.
+Aucun autre artefact NE DOIT déclarer une classe dans ce paquet ni dans un de ses sous-paquets.
+Un sous-paquet est interne sauf si la documentation de CAP-803 le liste comme partie de l’{abbr-api-first}.
+Le module `-app` DOIT tenir un test ArchUnit `modules()` qui prouve les frontières entre capacités.
+Vérification : `examples/ArchitectureTest.java`, exécuté dans le module `-app`.
+
+ArC, le conteneur {abbr-cdi-first} de Quarkus, avertit quand un paquet vient de plusieurs archives.
+Un paquet racine par capacité fait de cet avertissement le signal d’une collision entre deux capacités.
+Spring Modulith applique la même règle à ses modules : le paquet de base est l’API, et les sous-paquets sont internes.
+ArchUnit vérifie la règle entre modules Maven avec `modules().definedByPackages(...)` et `slices().should().beFreeOfCycles()`.
+Les applications Quarkus ne s’exécutent pas sur le chemin de modules, et l’extension de modularité de Quarkus est expérimentale.
+Un fichier `module-info.java` ne peut donc pas porter la frontière.
+
+[[CAP-103]]
+*CAP-103.* Un module en Java ordinaire dont les classes doivent entrer dans la découverte des beans DOIT livrer `META-INF/jandex.idx`.
+Il PEUT livrer un `META-INF/beans.xml` vide à la place.
+Une capacité NE DOIT PAS exiger que l’adoptant règle `+quarkus.index-dependency.*+` pour un de ses modules.
+Vérification : revue du contenu des jars, et l’exécution de `jandex-maven-plugin` dans le POM parent des exemples.
+
+ArC construit une seule archive de beans.
+Il y met les classes de l’application et les dépendances qui portent un de ces deux fichiers.
+Une dépendance sans aucun des deux reste invisible pour la découverte.
+L’index Jandex est le plus rapide des deux, puisque Quarkus le lit au lieu de parcourir le jar.
+
+== Le descripteur d’extension
+
+[[CAP-104]]
+*CAP-104.* Le fichier `META-INF/quarkus-extension.yaml` du module `-runtime` DOIT fixer `name`, `description`, `metadata.status`, `metadata.guide` et `metadata.categories`.
+Il DOIT aussi fixer `metadata.keywords`, `metadata.config` et `metadata.requires-quarkus-core`.
+`metadata.config` DOIT lister le préfixe `fpsot.<id>.` de CAP-407.
+`metadata.requires-quarkus-core` DOIT indiquer le plus ancien flux Quarkus que la version soutient, selon CAP-305.
+Vérification : `examples/check-examples.py` sur `examples/quarkus-extension.yaml`.
+
+Le guide des métadonnées d’extension décrit chaque champ.
+La construction échoue par défaut quand le noyau d’une application sort de `requires-quarkus-core`.
+La propriété `quarkus.bootstrap.incompatible-extensions` fixe si cet écart est une erreur, un avertissement ou rien.
+Le `quarkus-extension-maven-plugin` ajoute les champs générés, comme `built-with-quarkus-core` et `capabilities`, au moment de la construction.
+Les valeurs d’état sont `stable`, `preview`, `experimental` et `deprecated`, et COD-208 demande une valeur honnête.
+
+[[CAP-105]]
+*CAP-105.* Le module `-runtime` DOIT fournir la capacité Quarkus `org.fpsot.psc.<id>` par le but `extension-descriptor`.
+Un module adaptateur qui met en œuvre un port de la capacité DOIT fournir `org.fpsot.psc.<id>.<port>`.
+Un module NE DOIT PAS fournir un nom de capacité d’une autre capacité.
+Vérification : `examples/check-examples.py` sur `examples/pom-runtime.xml`, et revue.
+
+Le guide des capacités permet un fournisseur par nom de capacité dans une application.
+Deux fournisseurs font échouer la construction avec une `IllegalStateException`, et une capacité requise manquante aussi.
+Deux mises en œuvre d’un port dans un assemblage font donc échouer la construction sans code supplémentaire.
+L’étape `CapabilityAggregationStep` de Quarkus collecte les noms et signale les conflits.
+Quarkus 4.0 a changé la signature de `CapabilityContract` en `of(extension, provides, requires)`.
+
+[[CAP-110]]
+*CAP-110.* Le module `-deployment` DOIT enregistrer exactement une fonctionnalité, nommée `fpsot-psc-<id>`, par un `FeatureBuildItem`.
+Vérification : revue du module de déploiement, et la ligne de démarrage de l’assemblage de référence.
+
+Le guide sur l’écriture d’extensions demande au plus une fonctionnalité par extension et un nom unique.
+Deux extensions qui enregistrent le même nom de fonctionnalité font échouer la construction.
+Le nom paraît dans la ligne de démarrage de l’application, qui liste les fonctionnalités installées.
+
+== Jars
+
+[[CAP-106]]
+*CAP-106.* Un jar publié d’une capacité NE DOIT PAS ombrager ni relocaliser une dépendance.
+Vérification : revue des plugiciels du POM parent, et `dependency:analyze-only` selon CAP-303.
+
+Un jar ombragé cache ses dépendances à l’analyse de `dependency:analyze` et à la nomenclature.
+Il a aussi besoin de `maven-shade-plugin` 3.5.3 ou plus récent pour rester reproductible.
+Une capacité qui ne livre aucun jar ombragé évite les deux problèmes.
+
+[[CAP-107]]
+*CAP-107.* Chaque jar d’une capacité DOIT fixer l’entrée de manifeste `Automatic-Module-Name` à un paquet de la capacité.
+Un fichier `module-info.java` PEUT exister.
+Une capacité NE DOIT PAS exiger qu’un adoptant emploie le chemin de modules.
+Vérification : revue des manifestes des jars.
+
+COD-110 fixe le côté Java de cette règle.
+Les applications Quarkus s’exécutent sur le chemin de classes, donc le descripteur de module ne sert qu’aux adoptants hors Quarkus.
+
+== Expérience de développement
+
+[[CAP-108]]
+*CAP-108.* Une capacité dont un bloc requiert un service externe, telle une base de données, DEVRAIT livrer un Dev Service.
+Elle PEUT livrer une page Dev UI et un codestart.
+Vérification : revue du module de déploiement.
+
+La matrice de maturité des extensions de Quarkus liste ces éléments comme des étapes suggérées, non comme des minimums.
+Un Dev Service met en œuvre `Startable` et retourne un `DevServicesResultBuildItem` depuis une étape de construction.
+L’étape de construction ne s’exécute que si `IsDevServicesSupportedByLaunchMode` et `DevServicesConfig.Enabled` tiennent.
+Une carte dans le Dev UI vient du descripteur de CAP-104 sans code supplémentaire.
+
+[[CAP-109]]
+*CAP-109.* Le nouveau code d’un module `-deployment` NE DOIT PAS employer un enregistreur de bytecode.
+Il DOIT employer le modèle `ServiceRegistrar` à la place.
+Vérification : revue du module de déploiement.
+
+Le guide sur l’écriture d’extensions marque les enregistreurs comme obsolètes.
+Une version future de Quarkus les retire.
+Une capacité qui part du modèle plus récent évite une migration.
+
+== Références
+
+=== Références normatives
+
+* link:https://quarkus.io/guides/writing-extensions[Writing your own extension], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20261219041028/https://quarkus.io/guides/writing-extensions[Copie archivée]
+* link:https://quarkus.io/guides/extension-metadata[Extension metadata], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260811105139/https://quarkus.io/guides/extension-metadata[Copie archivée]
+* link:https://quarkus.io/guides/capabilities[Extension capabilities], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260719120737/https://quarkus.io/guides/capabilities[Copie archivée]
+* link:https://quarkus.io/guides/cdi-reference[Contexts and Dependency Injection], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20261111141800/https://quarkus.io/guides/cdi-reference[Copie archivée]
+* link:https://www.archunit.org/userguide/html/000_Index.html[ArchUnit User Guide], TNG Technology Consulting, version 1.5.1. link:https://web.archive.org/web/20261223052748/https://www.archunit.org/userguide/html/000_Index.html[Copie archivée]
+
+=== Références informatives
+
+* link:https://raw.githubusercontent.com/quarkusio/quarkus/e5a274a5079dae1181adde8965eb053ded0051bc/core/deployment/src/main/java/io/quarkus/deployment/steps/CapabilityAggregationStep.java[CapabilityAggregationStep.java], Quarkus, source au commit e5a274a.
+* link:https://github.com/quarkusio/quarkus/wiki/Migration-Guide-4.0[Migration Guide 4.0], wiki Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20261213115440/https://github.com/quarkusio/quarkus/wiki/Migration-Guide-4.0[Copie archivée]
+* link:https://quarkus.io/guides/extension-maturity-matrix[Extension maturity matrix], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260716232149/https://quarkus.io/guides/extension-maturity-matrix[Copie archivée]
+* link:https://quarkus.io/guides/extension-writing-dev-service[Writing a Dev Service], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260811112342/https://quarkus.io/guides/extension-writing-dev-service[Copie archivée]
+* link:https://quarkus.io/guides/modularity[Modularity], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260717232310/https://quarkus.io/guides/modularity[Copie archivée]
+* link:https://docs.spring.io/spring-modulith/reference/fundamentals.html[Fundamentals, Spring Modulith reference], Broadcom, version 2.2.0. link:https://web.archive.org/web/20261124151506/https://docs.spring.io/spring-modulith/reference/fundamentals.html[Copie archivée]
+* link:https://groups.google.com/g/quarkus-dev/c/L1w88Nq-6XQ[New SplitPackageProcessor Warning], liste de diffusion quarkus-dev. link:https://web.archive.org/web/20261225044421/https://groups.google.com/g/quarkus-dev/c/L1w88Nq-6XQ[Copie archivée]
+* link:https://maven.apache.org/plugins/maven-artifact-plugin/plugin-issues.html[Plugins with reproducibility issues], Apache Maven, lu le 2026-12-24. link:https://web.archive.org/web/20261020235833/https://maven.apache.org/plugins/maven-artifact-plugin/plugin-issues.html[Copie archivée]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |Non publiée |Première version.
+|===

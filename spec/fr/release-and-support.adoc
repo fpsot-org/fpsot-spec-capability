@@ -1,0 +1,160 @@
+= Publication et soutien
+include::_fpsot-terms.adoc[]
+
+Un gouvernement planifie sur ce qu’il peut lire.
+Il lit d’où vient un artefact, qui l’a signé, quels composants il tient et jusqu’à quand quelqu’un le corrige.
+La plupart de ces résultats vivent dans la spécification sur la sécurité, selon SEC-030 à SEC-037 et SEC-060 à SEC-064.
+Cette page les cite et ajoute ce dont une capacité a besoin en plus.
+C’est le canal de publication et la fenêtre de soutien datée de chaque version.
+C’est aussi la posture de la {abbr-fpsot-first} sous le règlement sur la cyberrésilience de l’Union européenne.
+
+== Maven Central
+
+[[CAP-700]]
+*CAP-700.* Une capacité DOIT publier sur Maven Central et nulle part ailleurs.
+Chaque artefact DOIT être livré avec un POM complet, un jar `-sources` et un jar `-javadoc`.
+Chaque fichier DOIT porter une signature PGP et des sommes de contrôle.
+Chaque artefact DEVRAIT aussi être livré avec un lot `.sigstore.json`.
+Vérification : le flux de publication, et le rapport de validation du portail Central.
+
+Les exigences de Maven Central fixent le plancher.
+Le POM nomme ses coordonnées, sa licence, ses développeurs et son dépôt de sources, et chaque fichier porte une signature.
+Le portail valide les lots Sigstore depuis le 2025-01-28 et garde PGP obligatoire.
+Il avertit aujourd’hui sur un lot invalide et dit qu’il en refusera un plus tard.
+Le lot devient un DOIT dans une version ultérieure de cette spécification, dès que le portail refuse les lots invalides.
+Un consommateur gouvernemental muni de Maven seul attend Central, ce que `requireNoRepositories` de CAP-303 suppose.
+
+[[CAP-707]]
+*CAP-707.* Une publication DOIT partir d’un changement à un fichier de publication versionné dans le {term-repository}.
+La publication DOIT passer par le plugiciel de publication Central avec `waitUntil` fixé à `published`.
+Vérification : revue du flux de publication.
+
+Quarkiverse pilote ses publications depuis `.github/project.yml` et laisse le flux étiqueter et déployer.
+Le plugiciel Central peut attendre que le déploiement soit visible avant la fin du flux.
+Cela garde ensemble l’étiquette et l’artefact.
+La {term-trusted-publishing}, selon SEC-030 à SEC-037, décide des justificatifs.
+
+[[CAP-708]]
+*CAP-708.* La politique de la {abbr-fpsot} DEVRAIT indiquer que ses artefacts sont non commerciaux et relèvent du palier gratuit.
+Elle DEVRAIT demander l’exemption pour les logiciels libres quand l’usage atteint un seuil.
+Vérification : revue de la politique de publication.
+
+Depuis le 2026-10-01, Maven Central exige un abonnement payant pour les artefacts de nature commerciale, quel que soit le volume.
+Les limites du palier gratuit sont des seuils mensuels sur les fichiers, la taille et les publications.
+Une fondation qui publie des spécifications et des bibliothèques ouvertes indique son palier pour qu’un lecteur puisse le vérifier.
+
+== Chaîne d’approvisionnement
+
+[[CAP-701]]
+*CAP-701.* Chaque version DOIT livrer une {abbr-sbom-first} agrégée en CycloneDX 1.7, selon SEC-033 et SEC-034.
+Chaque version DOIT livrer une attestation de provenance issue d’un flux GitHub réutilisable, selon SEC-035.
+Chaque version DOIT livrer un document VEX qui indique quelles vulnérabilités connues de ses composants la touchent, selon SEC-036.
+Vérification : les actifs de publication, et revue.
+
+Le plugiciel Maven de CycloneDX 2.10 émet la version 1.7 par défaut et a un objectif pour la nomenclature agrégée.
+CycloneDX 1.7 est aussi ECMA-424.
+Les attestations d’artefact de GitHub donnent à elles seules le niveau de construction 2 de {abbr-slsa-first}.
+Un flux réutilisable donne le niveau 3.
+Le constructeur Maven du générateur SLSA est en alpha, et son projet renvoie plutôt les usagers vers ces attestations.
+Le référentiel de base de l’OpenSSF demande un document VEX à son troisième niveau.
+
+[[CAP-702]]
+*CAP-702.* Chaque jar d’une capacité DOIT être une {term-reproducible-build}, selon SEC-037, COD-022 et COD-109.
+Le POM parent DOIT fixer `project.build.outputTimestamp`, et la publication DOIT vérifier les jars avec `artifact:compare`.
+L’assemblage de référence DEVRAIT vérifier la reproductibilité de son `fast-jar` sur chaque flux Quarkus.
+Vérification : le flux de publication, et la sortie d’`artifact:compare`.
+
+Maven rend une construction reproductible par défaut depuis 3.10.0 grâce à cette propriété.
+Le projet Quarkus travaille en 2026 la reproductibilité de la sortie de ses applications et exécute des comparaisons nocturnes.
+Reproducible Central liste encore chaque version de Quarkus comme partiellement reproductible.
+Le `fast-jar` est donc une vérification par flux et non une promesse.
+La sortie native n’est pas reproductible du tout, selon CAP-606.
+
+== Soutien
+
+[[CAP-703]]
+*CAP-703.* Chaque version d’une capacité DOIT nommer son flux Quarkus pris dans `support/quarkus-streams.yaml`.
+Le soutien complet de cette version DOIT se terminer au plus tard à la date de fin de ce flux.
+Le fichier `SECURITY.md` DOIT porter la table des versions prises en charge avec leurs dates de fin.
+Vérification : `examples/check-examples.py`, qui compare les flux nommés dans les pages avec le fichier, et revue de `SECURITY.md`.
+
+Une version de Quarkus à {term-long-term-support} reçoit douze mois de correctifs.
+Quarkus 3.40 se termine le 2027-09-30 et 3.33 le 2027-03-25.
+Le référentiel de base de l’OpenSSF demande à un projet la portée et la durée du soutien de chaque version.
+Une version ne peut pas promettre plus que la plateforme sous elle.
+
+[[CAP-704]]
+*CAP-704.* Chaque version majeure DEVRAIT recevoir des correctifs de sécurité sur sa dernière mineure pendant cinq ans après sa sortie.
+Cette promesse NE DEVRAIT valoir que pour un adoptant qui suit le flux Quarkus actuel à {term-long-term-support}.
+Vérification : revue de `SECURITY.md`.
+
+Cinq ans est le seul point d’ancrage chiffré dans les sources du secteur public que cette spécification a lues.
+Le règlement sur la cyberrésilience fixe une période de soutien du fabricant d’au moins cinq ans à son article 13.
+GovStack demande d’éviter les composants dont la fin de vie arrive plus tôt.
+La plateforme communautaire se renouvelle tous les douze mois, de sorte que la condition sur l’adoptant garde la promesse honnête.
+La question 2 pour les conseillers juridiques et pour le conseil demande si la fondation peut financer cette promesse.
+
+[[CAP-705]]
+*CAP-705.* La {abbr-fpsot} DOIT publier une politique de cybersécurité qu’un lecteur peut vérifier.
+La politique DOIT couvrir le développement sécurisé et le traitement des vulnérabilités.
+Elle DOIT donner une adresse de contact, les avis et les documents VEX de CAP-701.
+La politique DOIT indiquer que la fondation est un gestionnaire de logiciels libres selon le règlement européen 2024/2847.
+Elle DOIT indiquer que la fondation n’appose aucun marquage CE.
+Vérification : revue de la politique et de SEC-060 à SEC-064.
+
+L’article 24 du règlement demande à un gestionnaire une politique de cybersécurité, documentée de manière vérifiable.
+Un gestionnaire coopère avec les autorités de surveillance du marché à leur demande.
+Le signalement de l’article 14 ne lie un gestionnaire que dans la mesure où il développe le produit.
+Le considérant 19 qualifie le régime de léger et interdit le marquage CE.
+La question 1 pour les conseillers juridiques demande si la fondation répond à la définition de l’article 3.
+
+== Obsolescence
+
+[[CAP-706]]
+*CAP-706.* Un type ou un membre public obsolète DOIT porter `@Deprecated` avec `since` et `forRemoval = true`.
+Sa balise Javadoc `@deprecated` DOIT nommer le remplacement.
+Une capacité NE DOIT PAS le retirer avant deux versions mineures après la dernière version mineure qui le tient encore.
+Vérification : la vérification de compatibilité de COD-109, et revue de la Javadoc.
+
+Spring Boot écrit la règle la plus stricte que cette spécification a trouvée.
+Il ne retire rien avant deux mineures après la dernière mineure où l’API existe.
+La version Red Hat de Quarkus promet au moins une version mineure complète de préavis [à vérifier à la source].
+Un adoptant qui met en œuvre un type fournisseur de CAP-207 a besoin de la fenêtre longue pour suivre.
+
+== Références
+
+=== Références normatives
+
+* link:https://central.sonatype.org/publish/requirements/[Requirements, Central Portal], Sonatype Central, lu le 2026-12-24. link:https://web.archive.org/web/20261209153929/https://central.sonatype.org/publish/requirements/[Copie archivée]
+* link:https://central.sonatype.org/publish/publish-portal-maven/[Publishing By Using the Maven Plugin], Sonatype Central, lu le 2026-12-24. link:https://web.archive.org/web/20261130162919/https://central.sonatype.org/publish/publish-portal-maven/[Copie archivée]
+* link:https://cyclonedx.org/specification/overview/[Specification Overview], CycloneDX, version 1.7, lu le 2026-12-24. link:https://web.archive.org/web/20261221183910/https://cyclonedx.org/specification/overview/[Copie archivée]
+* link:https://maven.apache.org/guides/mini/guide-reproducible-builds.html[Configuring for Reproducible Builds], Apache Maven, lu le 2026-12-24. link:https://web.archive.org/web/20261204204943/https://maven.apache.org/guides/mini/guide-reproducible-builds.html[Copie archivée]
+* link:https://docs.github.com/en/actions/concepts/security/artifact-attestations[Artifact attestations], GitHub Docs, lu le 2026-12-24. link:https://web.archive.org/web/20261206123653/https://docs.github.com/en/actions/concepts/security/artifact-attestations[Copie archivée]
+* link:https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Deprecated.html[Annotation Interface Deprecated, Java SE 21 API], Oracle. link:https://web.archive.org/web/20261119120002/https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Deprecated.html[Copie archivée]
+
+=== Références informatives
+
+* link:https://central.sonatype.org/news/20250128_sigstore_signature_validation_via_portal/[Sigstore Signature Validation via the Portal], nouvelles de Sonatype Central, 2025-01-28. link:https://web.archive.org/web/20261108232754/https://central.sonatype.org/news/20250128_sigstore_signature_validation_via_portal/[Copie archivée]
+* link:https://raw.githubusercontent.com/sigstore/sigstore-java/33bca50df04c856e4c4e250822cbb3ed6e8d17c5/sigstore-maven-plugin/README.md[sigstore-maven-plugin README], Sigstore, source au commit 33bca50.
+* link:https://central.sonatype.org/publish/maven-central-publishing-limits/[Maven Central Publishing Limits], Sonatype Central, lu le 2026-12-24. link:https://web.archive.org/web/20261214122335/https://central.sonatype.org/publish/maven-central-publishing-limits/[Copie archivée]
+* link:https://central.sonatype.org/news/20260908_publisher_tiers_commercial_use/[Publisher tiers and commercial use], nouvelles de Sonatype Central, 2026-09-08. link:https://web.archive.org/web/20261214140650/https://central.sonatype.org/news/20260908_publisher_tiers_commercial_use/[Copie archivée]
+* link:https://github.com/quarkiverse/quarkiverse/wiki/Release[Release], wiki Quarkiverse, lu le 2026-12-24. link:https://web.archive.org/web/20261225044250/https://github.com/quarkiverse/quarkiverse/wiki/Release[Copie archivée]
+* link:https://raw.githubusercontent.com/CycloneDX/cyclonedx-maven-plugin/1b0eecaaa25534a986c894c926395bff87f069a6/README.md[cyclonedx-maven-plugin README], CycloneDX, source au commit 1b0eeca.
+* link:https://raw.githubusercontent.com/slsa-framework/slsa-github-generator/0e6b7f6378de8afbc8b31f7f6f820efc6d186552/internal/builders/maven/README.md[Maven builder README], générateur SLSA pour GitHub, source au commit 0e6b7f6.
+* link:https://baseline.openssf.org/versions/2026-08-28[Open Source Project Security Baseline], OpenSSF, version 2026.08.28. link:https://web.archive.org/web/20261206101357/https://baseline.openssf.org/versions/2026-08-28[Copie archivée]
+* link:https://raw.githubusercontent.com/quarkusio/quarkus/e5a274a5079dae1181adde8965eb053ded0051bc/REPRODUCIBILITY.md[REPRODUCIBILITY.md], Quarkus, source au commit e5a274a.
+* link:https://raw.githubusercontent.com/jvm-repo-rebuild/reproducible-central/0774c2546da329a128f479298c392fd657befd5a/content/README.md[Reproducible Central, content README], jvm-repo-rebuild, source au commit 0774c25.
+* link:https://quarkus.io/blog/lts-releases/[Long-Term Support releases], blogue Quarkus, 2023-07-06. link:https://web.archive.org/web/20260519224600/https://quarkus.io/blog/lts-releases/[Copie archivée]
+* link:https://quarkus.io/blog/quarkus-4-0-released/[Quarkus 4.0 released], blogue Quarkus, 2026-11-25. link:https://web.archive.org/web/20261220031755/https://quarkus.io/blog/quarkus-4-0-released/[Copie archivée]
+* link:https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng[Regulation (EU) 2024/2847, Cyber Resilience Act], Journal officiel de l’Union européenne, 2024-10-23. link:https://web.archive.org/web/20261220151550/https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng[Copie archivée]
+* link:https://specs.govstack.global/overview/1.0.2/architecture-and-nonfunctional-requirements/5-cross-cutting-requirements.md[Cross-cutting requirements, GovStack Architecture 1.0.2], GovStack, version 1.0.2, lu le 2026-12-24. link:https://web.archive.org/web/20260718235822/https://specs.govstack.global/overview/1.0.2/architecture-and-nonfunctional-requirements/5-cross-cutting-requirements.md[Copie archivée]
+* link:https://github.com/spring-projects/spring-boot/wiki/Deprecations[Deprecations], wiki Spring Boot, lu le 2026-12-24. link:https://web.archive.org/web/20260204013500/https://github.com/spring-projects/spring-boot/wiki/Deprecations[Copie archivée]
+* link:https://access.redhat.com/node/7071752[Red Hat build of Quarkus Life Cycle], Red Hat, non lu à la source [à vérifier]. link:https://web.archive.org/web/20261225044535/https://access.redhat.com/node/7071752[Copie archivée]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |Non publiée |Première version.
+|===

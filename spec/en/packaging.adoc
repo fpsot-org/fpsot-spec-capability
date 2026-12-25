@@ -1,0 +1,175 @@
+= Packaging
+include::_fpsot-terms.adoc[]
+
+A capability ships as Java archives.
+An assembly ships as a {abbr-jvm-first} application by default.
+It ships as a native executable when a deployment has a measured need.
+This page sets the default artifact, the native option and the container image.
+It sets how a module declares and proves native support.
+The code specification owns the native build idioms under COD-207 to COD-211.
+
+The guide on building a native executable carries both the numbers and the policy.
+On Quarkus 3.34.3 with four processors, a native image used 95 MiB and answered its first request in 581 ms.
+The {abbr-jvm} fast-jar used 304 MiB and took 4417 ms to the first request.
+At its peak it served more than twice the requests per second.
+The guide advises to start on the {abbr-jvm} and to move to native when a concrete need exists.
+
+== The JVM artifact
+
+[[CAP-600]]
+*CAP-600.* The production artifact of an assembly MUST be the `fast-jar` of `quarkus.package.jar.type` by default.
+An assembly MAY use `uber-jar` when a deployment requires a single file.
+An assembly MUST NOT use `mutable-jar` in production.
+Check: review of the build configuration of the reference assembly.
+
+The Maven tooling guide makes `fast-jar` the default and describes `mutable-jar` as the artifact of remote development mode.
+The `fast-jar` layout keeps the dependencies apart from the application, which suits layered container images.
+
+[[CAP-601]]
+*CAP-601.* A {abbr-jvm} container image SHOULD enable the ahead-of-time cache with `quarkus.package.jar.aot.enabled`.
+The image build SHOULD produce the cache inside the same image build.
+Check: review of the container build.
+
+The AOT caching guide produces a Project Leyden cache on OpenJDK 25 and later.
+On older releases it produces a class data sharing archive.
+The cache works only with the exact {abbr-jdk-first} release that runs it.
+The image build is therefore the right place to create it.
+Quarkus suffixes such an image with `-aot`.
+
+== Native as an option
+
+[[CAP-602]]
+*CAP-602.* A native build MUST be an opt-in per deployment.
+A {term-deploying-body} MUST justify it by a measured startup or memory requirement.
+An assembly MUST NOT build natively unless every module of the assembly declares native support under CAP-603.
+Check: review of the deployment record, and `examples/check-examples.py`, which refuses a module without the native property.
+
+Native halves the throughput in the benchmark of Quarkus and is not reproducible under CAP-606.
+A body that has no startup or memory constraint pays those costs for nothing.
+One module without native support makes the whole executable unsupported, so the declaration must cover the assembly.
+
+[[CAP-603]]
+*CAP-603.* Every module MUST declare the Maven property `fpsot.native.since` with the version that first supported native.
+A module without native support MUST declare `fpsot.native` with the value `jvm-only` instead.
+For every module that claims native support, the release {abbr-ci-first} MUST run its `@QuarkusIntegrationTest` tests natively, under COD-210.
+The documentation of CAP-800 MUST generate its module matrix from those properties.
+Check: `examples/check-examples.py` on the example POMs, and review of the release workflow.
+
+The Quarkus extension descriptor has no field for native support.
+Camel Quarkus solved the gap with the POM properties `camel.quarkus.jvmSince` and `camel.quarkus.nativeSince`, which feed its public table of extensions.
+Its {abbr-ci} runs a module natively only when the module claims support.
+This specification copies the model.
+
+[[CAP-604]]
+*CAP-604.* A `-deployment` module MUST register what a native image needs through build items, under COD-207.
+A module that wraps a third-party library MAY ship `reachability-metadata.json` under `META-INF/native-image/<groupId>/<artifactId>/`.
+A capability MUST NOT ship a legacy file such as `reflect-config.json` or `resource-config.json`.
+A team MUST review the output of the tracing agent before a commit.
+It MUST NOT apply that output to a build without review.
+Check: `examples/check-examples.py` on `examples/reachability-metadata.json`, and review.
+
+The guide on native tips says that Quarkus does not support the legacy files.
+It treats the agent output as a draft.
+The metadata file goes under the group and artifact path, since Quarkus overwrites the root of `META-INF/native-image`.
+GraalVM reads the same path and uses `typeReached` as the condition of each entry.
+
+[[CAP-605]]
+*CAP-605.* A native build MUST use the Mandrel 25 builder image pinned by digest, under COD-209 and SEC-031.
+It MUST set `quarkus.native.native-image-xmx` and the `--parallelism` option.
+A native executable that a body distributes to unknown hardware MUST set `quarkus.native.march=compatibility`.
+Check: review of the build configuration.
+
+The default builder is `quay.io/quarkus/ubi10-quarkus-mandrel-builder-image:jdk-25`, whose floating tags rebuild weekly.
+Every tag exposes a manifest digest, so a pin by digest is possible.
+GraalVM defaults to 85 percent of the memory and to all processors up to 32 threads, which explicit limits replace.
+The default `march` is `x86-64-v3`, and `compatibility` suits binaries that run on many machines.
+
+[[CAP-606]]
+*CAP-606.* A native release MUST publish a build record.
+The record MUST hold the builder digest, the `native-image.args` file, the `-H:BuildOutputJSONFile` output and the embedded {abbr-sbom-first}.
+It MUST hold the provenance that CAP-701 requires.
+A capability MUST NOT claim a reproducible native build.
+Check: review of the release assets.
+
+GraalVM has had an open request for reproducible native images since 2018.
+Lambdas get random names, the compiler runs in parallel, and the heap of the image keeps hash codes of identity.
+A report of November 2026 reached identical output only with a patched fork [unverified beyond the issue thread].
+The record above is what a body can verify instead.
+`quarkus.native.sources-only` writes the `native-image.args` file, and Mandrel 25.0.4.0 added the embedded {abbr-sbom}.
+
+== Containers
+
+[[CAP-607]]
+*CAP-607.* A container image of an assembly MUST use a Universal Base Image, pinned by digest.
+It MUST run as the non-root user of the base image.
+It MUST set the `+org.opencontainers.image.*+` annotations through `quarkus.container-image.labels`.
+The release MUST sign the image by digest with cosign and publish an attestation.
+A native image for a second architecture MUST come from a build on that architecture.
+Check: review of the container configuration and of the release workflow.
+
+The container image guide names `registry.access.redhat.com/ubi10/openjdk-25-runtime:1.24` for the {abbr-jvm} and `quay.io/quarkus/ubi10-quarkus-micro-image:2.0` for native.
+Quarkus sets no {abbr-oci-first} annotation on its own.
+The OpenJDK runtime image runs as user 185 [unverified for the UBI 10 image].
+Multi-architecture builds with Jib work for the {abbr-jvm} and not for native.
+A native image for arm64 therefore needs its own build.
+Keyless signing with cosign and GitHub artifact attestations give {abbr-slsa-first} Build Level 2, and a reusable workflow gives Level 3.
+
+[[CAP-608]]
+*CAP-608.* A capability deployed as a remote service MUST expose the SmallRye Health probes.
+It MUST set `quarkus.shutdown.timeout` and `quarkus.shutdown.delay`.
+Its container MUST run with `run-as-non-root`.
+Check: review of the deployment manifests.
+
+The Kubernetes guide of Quarkus generates the probes from SmallRye Health and the security context from the properties.
+During the shutdown delay the readiness probe fails, so the infrastructure stops routing traffic before the process stops.
+The management interface serves the probes on port 9000 when enabled, under CAP-406.
+
+== Rule engines
+
+[[CAP-609]]
+*CAP-609.* An adopter who plugs a dynamic rule engine into a capability MUST declare that assembly `jvm-only`.
+Only rules that compile at build time MAY claim native support.
+Check: review of the native property of the assembly.
+
+The Drools migration guide allows a native image for the rule-unit path, where rules compile at build time.
+It allows none for the legacy API.
+A rule loaded at run time has no place in a native image today.
+The {abbr-fpsot-first} ships no rule engine of its own, and this rule binds the adopter who adds one.
+
+== References
+
+=== Normative
+
+* link:https://quarkus.io/guides/maven-tooling[Quarkus and Maven], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20261111141758/https://quarkus.io/guides/maven-tooling[Archived copy]
+* link:https://quarkus.io/guides/building-native-image[Building a native executable], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20261219041029/https://quarkus.io/guides/building-native-image[Archived copy]
+* link:https://quarkus.io/guides/aot[Ahead-of-time caching], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20260617103000/https://quarkus.io/guides/aot[Archived copy]
+* link:https://quarkus.io/guides/native-reference[Native reference guide], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20261110201845/https://quarkus.io/guides/native-reference[Archived copy]
+* link:https://quarkus.io/guides/writing-native-applications-tips[Tips for writing native applications], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20260811105938/https://quarkus.io/guides/writing-native-applications-tips[Archived copy]
+* link:https://quarkus.io/guides/container-image[Container images], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20261219041029/https://quarkus.io/guides/container-image[Archived copy]
+* link:https://quarkus.io/guides/deploying-to-kubernetes[Deploying to Kubernetes], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20261031070740/https://quarkus.io/guides/deploying-to-kubernetes[Archived copy]
+* link:https://quarkus.io/guides/lifecycle[Application initialization and termination], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20261008172232/https://quarkus.io/guides/lifecycle[Archived copy]
+* link:https://raw.githubusercontent.com/opencontainers/image-spec/4feed4a6674e59d301b9294f187ac46acb2de99f/annotations.md[Annotations, OCI Image Format Specification], Open Container Initiative, source at commit 4feed4a.
+
+=== Informative
+
+* link:https://quarkus.io/blog/mandrel-25-minimum-version/[Bumping the minimum officially supported GraalVM version to 25.0], Quarkus blog, 2026-05-29. link:https://web.archive.org/web/20260905231724/https://quarkus.io/blog/mandrel-25-minimum-version/[Archived copy]
+* link:https://quarkus.io/blog/mandrel-25-released/[Mandrel 25 released], Quarkus blog, 2025-10-02. link:https://web.archive.org/web/20260905233342/https://quarkus.io/blog/mandrel-25-released/[Archived copy]
+* link:https://github.com/graalvm/mandrel/releases[Mandrel releases], GraalVM, read 2026-12-24. link:https://web.archive.org/web/20260627162140/https://github.com/graalvm/mandrel/releases[Archived copy]
+* link:https://www.graalvm.org/latest/reference-manual/native-image/overview/BuildOutput/[Native Image Build Output], GraalVM reference manual, read 2026-12-24. link:https://web.archive.org/web/20261207095208/https://www.graalvm.org/latest/reference-manual/native-image/overview/BuildOutput/[Archived copy]
+* link:https://www.graalvm.org/latest/reference-manual/native-image/optimizations-and-performance/[Optimizations and Performance], GraalVM reference manual, read 2026-12-24. link:https://web.archive.org/web/20261126060150/https://www.graalvm.org/latest/reference-manual/native-image/optimizations-and-performance/[Archived copy]
+* link:https://www.graalvm.org/latest/reference-manual/native-image/metadata/[Reachability Metadata], GraalVM reference manual, read 2026-12-24. link:https://web.archive.org/web/20261209225709/https://www.graalvm.org/latest/reference-manual/native-image/metadata/[Archived copy]
+* link:https://quay.io/repository/quarkus/ubi10-quarkus-mandrel-builder-image?tab=tags[ubi10-quarkus-mandrel-builder-image tags], Quay.io, read 2026-12-24. link:https://web.archive.org/web/20261225044505/https://quay.io/repository/quarkus/ubi10-quarkus-mandrel-builder-image?tab=tags[Archived copy]
+* link:https://github.com/oracle/graal/issues/291[Reproducible builds for GraalVM Native Image, issue 291], Oracle GraalVM, open since 2018-01-28. link:https://web.archive.org/web/20260410171217/https://github.com/oracle/graal/issues/291[Archived copy]
+* link:https://docs.sigstore.dev/cosign/signing/signing_with_containers/[Signing Containers], Sigstore documentation, read 2026-12-24. link:https://web.archive.org/web/20261220182622/https://docs.sigstore.dev/cosign/signing/signing_with_containers/[Archived copy]
+* link:https://docs.github.com/en/actions/concepts/security/artifact-attestations[Artifact attestations], GitHub Docs, read 2026-12-24. link:https://web.archive.org/web/20261206123653/https://docs.github.com/en/actions/concepts/security/artifact-attestations[Archived copy]
+* link:https://docs.drools.org/latest/drools-docs/drools/migration-guide/index.html[Drools migration guide], Apache KIE, release 8.44.0.Final. link:https://web.archive.org/web/20261101155727/https://docs.drools.org/latest/drools-docs/drools/migration-guide/index.html[Archived copy]
+* link:https://camel.apache.org/camel-quarkus/latest/reference/index.html[Camel Quarkus extensions reference], Apache Software Foundation, read 2026-12-24. link:https://web.archive.org/web/20210922031646/https://camel.apache.org/camel-quarkus/latest/reference/index.html[Archived copy]
+* link:https://raw.githubusercontent.com/apache/camel-quarkus/1f1c73bbacd2587178050f9e20c9b4d1a63cfdd1/.github/workflows/ci-build.yaml[ci-build.yaml], Apache Camel Quarkus, source at commit 1f1c73b.
+
+== Document history
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Change
+|0.1.0 |Unreleased |First version.
+|===

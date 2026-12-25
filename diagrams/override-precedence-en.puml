@@ -1,0 +1,25 @@
+@startuml override-precedence-en
+' SPDX-License-Identifier: Community-Spec-1.0
+' From the candidate beans of one type to one bean or a build failure (spec/en/override.adoc, CAP-201 to CAP-203).
+title From the candidates of one type to one bean or a build failure
+skinparam monochrome true
+start
+:Collect the beans of the type and qualifiers;
+if (No candidate?) then (yes)
+  :Build fails: unsatisfied dependency (CAP-203);
+  stop
+endif
+if (A non-default bean exists?) then (yes)
+  :Drop the @DefaultBean candidates (route 1, CAP-201);
+endif
+if (Selected alternatives exist?) then (yes)
+  :Keep the alternatives with the highest @Priority (route 2, CAP-201);
+endif
+if (Exactly one bean remains?) then (yes)
+  :That bean is injected (CAP-202);
+  stop
+else (no)
+  :Build fails: ambiguous dependency, a tie (CAP-202);
+  stop
+endif
+@enduml

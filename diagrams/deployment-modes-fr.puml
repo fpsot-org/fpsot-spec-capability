@@ -1,0 +1,35 @@
+@startuml deployment-modes-fr
+' SPDX-License-Identifier: Community-Spec-1.0
+' Un port, deux modes de déploiement (spec/fr/embedded-and-remote.adoc, CAP-500 à CAP-506).
+title Un port, deux modes de déploiement
+skinparam monochrome true
+skinparam componentStyle rectangle
+rectangle "Mode intégré : fpsot.example.mode=embedded" {
+  node "Application Quarkus de l’organisme" as app1 {
+    [Appelant] as c1
+    [LicensePort\n(interface, -api)] as p1
+    [Adaptateur local\n(-runtime, @IfBuildProperty embedded)] as l1
+    database "schéma example" as db1
+    c1 --> p1
+    p1 <.. l1
+    l1 --> db1
+  }
+}
+rectangle "Mode distant : fpsot.example.mode=remote" {
+  node "Application Quarkus de l’organisme" as app2 {
+    [Appelant] as c2
+    [LicensePort\n(interface, -api)] as p2
+    [Adaptateur distant\n(-client, @RegisterRestClient)] as r2
+    c2 --> p2
+    p2 <.. r2
+  }
+  node "Service de la capacité (-app)" as svc {
+    [Ressource REST\n@Path("/example")] as res
+    [Adaptateur local\n(-runtime)] as l2
+    database "schéma example" as db2
+    res --> l2
+    l2 --> db2
+  }
+  r2 --> res : HTTP, transaction propre,\nIdempotency-Key sur les écritures (CAP-500, CAP-503)
+}
+@enduml

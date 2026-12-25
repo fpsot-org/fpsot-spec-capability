@@ -1,8 +1,210 @@
 = Spécification FPSOT sur les capacités
 include::_fpsot-terms.adoc[]
 
-Remplacez cette page par le texte normatif de la spécification.
-Commencez par la portée, puis les classes de conformité, puis les exigences.
+Un organisme public a rarement besoin d’un produit entier.
+Il a besoin de la partie qui traite une fonction : un registre, un permis, des frais.
+Il veut exécuter cette partie dans sa propre application, ou à côté d’elle comme service.
+Il veut remplacer une règle sans dériver le reste.
+Une capacité du secteur public, ou PSC, est l’unité que la {abbr-fpsot-first} construit pour ce besoin.
+
+Cette spécification fixe la construction, l’assemblage, la publication et la documentation d’une capacité.
+C’est une spécification de couche 1.
+Elle cite les règles des spécifications des couches 0 et 1 par leur numéro et n’en répète aucune.
+La spécification sur le code possède les idiomes de Java et de Quarkus.
+
+Cette spécification possède le contrat entre une capacité et l’organisme qui l’adopte.
+Ce contrat dit quelles parties existent et comment une partie en remplace une autre.
+Il dit laquelle l’emporte et ce que la construction refuse.
+
+Chaque réponse à une question d’assemblage vient de la construction Quarkus, jamais d’un déploiement.
+Quarkus refuse un bean ambigu, un point d’accès {abbr-rest-first} en double et deux fournisseurs d’une même capacité d’extension.
+Il refuse aussi une version de noyau incompatible.
+Cette spécification dirige le nommage et l’empaquetage d’une capacité vers ces barrières.
+Un organisme qui assemble plusieurs capacités obtient alors une erreur de construction au lieu d’une surprise à l’exécution.
+
+image::../../diagrams/module-kinds-fr.svg["Les modules d’une capacité et leurs dépendances permises : les modules model, rules et api tiennent du Java ordinaire et n’importent aucun cadriciel; le module runtime dépend d’eux et du noyau Quarkus; le module deployment dépend du module runtime; le module client dépend du module api; le module app assemble chaque bloc; le module bom gère les versions de tous."]
+
+== Ce qu’est une capacité
+
+[[CAP-001]]
+*CAP-001.* Une capacité DOIT être un ensemble versionné de modèles, règles, contrats et logiciels pour une seule fonction publique.
+Elle DOIT porter un identifiant de capacité en minuscules.
+Cet identifiant DOIT nommer son {term-repository} `fpsot-psc-<id>` selon NAM-020 et ses artefacts selon NAM-023.
+Le même identifiant DOIT nommer son paquet racine `org.fpsot.psc.<id>` et son préfixe de configuration `fpsot.<id>.`.
+Le même identifiant DOIT nommer son segment de chemin {abbr-rest} `/<id>` et son schéma de base de données `<id>`.
+Vérification : `examples/check-examples.py` sur les fichiers d’exemple, et revue des quatre noms d’une capacité.
+
+Un identifiant fait quatre travaux.
+La xref:collisions.adoc[page sur les collisions] montre pourquoi.
+Deux capacités dans une application partagent une archive de beans et un arbre de configuration.
+Elles partagent une racine {abbr-http-first} et une base de données.
+Chacun de ces quatre endroits a besoin d’un nom qu’aucune autre capacité n’emploie.
+L’identifiant est ce nom.
+
+La capacité d’exemple de cette spécification est `example`, avec le dépôt `fpsot-psc-example` et le paquet `org.fpsot.psc.example`.
+
+[[CAP-002]]
+*CAP-002.* Chaque règle d’un contrat de capacité DOIT porter un identifiant stable et une classe de testabilité.
+Les classes sont testable automatiquement, testable manuellement et auditable.
+Chaque DOIT d’un contrat DOIT correspondre à au moins un test de la suite de conformité selon TST-044 à TST-048.
+Vérification : revue des pages du contrat, et la suite de CAP-901.
+
+Le modèle d’exigences de GovStack donne à chaque exigence un identifiant épinglable et la classe comme observable ou auditable.
+Cette règle garde la même partition.
+Un organisme peut alors comparer une capacité avec une brique GovStack, exigence par exigence.
+
+Cette spécification s’adresse à trois rôles.
+L’auteur de la capacité la publie.
+L’adoptant l’assemble dans une application.
+L’{term-deploying-body} exploite le résultat et en répond.
+Une règle nomme son destinataire quand ce n’est pas l’auteur de la capacité.
+
+== Classes de conformité
+
+[[CAP-003]]
+*CAP-003.* Une capacité DOIT déclarer sa conformité par {term-conformance-class}.
+Les classes sont `core`, `service` et `deployable`.
+`core` couvre le modèle, les règles en Java ordinaire et les ports, sans dépendance à Quarkus.
+`service` ajoute les blocs d’extension Quarkus et les contrats {abbr-http} ou gRPC, et `deployable` ajoute l’assemblage de référence.
+Une revendication de `service` DOIT inclure `core`, et une revendication de `deployable` DOIT inclure `service`.
+Vérification : le champ `conformanceClasses` de l’enregistrement `CapabilityDescriptor`, et la suite de CAP-900.
+
+Un organisme qui ne veut que les règles d’une capacité prend `core` et rien d’autre.
+Il exécute les règles dans n’importe quel programme Java.
+Un organisme qui veut un service en marche prend les trois classes.
+La xref:conformance.adoc[page sur la conformité] dit quels tests prouvent chaque classe.
+
+== GovStack et biens publics numériques
+
+[[CAP-004]]
+*CAP-004.* Une capacité DOIT indiquer la brique GovStack avec laquelle elle s’aligne, s’il y a lieu, et le mode.
+Elle NE DOIT PAS revendiquer la conformité GovStack pour un déploiement intégré.
+Vérification : revue de l’énoncé d’alignement de CAP-803.
+
+GovStack exige qu’une brique ne partage ni base de données, ni système de fichiers, ni mémoire avec une autre brique.
+Il exige aussi qu’une brique soit livrée comme conteneur.
+Une capacité intégrée dans l’application d’un organisme partage par conception le processus et la base de données de cette application.
+Elle ne peut pas respecter ces deux règles dans ce mode, donc elle revendique l’alignement et non la conformité.
+
+Une capacité déployée comme service distant s’en approche, et l’énoncé dit à quel point.
+La xref:embedded-and-remote.adoc[page sur les modes intégré et distant] fixe ce mode.
+
+[[CAP-005]]
+*CAP-005.* Une capacité qui s’aligne sur une brique GovStack DEVRAIT livrer un module adaptateur facultatif.
+Ce module met les contrats de la capacité en correspondance avec l’{abbr-api-first} de la brique.
+Vérification : revue de la liste des modules de CAP-100.
+
+GovStack définit lui-même l’adaptateur comme un composant facultatif qui met une API existante en correspondance avec sa spécification.
+Le module adaptateur est un bloc comme un autre.
+Un organisme qui n’emploie pas GovStack n’en dépend jamais.
+
+[[CAP-006]]
+*CAP-006.* Une capacité DOIT respecter les indicateurs de niveau composant du Digital Public Goods Standard.
+Son logiciel DOIT porter une licence approuvée par l’{abbr-osi-first}.
+Sa propriété DOIT être documentée.
+Sa documentation DOIT permettre à une personne technique qui ne la connaît pas de la lancer et de l’exécuter.
+Ses données DOIVENT être exportables dans un format non propriétaire.
+Vérification : revue de `LICENSE`, de `publiccode.yml`, du README de CAP-800 et des formats d’exportation du modèle.
+
+Le standard porte sur la solution de base, non sur un déploiement.
+Une capacité ouverte avec un README qui fonctionne le respecte avec peu d’effort supplémentaire.
+La licence {abbr-osi} des logiciels de la {abbr-fpsot} est Apache-2.0, selon les règles juridiques de la fondation.
+
+== Le terme français
+
+[[CAP-007]]
+*CAP-007.* Les pages françaises d’une capacité DOIVENT écrire « capacité » pour capability.
+Elles DOIVENT écrire « capacité du secteur public » pour Public Sector Capability.
+Un glossaire ou une page de terminologie en français DOIT gloser le terme face à « brique » et à « solution d’interopérabilité ».
+Vérification : revue des pages françaises.
+
+« Brique » est le mot français usuel pour une brique GovStack ou du Mécanisme pour l’interconnexion en Europe.
+« Solution d’interopérabilité » est le terme du règlement 2024/903 de l’Union européenne.
+« Capacité » suit l’usage français de l’architecture d’entreprise, où une business capability est une « capacité d’affaires ».
+Le français du secteur public dit souvent « brique », « socle » ou « services communs » pour une partie réutilisable.
+La glose permet à un lecteur de l’un ou l’autre monde de trouver la bonne page.
+Lequel des deux mots l’Office québécois de la langue française préfère pour ce sens est [à vérifier].
+
+== Aucun manifeste
+
+[[CAP-008]]
+*CAP-008.* Une construction DOIT assembler une capacité à partir de ses seuls POM Maven et descripteurs d’extension Quarkus.
+Une capacité NE DOIT PAS exiger qu’une construction lise un autre fichier pour trouver, choisir ou relier ses parties.
+L’enregistrement `CapabilityDescriptor` de `model/capability.yaml` est une donnée de documentation qu’une capacité publie.
+Une construction NE DOIT PAS le lire.
+Vérification : `examples/check-examples.py`, qui refuse un POM qui lit le descripteur, et revue.
+
+Maven et Quarkus savent déjà trouver une dépendance, choisir un bean et refuser un doublon.
+Un second résolveur leur ferait concurrence et cacherait ses décisions au journal de construction.
+Le modèle de cette spécification décrit donc une capacité pour les personnes et les catalogues.
+Il n’alimente jamais une construction.
+
+== Pages
+
+* xref:modules.adoc[Modules] fixe les genres de modules, leurs suffixes et leurs frontières d’importation, CAP-100 à CAP-115.
+* xref:override.adoc[Remplacement] fixe les deux voies par lesquelles un adoptant remplace une règle, leur préséance et les échecs, CAP-200 à CAP-215.
+* xref:assembly.adoc[Assemblage] fixe la nomenclature, son ordre d’importation et l’assemblage de référence, CAP-300 à CAP-315.
+* xref:collisions.adoc[Collisions] fixe les noms qui gardent deux capacités distinctes dans une application, CAP-400 à CAP-419.
+* xref:embedded-and-remote.adoc[Intégré et distant] fixe comment un port s’exécute dans un processus ou derrière un réseau, CAP-500 à CAP-512.
+* xref:packaging.adoc[Empaquetage] fixe l’artefact {abbr-jvm-first}, l’option native et l’image de conteneur, CAP-600 à CAP-615.
+* xref:release-and-support.adoc[Publication et soutien] fixe Maven Central, la chaîne d’approvisionnement et la fenêtre de soutien, CAP-700 à CAP-712.
+* xref:documentation.adoc[Documentation] fixe ce qu’une capacité documente, CAP-800 à CAP-810.
+* xref:conformance.adoc[Conformité] fixe la suite, le test de composition et la preuve de concept, CAP-900 à CAP-906.
+
+Deux pages informatives suivent les règles.
+
+* xref:questions-for-counsel.adoc[Questions pour les conseillers juridiques] énumère les questions juridiques qu’un juriste doit régler.
+* xref:comparison.adoc[Comparaison] place la capacité à côté de la capacité d’affaires, de la brique et de la solution d’interopérabilité.
+
+== Couches et spécifications liées
+
+C’est une spécification de couche 1.
+Elle cite les règles des spécifications des couches 0 et 1 par leur numéro.
+
+* La spécification sur le nommage possède le genre de dépôt `psc` selon NAM-020.
+Elle possède les paquets et les identifiants d’artefact selon NAM-021 à NAM-023.
+* La spécification sur le code possède les idiomes Java, Maven, Quarkus et natifs, COD-100 à COD-114 et COD-200 à COD-213.
+Cette spécification les cite et ajoute le contrat d’une capacité.
+La page des règles remplaçables de la spécification sur le code pointe ici dès sa prochaine version corrective.
+* La spécification sur l’{abbr-api} possède le chemin de base de déploiement selon API-019.
+Elle possède les événements selon API-100 à API-104.
+* La spécification sur les décisions renvoie le contrat de remplacement à cette spécification selon DEC-003.
+* La spécification sur les modèles de données possède la source du modèle et ses sorties.
+Elle le fait selon DMO-010 à DMO-017 et DMO-070 à DMO-073.
+* La spécification sur les tests possède les scénarios et les suites selon TST-020 à TST-029, TST-044 à TST-048 et TST-065.
+* La spécification sur la sécurité possède la chaîne d’approvisionnement et les fenêtres de soutien.
+Elle le fait selon SEC-030 à SEC-037 et SEC-060 à SEC-064.
+* La spécification sur l’observabilité possède OBS-070.
+La spécification sur le contrôle de version possède la promesse de compatibilité de VCS-106.
+* Une spécification de couche 2, comme celle sur les registres selon REG-004 à REG-006, donne son contenu à une capacité.
+La capacité des registres y prend ses modèles, ses règles et ses contrats et les empaquette selon cette spécification.
+
+Aucune spécification ne cite celle-ci dans la version 0.1.
+
+== Versions
+
+Cette version cite ces versions des autres spécifications.
+
+* Rédaction v0.2.18, nommage v0.5.2 et documentation v0.3.1.
+* Code v0.1.1, décisions v0.3.0, types de données v0.2.0 et modèles de données v0.1.2.
+* API RESTful v0.2.0, tests v0.1.1, sécurité v0.1.1, observabilité v0.1.1 et contrôle de version v0.3.1.
+* Registres v0.2.0, comme exemple de spécification de couche 2.
+
+Les pages nomment Quarkus 3.40, dont le {term-long-term-support} se termine le 2027-09-30, et Quarkus 4.0 du 2026-11-25.
+Elles nomment aussi Mandrel 25, Maven 3.10, Flyway 13.15.0 et CycloneDX 1.7.
+Le fichier `support/quarkus-streams.yaml` énumère chaque flux Quarkus qu’une page nomme, avec ses dates et sa source.
+
+== Alignement
+
+Cette spécification s’aligne sur quatre cadres publics et ne revendique la conformité à aucun.
+GovStack donne le modèle d’exigences et le concept d’adaptateur.
+Le Digital Public Goods Standard donne la barrière de niveau composant.
+Le règlement 2024/903 de l’Union européenne définit la solution d’interopérabilité comme un actif réutilisable.
+Il demande aux organismes publics de préférer les solutions sans licence restrictive.
+
+Le cadre fédéral d’architecture d’entreprise du Canada demande aux ministères de réutiliser les capacités d’affaires communes.
+Il leur demande de préférer les solutions existantes.
+Les données juridictionnelles sous `jurisdictions/` consignent ce que chaque cadre demande, avec une source et une date.
 
 == Conformité
 
@@ -11,35 +213,39 @@ ____
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 (link:https://www.rfc-editor.org/info/rfc2119[RFC 2119], link:https://www.rfc-editor.org/info/rfc8174[RFC 8174]) when, and only when, they appear in all capitals, as shown here.
 ____
 
-Les mots clés suivent l'exigence WRT-010 de la spécification de rédaction de la {abbr-fpsot-first}.
-La version française emploie les mots clés français de l'exigence WRT-011.
+Les mots clés suivent l’exigence WRT-010 de la spécification de rédaction de la {abbr-fpsot}.
+La version française emploie les mots clés français de l’exigence WRT-011.
 
-== Exigences
+== Normes et produits
 
-Donnez à chaque exigence une ancre avec son identifiant, juste au-dessus de son paragraphe.
-L'ancre ressemble à `+[[XYZ-001]]+`.
-L'exemple ci-dessous montre la forme. Remplacez-le par la première exigence.
-
-[[TPL-001]]
-*TPL-001.* Un énoncé normatif DOIT employer un des mots clés du {abbr-bcp-first} 14, en majuscules.
-Le mot clé donne sa force à la règle.
+Les pages résument la documentation de Quarkus, de Maven, de GraalVM et des cadres publics dans leurs propres mots.
+Elles n’en reprennent aucun texte.
+Les noms de propriétés, les annotations, les identifiants d’artefact et les noms d’erreur sont des faits.
+Ils paraissent tels que les produits les écrivent.
+Un fait que personne n’a lu à sa source porte la marque [à vérifier].
 
 == Références
-
-Donnez ici chaque source externe que cite cette page, avec la même adresse que son lien dans le texte.
-Chaque entrée donne le titre, l'éditeur, la version, la date et une copie archivée.
 
 === Références normatives
 
 * link:https://www.rfc-editor.org/info/rfc2119[RFC 2119, Key words for use in RFCs to Indicate Requirement Levels], IETF, BCP 14, 1997-03. link:https://web.archive.org/web/20261103005705/https://www.rfc-editor.org/info/rfc2119/[Copie archivée]
 * link:https://www.rfc-editor.org/info/rfc8174[RFC 8174, Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words], IETF, BCP 14, 2017-05. link:https://web.archive.org/web/20261103005743/https://www.rfc-editor.org/info/rfc8174/[Copie archivée]
+* link:https://specs.govstack.global/architecture/5-specification-framework/5.3-requirements-model.md[Requirements Model, GovStack Architecture and Cross-Functional Requirements], GovStack, version 2.2.0, lu le 2026-12-24. link:https://web.archive.org/web/20261225044000/https://specs.govstack.global/architecture/5-specification-framework/5.3-requirements-model.md[Copie archivée]
+* link:https://specs.govstack.global/overview/1.0.2/architecture-and-nonfunctional-requirements/5-cross-cutting-requirements.md[Cross-cutting requirements, GovStack Architecture 1.0.2], GovStack, version 1.0.2, lu le 2026-12-24. link:https://web.archive.org/web/20260718235822/https://specs.govstack.global/overview/1.0.2/architecture-and-nonfunctional-requirements/5-cross-cutting-requirements.md[Copie archivée]
+* link:https://specs.govstack.global/architecture/2-common-terminology.md[Common Terminology, GovStack Architecture], GovStack, version 2.2.0, lu le 2026-12-24. link:https://web.archive.org/web/20261225043742/https://specs.govstack.global/architecture/2-common-terminology.md[Copie archivée]
+* link:https://github.com/DPGAlliance/DPG-Standard/blob/11d578e4f894dd33ec0161fdf431e6aeb2df147d/standard.md[Digital Public Goods Standard], Digital Public Goods Alliance, source au commit 11d578e, version 1.1.6.
+
+=== Références informatives
+
+* link:https://eur-lex.europa.eu/eli/reg/2024/903/oj/eng[Règlement (UE) 2024/903, règlement pour une Europe interopérable], Journal officiel de l’Union européenne, 2024-03-13. link:https://web.archive.org/web/20261220020758/https://eur-lex.europa.eu/eli/reg/2024/903/oj/eng[Copie archivée]
+* link:https://www.canada.ca/en/government/system/digital-government/policies-standards/government-canada-enterprise-architecture-framework.html[Government of Canada Enterprise Architecture Framework], Secrétariat du Conseil du Trésor du Canada, page datée du 2025-12-02. link:https://web.archive.org/web/20261004133529/https://www.canada.ca/en/government/system/digital-government/policies-standards/government-canada-enterprise-architecture-framework.html[Copie archivée]
+* link:https://www.data.gouv.fr/fr/datasets/socle-interministeriel-de-logiciels-libres/[Socle interministériel de logiciels libres], DINUM, page mise à jour le 2026-12-24. link:https://web.archive.org/web/20250324205136/https://www.data.gouv.fr/fr/datasets/socle-interministeriel-de-logiciels-libres/[Copie archivée]
+* link:https://www.quebec.ca/gouvernement/ministeres-organismes/cybersecurite-numerique/publications/architecture-entreprise-gouvernementale[Architecture d’entreprise gouvernementale], Ministère de la Cybersécurité et du Numérique, page mise à jour le 2026-12-15. link:https://web.archive.org/web/20250926074006/https://www.quebec.ca/gouvernement/ministeres-organismes/cybersecurite-numerique/publications/architecture-entreprise-gouvernementale[Copie archivée]
 
 == Historique du document
-
-Ajoutez une ligne pour chaque version qui modifie cette page.
 
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.1.0 |2026-11-03 |Première version.
+|0.1.0 |Non publiée |Première version.
 |===

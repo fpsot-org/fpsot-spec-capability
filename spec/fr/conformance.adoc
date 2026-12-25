@@ -1,0 +1,100 @@
+= Conformité
+include::_fpsot-terms.adoc[]
+
+Une revendication de conformité à cette spécification repose sur une suite qui s’exécute contre l’assemblage de référence de CAP-308.
+Cette page fixe cette suite et le test de composition avec une seconde capacité.
+Elle fixe la preuve de concept que la première composition réelle doit réussir.
+La spécification sur les tests possède les scénarios et les suites, selon TST-020 à TST-029, TST-044 à TST-048 et TST-065.
+
+== La suite
+
+[[CAP-900]]
+*CAP-900.* La suite de conformité d’une capacité DOIT s’exécuter contre son assemblage de référence avec `@QuarkusIntegrationTest` sur la {abbr-jvm-first}.
+La suite DOIT ajouter une exécution native pour chaque module qui revendique la prise en charge native selon CAP-603.
+Elle DOIT ajouter une exécution en conteneur pour la classe `deployable` de CAP-003.
+Vérification : revue des modules de test, et les flux de l’{abbr-ci-first}.
+
+`@QuarkusIntegrationTest` lance l’artefact que la construction a produit : un jar, un exécutable natif ou une image de conteneur.
+Une seule suite prouve donc les trois classes de CAP-003 en changeant l’artefact et non les tests.
+TST-065 demande que les tests s’exécutent contre l’artefact construit.
+
+[[CAP-901]]
+*CAP-901.* Les scénarios de contrat d’une capacité DOIVENT être en Gherkin, selon TST-020 à TST-029.
+Chaque scénario DOIT porter une étiquette avec l’identifiant de la règle qu’il prouve, selon CAP-002.
+La suite DOIT rapporter une réussite ou un échec par identifiant d’exigence.
+Vérification : `examples/check-examples.py` sur `examples/features/`, qui compare les étiquettes des deux langues, et revue.
+
+Le harnais de test de GovStack exécute aussi du Gherkin.
+Un organisme peut donc comparer les deux rapports côte à côte.
+Les fichiers de fonctionnalité de `examples/features/` montrent un scénario étiqueté par règle que cette spécification teste.
+
+== Composition
+
+[[CAP-902]]
+*CAP-902.* La suite DOIT comprendre un test de composition avec une seconde capacité synthétique dans le même assemblage.
+Ce test DOIT prouver que les deux capacités ne se heurtent sur aucun schéma, chemin ni préfixe de configuration.
+Il DOIT prouver qu’elles n’entrent en collision sur aucun type de bean ni aucun nom de capacité Quarkus.
+Vérification : revue du module du test de composition.
+
+La seconde capacité est synthétique, avec son propre identifiant, pour que le test ne dépende d’aucun autre projet.
+La construction attrape quatre des cinq collisions selon la xref:collisions.adoc[page des collisions].
+Le test prouve qu’elles ne se produisent pas, et que la cinquième, le schéma, reste séparée au premier démarrage.
+
+== La preuve de concept
+
+[[CAP-903]]
+*CAP-903.* Avant la version 1.0 de cette spécification, la preuve de concept du registre DOIT démontrer les huit points ci-dessous.
+Vérification : le rapport de la preuve de concept.
+
+. Deux capacités dans un assemblage.
+
+. Un remplacement de règle par les deux voies de CAP-201.
+
+. Une égalité qui fait échouer la construction, selon CAP-202.
+
+. Un port en mode intégré et en mode distant, selon CAP-501.
+
+. Deux schémas sur une base de données, selon CAP-401.
+
+. Deux documents OpenAPI, selon CAP-404.
+
+. Une importation de BOM après `quarkus-bom`, selon CAP-302.
+
+. Une construction native de l’assemblage, selon CAP-602, et la suite de conformité qui réussit sur elle.
+
+Plusieurs règles de cette spécification reposent sur une inférence à partir de briques documentées.
+Aucune composition exécutée ne les appuie encore.
+Les ports distants de CAP-500, la BOM de plateforme de CAP-306 et les cinq ans de CAP-704 en font partie.
+Le journal des modifications énumère chacune de ces règles sous le titre « à confirmer par la preuve de concept ».
+Une règle garde son mot clé pendant l’attente, car la version 0.x permet un changement.
+
+== La matrice de soutien
+
+[[CAP-904]]
+*CAP-904.* Les résultats de la suite DEVRAIENT alimenter une matrice de soutien publiée par version.
+La matrice DEVRAIT donner, par module, la prise en charge {abbr-jvm} et native, les architectures et le flux Quarkus.
+Vérification : revue de la matrice publiée.
+
+Red Hat publie une matrice des configurations prises en charge par version, et Camel Quarkus publie une table par extension.
+L’enregistrement `SupportMatrixRow` de `model/capability.yaml` donne la forme d’une ligne.
+La matrice est une donnée de documentation selon CAP-008 et jamais une entrée de construction.
+
+== Références
+
+=== Références normatives
+
+* link:https://quarkus.io/guides/getting-started-testing[Testing your application], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20261018023113/https://quarkus.io/guides/getting-started-testing[Copie archivée]
+* link:https://specs.govstack.global/architecture/5-specification-framework/5.3-requirements-model.md[Requirements Model, GovStack Architecture and Cross-Functional Requirements], GovStack, version 2.2.0, lu le 2026-12-24. link:https://web.archive.org/web/20261225044000/https://specs.govstack.global/architecture/5-specification-framework/5.3-requirements-model.md[Copie archivée]
+
+=== Références informatives
+
+* link:https://access.redhat.com/articles/4966181[Red Hat build of Quarkus supported configurations], Red Hat, lu le 2026-12-24. link:https://web.archive.org/web/20261011123540/https://access.redhat.com/articles/4966181[Copie archivée]
+* link:https://camel.apache.org/camel-quarkus/latest/reference/index.html[Camel Quarkus extensions reference], Apache Software Foundation, lu le 2026-12-24. link:https://web.archive.org/web/20210922031646/https://camel.apache.org/camel-quarkus/latest/reference/index.html[Copie archivée]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |Non publiée |Première version.
+|===

@@ -1,0 +1,182 @@
+= Assemblage
+include::_fpsot-terms.adoc[]
+
+Un adoptant assemble une capacité en ajoutant des dépendances Maven à une application Quarkus.
+Maven est la seule source de vérité pour ce qui entre dans l’assemblage.
+Cette page fixe la nomenclature (BOM) d’une capacité et l’ordre des importations.
+Elle fixe les règles que le Maven Enforcer Plugin vérifie.
+Elle fixe aussi le flux Quarkus qu’une version vise et l’assemblage de référence qui prouve l’ensemble.
+
+Les règles de préséance de Maven décident comment un organisme combine des capacités, et elles sont sans indulgence.
+Quand deux BOM importées gèrent le même artefact, l’importation la plus ancienne l’emporte.
+Le `dependencyManagement` propre au POM importateur l’emporte sur toute importation.
+Le guide des plateformes Quarkus ajoute ensuite les règles d’une BOM alignée sur une version Quarkus à {term-long-term-support}.
+
+image::../../diagrams/assembly-pipeline-fr.svg["Chaîne des modules Maven jusqu’au déploiement : le réacteur Maven d’une capacité produit des jars et une BOM; l’adoptant importe quarkus-bom puis la BOM de la capacité; la construction Quarkus augmente l’application; le résultat est un fast-jar par défaut ou un exécutable natif sur demande; une image de conteneur le porte jusqu’au déploiement."]
+
+== La nomenclature
+
+[[CAP-300]]
+*CAP-300.* Chaque capacité DOIT publier une BOM dont l’identifiant d’artefact est `fpsot-psc-<id>-bom`.
+La BOM DOIT importer `io.quarkus:quarkus-bom` au flux Quarkus que la version déclare selon CAP-305.
+Elle DOIT gérer chaque module de la capacité à une seule version.
+Elle NE DOIT PAS remplacer une contrainte que `quarkus-bom` gère.
+Vérification : `examples/check-examples.py` sur `examples/pom-bom.xml`.
+
+Le guide des plateformes demande qu’une BOM qui suit une version Quarkus importe une version choisie de `quarkus-bom`.
+Il demande que la BOM énumère les artefacts d’exécution et de déploiement de chaque extension.
+Il demande les artefacts tiers qui alignent les versions transitives.
+La construction de la plateforme retire d’une BOM membre ce que `quarkus-bom` gère déjà.
+Les contraintes du cœur sont immuables.
+Une BOM de capacité suit la même discipline à la main.
+
+[[CAP-301]]
+*CAP-301.* Tous les modules d’une capacité DOIVENT partager une seule version.
+Chaque capacité DOIT suivre sa propre ligne de versions, selon Semantic Versioning 2.0.0.
+Chaque version d’une capacité DOIT s’aligner sur un seul flux Quarkus de `support/quarkus-streams.yaml`.
+Vérification : `examples/check-examples.py`, qui compare les versions des modules des exemples, et la revue.
+
+Jackson garde ses composants de base sur une seule version mineure, car ils dépendent les uns des autres.
+Les modules d’une capacité dépendent les uns des autres de la même façon.
+Deux capacités n’en font rien, donc chacune garde sa propre horloge.
+Le flux Quarkus partagé est ce qui rend deux capacités composables dans une application.
+
+[[CAP-302]]
+*CAP-302.* Un adoptant DOIT importer `io.quarkus:quarkus-bom`, ou une BOM de plateforme Quarkus, avant toute BOM de capacité.
+La documentation d’une capacité DOIT dire que l’importation la plus ancienne l’emporte.
+Elle DOIT dire que le `dependencyManagement` propre à l’adoptant l’emporte sur toute importation.
+Vérification : `examples/check-examples.py` sur `examples/pom-adopter.xml`.
+
+Le projet Camel Quarkus énonce le côté consommateur sans détour.
+L’ordre des importations définit la préséance, et un mélange de flux de versions brise probablement la construction.
+Il en va de même pour une BOM de capacité.
+L’importer après `quarkus-bom` laisse le cœur gagner chaque conflit.
+
+== Règles de l’Enforcer
+
+[[CAP-303]]
+*CAP-303.* Chaque POM d’une capacité DOIT passer les règles `requireNoRepositories`, `banDynamicVersions`, `requireReleaseDeps` et `requireUpperBoundDeps` de l’Enforcer.
+Chaque module qui contient du code DOIT exécuter `dependency:analyze-only` avec `failOnWarning` à `true`.
+Vérification : `examples/check-examples.py` sur `examples/pom-psc-parent.xml`.
+
+COD-107 demande l’Enforcer Plugin lui-même.
+Cette règle nomme les règles dont une capacité a besoin pour qu’un gouvernement la consomme avec Maven seul.
+`requireNoRepositories` empêche un POM de capacité d’entraîner un dépôt d’artefacts dans la construction d’un adoptant.
+`requireUpperBoundDeps` est plus tolérante que `dependencyConvergence` pour une bibliothèque dont les consommateurs peuvent employer des versions transitives plus récentes.
+L’analyse des dépendances employées et déclarées garde l’arbre des dépendances honnête.
+
+[[CAP-304]]
+*CAP-304.* Une intégration dont tous les adoptants n’ont pas besoin DOIT être une dépendance facultative.
+Elle DOIT employer `<optional>true</optional>` sur l’artefact d’exécution et sur l’artefact de déploiement, ou `conditionalDependencies` avec une `dependencyCondition`.
+Un module en Java ordinaire DOIT dépendre de `org.slf4j:slf4j-api` et d’aucun autre artefact de journalisation.
+Vérification : `examples/check-examples.py` sur `examples/pom-runtime.xml`, et la revue.
+
+Le guide sur l’écriture d’extensions marque les intégrations de santé et de métriques comme facultatives.
+Elles n’atteignent alors que les adoptants qui les veulent.
+Le guide des dépendances conditionnelles donne le mécanisme : la cible déclare la condition, et le dépendant marque la dépendance facultative.
+Le manuel de SLF4J demande à une bibliothèque de ne dépendre que de l’API.
+Le fournisseur revient à l’application.
+Les modules d’exécution Quarkus journalisent par JBoss Logging, que `quarkus-core` apporte, selon COD-213.
+
+== Flux Quarkus
+
+[[CAP-305]]
+*CAP-305.* Une version d’une capacité DOIT viser le flux Quarkus courant à {term-long-term-support}.
+Son {abbr-ci-first} DOIT exécuter sur la plus récente version de Quarkus une tâche de compatibilité qui ne bloque aucune fusion.
+`metadata.requires-quarkus-core` de CAP-104 DOIT indiquer le plus ancien flux que la version prend en charge.
+Vérification : revue des propriétés de version de Quarkus et des flux de travail d’{abbr-ci}.
+
+COD-200 fixe la même règle pour tout projet.
+Pour cette version, le flux est 3.40, avec des correctifs jusqu’au 2027-09-30.
+Quarkus 4.0 est sorti le 2026-11-25 avec Java 21 comme minimum.
+Ce n’est pas une version à soutien à long terme.
+La feuille de route de Quarkus vise mars 2027 pour une version 4.x à soutien long [à vérifier].
+Une capacité compile avec `--release 21` pour que la même source se construise sur les deux flux.
+
+[[CAP-307]]
+*CAP-307.* Une capacité NE DOIT PAS publier avec Maven 4 avant que Maven 4 soit généralement disponible.
+Elle NE DOIT PAS publier avec Maven 4 avant que le plugiciel de publication de Central le prenne en charge.
+Ses POM consommateurs DOIVENT rester au modèle de version 4.0.0.
+Vérification : revue de l’enveloppe Maven et du flux de travail de publication.
+
+L’historique des versions de Maven donne 4.0.0-rc-7 du 2026-09-24 comme dernier candidat et 3.10.3 comme version courante.
+Le plugiciel de publication de Central documente que la publication ne fonctionne pas avec Maven 4.
+Maven 4 ajoute un empaquetage `bom`, mais seulement dans un POM de construction du modèle 4.1.0.
+Un gouvernement sur Maven 3 doit encore lire le POM publié.
+
+== Une plateforme plus tard
+
+[[CAP-306]]
+*CAP-306.* Dès que deux capacités publiées se composent selon CAP-903, la {abbr-fpsot-first} DEVRAIT publier une seule BOM de plateforme.
+Cette BOM DEVRAIT porter un artefact `-quarkus-platform-descriptor` comme le guide des plateformes le décrit.
+Vérification : revue au moment de la preuve de concept.
+
+Le descripteur permet aux outils Quarkus de détecter un mélange de versions de plateforme.
+Il ouvre aussi la voie à une inscription sur code.quarkus.io.
+Cette inscription exige le processus de coordination de la plateforme Quarkus.
+Une BOM par capacité suffit tant qu’il n’en existe pas deux.
+
+== Quarkiverse et le registre
+
+[[CAP-309]]
+*CAP-309.* Une capacité DEVRAIT reprendre les conventions du POM parent de Quarkiverse.
+Ce sont la version Java 21, un formateur et un trieur d’importations épinglés, et l’Enforcer Plugin.
+Une capacité DEVRAIT inscrire son extension au registre des extensions Quarkus par une entrée de catalogue donnant `group-id` et `artifact-id`.
+Vérification : revue du POM parent, et la demande de tirage vers le catalogue.
+
+Une capacité garde le groupe `org.fpsot` et le préfixe `fpsot-` de NAM-023.
+Elle ne peut donc pas rejoindre Quarkiverse telle quelle.
+Quarkiverse exige son propre identifiant de groupe et son propre POM parent.
+Reprendre les conventions garde possible un don ultérieur d’une extension.
+Le registre n’exige qu’un artefact publié sur un dépôt Maven et un court fichier de catalogue.
+
+== L’assemblage de référence
+
+[[CAP-308]]
+*CAP-308.* Chaque capacité DOIT livrer un assemblage de référence dans le module `-app`.
+L’assemblage de référence DOIT composer chaque bloc de la capacité.
+Il DOIT être la cible des tests de conformité et d’intégration.
+Il NE DOIT PAS être un produit qu’un organisme déploie tel quel.
+Vérification : revue du module `-app`, et la suite de CAP-900.
+
+Un `@QuarkusIntegrationTest` a besoin d’une application à lancer.
+GovStack recommande une maquette de conformité ou une mise en œuvre exemple pour la même raison.
+L’assemblage de référence est cet exemple.
+Un organisme copie son POM et sa configuration dans sa propre application, puis ajoute ses propres règles.
+
+== Références
+
+=== Références normatives
+
+* link:https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html[Introduction to the Dependency Mechanism], Apache Maven, lu le 2026-12-24. link:https://web.archive.org/web/20261223033819/https://maven.apache.org/guides/introduction/introduction-to-dependency-mechanism.html[Copie archivée]
+* link:https://quarkus.io/guides/platform[Platform], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260905232948/https://quarkus.io/guides/platform[Copie archivée]
+* link:https://maven.apache.org/enforcer/enforcer-rules/index.html[Built-in rules, Maven Enforcer Plugin], Apache Maven, version 3.7.0. link:https://web.archive.org/web/20251126110101/https://maven.apache.org/enforcer/enforcer-rules/index.html[Copie archivée]
+* link:https://maven.apache.org/enforcer/enforcer-rules/requireUpperBoundDeps.html[requireUpperBoundDeps, Maven Enforcer Plugin], Apache Maven, version 3.7.0. link:https://web.archive.org/web/20260816020922/https://maven.apache.org/enforcer/enforcer-rules/requireUpperBoundDeps.html[Copie archivée]
+* link:https://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.html[dependency:analyze, Maven Dependency Plugin], Apache Maven, version 3.11.0. link:https://web.archive.org/web/20261114152835/https://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.html[Copie archivée]
+* link:https://quarkus.io/guides/conditional-extension-dependencies[Conditional extension dependencies], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260906181418/https://quarkus.io/guides/conditional-extension-dependencies[Copie archivée]
+* link:https://www.slf4j.org/manual.html[SLF4J user manual], QOS.ch, lu le 2026-12-24. link:https://web.archive.org/web/20261128222645/https://www.slf4j.org/manual.html[Copie archivée]
+* link:https://semver.org/spec/v2.0.0.html[Semantic Versioning 2.0.0], Tom Preston-Werner. link:https://web.archive.org/web/20261222120626/https://semver.org/spec/v2.0.0.html[Copie archivée]
+
+=== Références informatives
+
+* link:https://raw.githubusercontent.com/quarkusio/quarkus-platform/67e68fd6f41344c78fa0d0a9ed34fa369f8ace02/README.md[quarkus-platform README], Quarkus, source au commit 67e68fd.
+* link:https://camel.apache.org/camel-quarkus/next/user-guide/dependency-management.html[Dependency management, Camel Quarkus user guide], Apache Software Foundation, lu le 2026-12-24. link:https://web.archive.org/web/20260513155539/https://camel.apache.org/camel-quarkus/next/user-guide/dependency-management.html[Copie archivée]
+* link:https://github.com/FasterXML/jackson/wiki/Jackson-Releases[Jackson Releases], wiki FasterXML, lu le 2026-12-24. link:https://web.archive.org/web/20250809103011/https://github.com/FasterXML/jackson/wiki/Jackson-Releases[Copie archivée]
+* link:https://quarkus.io/blog/quarkus-4-0-released/[Quarkus 4.0 released], blogue Quarkus, 2026-11-25. link:https://web.archive.org/web/20261220031755/https://quarkus.io/blog/quarkus-4-0-released/[Copie archivée]
+* link:https://quarkus.io/blog/lts-releases/[Long-Term Support releases], blogue Quarkus, 2023-07-06. link:https://web.archive.org/web/20260519224600/https://quarkus.io/blog/lts-releases/[Copie archivée]
+* link:https://github.com/quarkusio/quarkus/discussions/52020[Quarkus 4 roadmap discussion], Quarkus, discussion 52020, 2026-01-15. link:https://web.archive.org/web/20261126180350/https://github.com/quarkusio/quarkus/discussions/52020[Copie archivée]
+* link:https://maven.apache.org/docs/history.html[Maven Releases History], Apache Maven, lu le 2026-12-24. link:https://web.archive.org/web/20261125193659/https://maven.apache.org/docs/history.html[Copie archivée]
+* link:https://maven.apache.org/whatsnewinmaven4.html[What's new in Maven 4], Apache Maven, lu le 2026-12-24. link:https://web.archive.org/web/20261217162842/https://maven.apache.org/whatsnewinmaven4.html[Copie archivée]
+* link:https://central.sonatype.org/publish/publish-portal-maven/[Publishing By Using the Maven Plugin], Sonatype Central, lu le 2026-12-24. link:https://web.archive.org/web/20261130162919/https://central.sonatype.org/publish/publish-portal-maven/[Copie archivée]
+* link:https://raw.githubusercontent.com/quarkiverse/quarkiverse-parent/a4823fe87a443ea9a02f795353ce3b774aa540ad/pom.xml[quarkiverse-parent pom.xml], Quarkiverse, source au commit a4823fe.
+* link:https://github.com/quarkiverse/quarkiverse/wiki/NamingConventions[Naming conventions], wiki Quarkiverse, lu le 2026-12-24. link:https://web.archive.org/web/20261225044228/https://github.com/quarkiverse/quarkiverse/wiki/NamingConventions[Copie archivée]
+* link:https://raw.githubusercontent.com/quarkusio/quarkus-extension-catalog/0d815e51d5e20fd1ed2e62c08143ecfbc671aca4/README.md[quarkus-extension-catalog README], Quarkus, source au commit 0d815e5.
+* link:https://specs.govstack.global/architecture/6-cross-functional-requirements/6.4-quality[Quality, GovStack Cross-Functional Requirements], GovStack, version 2.2.0, lu le 2026-12-24. link:https://web.archive.org/web/20261225044556/https://specs.govstack.global/architecture/6-cross-functional-requirements/6.4-quality[Copie archivée]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |Non publiée |Première version.
+|===

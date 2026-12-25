@@ -1,0 +1,59 @@
+= Questions pour les conseillers juridiques
+include::_fpsot-terms.adoc[]
+
+Cette page est informative.
+Elle ne fixe aucune règle, et elle ne constitue pas un avis juridique.
+Elle énumère les questions juridiques que cette spécification soulève sans pouvoir y répondre.
+Un juriste doit répondre à chacune avant que la {abbr-fpsot-first} ou un organisme qui adopte une capacité ne s’y appuie.
+
+La recherche a lu le règlement sur la cyberrésilience et le règlement pour une Europe interopérable sur EUR-Lex le 2026-12-24.
+Elle a lu le même jour les guides canadiens sur le code libre et le cadre québécois des logiciels libres.
+Elle n’a pas lu la loi québécoise sur les ressources informationnelles à sa source, qui refuse les lecteurs automatisés.
+Un point marqué _[à vérifier]_ repose sur une source secondaire ou un résultat de recherche.
+Les questions portent les numéros 1 à 4, et les pages les nomment par ce numéro.
+
+== Le règlement sur la cyberrésilience
+
+. *Gestionnaire ou fabricant.* L’article 3 du règlement 2024/2847 de l’Union européenne définit le gestionnaire de logiciels libres.
+C’est une personne morale, autre qu’un fabricant, qui soutient durablement des produits libres destinés à des activités commerciales.
+Un organisme québécois sans but lucratif qui publie des spécifications et des bibliothèques sans rien vendre répond-il à cette définition?
+Un organisme qui paie la fondation pour du soutien change-t-il la réponse?
+L’article 14 lie-t-il la fondation dans la mesure où elle développe une capacité, comme CAP-705 le suppose?
+
+. *Une promesse qui a un coût.* CAP-704 demande cinq ans de correctifs de sécurité pour chaque version majeure d’une capacité.
+Un tel énoncé est-il un engagement qu’un tribunal peut opposer à la fondation, ou une intention déclarée?
+Quels mots dans `SECURITY.md` en font une intention sans tromper un adoptant?
+Le conseil d’administration décide s’il la finance, et les conseillers juridiques décident comment la formuler.
+
+== Langues
+
+. *La portée de la Loi sur les langues officielles.* Le guide canadien sur le code libre distingue deux cas.
+Il place la documentation des utilisateurs sous la politique fédérale sur les langues et en exclut le code source.
+CAP-806 suit cette séparation.
+La séparation tient-elle pour une page Javadoc, une référence de configuration, un document OpenAPI et un message d’erreur?
+Un ministère fédéral qui adopte une capacité hérite-t-il d’un devoir que la fondation n’a pas?
+
+== Licences
+
+. *LiLiQ à côté d’Apache-2.0.* Les logiciels de la {abbr-fpsot} sont sous Apache-2.0, et le cadre québécois offre la LiLiQ.
+La LiLiQ est une licence libre pour des contrats en français sous le droit civil québécois, que l’{abbr-osi-first} reconnaît.
+Un organisme québécois peut-il placer ses propres ajouts sous LiLiQ-P ou LiLiQ-R et les combiner au cœur sous Apache-2.0?
+La réciprocité de la LiLiQ-R atteint-elle le cœur?
+Une partie de la loi québécoise sur les ressources informationnelles est-elle pertinente à ce choix [à vérifier]?
+
+== Références
+
+=== Références informatives
+
+* link:https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng[Regulation (EU) 2024/2847, Cyber Resilience Act], Journal officiel de l’Union européenne, 2024-10-23. link:https://web.archive.org/web/20261220151550/https://eur-lex.europa.eu/eli/reg/2024/2847/oj/eng[Copie archivée]
+* link:https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/open-source-software/guide-for-publishing-open-source-code.html[Guide for Publishing Open Source Code], Secrétariat du Conseil du Trésor du Canada, 2020-07-28. link:https://web.archive.org/web/20260515164059/https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/open-source-software/guide-for-publishing-open-source-code.html[Copie archivée]
+* link:https://cdn-contenu.quebec.ca/cdn-contenu/gouvernement/SCT/vitrine_numeriQc/gouvernement_ouvert/Logiciel_libre/Cadre_reference_logiciels_libres.pdf[Cadre de référence des logiciels libres], Gouvernement du Québec, version 4.1, 2022-12. link:https://web.archive.org/web/20261103005101/https://cdn-contenu.quebec.ca/cdn-contenu/gouvernement/SCT/vitrine_numeriQc/gouvernement_ouvert/Logiciel_libre/Cadre_reference_logiciels_libres.pdf[Copie archivée]
+* link:https://digital-strategy.ec.europa.eu/en/policies/cra-open-source[The Cyber Resilience Act and open source], Commission européenne, lu le 2026-12-24. link:https://web.archive.org/web/20261208083903/https://digital-strategy.ec.europa.eu/en/policies/cra-open-source[Copie archivée]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |Non publiée |Première version.
+|===
