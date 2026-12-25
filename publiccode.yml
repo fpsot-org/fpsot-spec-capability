@@ -24,7 +24,7 @@ description:
       embedded and the remote mode behave the same, a JVM artifact first with
       native as a declared and proven option, Maven Central with a software
       bill of materials, provenance and VEX, a dated support window per
-      release and a steward posture under the Cyber Resilience Act.
+      release and a verifiable cybersecurity policy of the foundation.
     features:
       - One identifier for the repository, package, prefix, path and schema
       - Two override routes with build-time failure on a tie
@@ -51,8 +51,8 @@ description:
       que les modes intégré et distant se comportent de même, un artefact JVM
       d’abord et le natif comme option déclarée et prouvée, Maven Central
       avec nomenclature logicielle, provenance et VEX, une fenêtre de soutien
-      datée par version et une posture de gestionnaire selon le règlement sur
-      la cyberrésilience.
+      datée par version et une politique de cybersécurité vérifiable de la
+      fondation.
     features:
       - Un identifiant pour le dépôt, le paquet, le préfixe, le chemin et le schéma
       - Deux voies de remplacement avec échec de construction sur égalité

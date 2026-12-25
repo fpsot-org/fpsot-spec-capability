@@ -15,7 +15,8 @@ Lisez CAP-003.
 Une capacité a trois noms de {term-conformance-class} : `core`, `service` et `deployable`.
 Prenez `core` seul quand vous voulez seulement le modèle, les règles et les ports dans votre propre programme.
 Prenez `service` quand vous voulez les blocs Quarkus et les contrats {abbr-http-first} dans votre application.
-Prenez `deployable` quand vous voulez exécuter l’assemblage de référence comme service distinct.
+Prenez `deployable` quand vous voulez exécuter la capacité comme service distinct.
+Ce service est un assemblage construit sur le modèle de l’assemblage de référence.
 
 == Choisir le flux et importer les BOM
 
@@ -23,40 +24,46 @@ Lisez le flux Quarkus de chaque capacité dans son `CapabilityDescriptor` et dan
 Les deux capacités doivent partager un seul flux, selon CAP-301.
 Importez `io.quarkus:quarkus-bom` d’abord, puis la BOM de chaque capacité, selon CAP-302.
 Le fichier `examples/pom-adopter.xml` montre l’ordre.
-Ne remplacez jamais une contrainte du cœur : l’importation antérieure l’emporte, et votre propre `dependencyManagement` l’emporte sur toute importation.
+Ne remplacez jamais une contrainte du cœur : l’importation déclarée en premier l’emporte, et votre propre `dependencyManagement` l’emporte sur toute importation.
 
 == Ajouter les blocs
 
-Ajoutez l’artefact `-runtime` de chaque capacité comme dépendance.
+En mode intégré, ajoutez l’artefact `-runtime` de chaque capacité comme dépendance.
 Son module de déploiement suit par le descripteur d’extension de CAP-104.
-La construction refuse deux fournisseurs d’un même nom de capacité Quarkus, selon CAP-105.
+En mode distant, ajoutez plutôt les artefacts `-api` et `-client`, et aucun de `-rules`, `-runtime` ni `-deployment`, selon CAP-507.
+La construction refuse deux fournisseurs d’un même nom de capacité d’extension, selon CAP-105.
 Deux copies d’une capacité ne coexistent donc jamais.
 Laissez de côté les intégrations facultatives tant que vous n’en avez pas besoin, selon CAP-304.
 
 == Donner ses noms à chaque capacité
 
 Chaque capacité possède un schéma, une source de données et une unité de persistance nommés par son identifiant, selon CAP-401.
-Fixez `quarkus.flyway.<id>.locations`, `quarkus.flyway.<id>.schemas` et `quarkus.hibernate-orm.<id>.datasource` pour `example` et pour `notice`.
+Fixez `quarkus.flyway.<id>.locations`, `quarkus.flyway.<id>.schemas`, `quarkus.hibernate-orm.<id>.datasource` et `quarkus.hibernate-orm.<id>.database.default-schema` pour `example` et pour `notice`.
 Fixez la racine {abbr-rest-first} de votre application avec `quarkus.rest.path`, selon CAP-403.
-Chaque capacité commence déjà ses chemins par son identifiant, de sorte que les deux n’entrent jamais en collision.
+Chaque capacité commence déjà ses chemins par son identifiant et une version majeure, comme `/example/v1/licenses`, sans collision.
 Fixez `quarkus.smallrye-openapi.<id>.scan-profiles` pour chacune, selon CAP-404, et vous obtenez un document OpenAPI par capacité à côté du vôtre.
 Le fichier `examples/application.properties` montre chaque clé pour `example`.
 
 == Remplacer une règle
 
-Lisez la liste des points d’extension dans la documentation de la capacité, selon CAP-803.
+Lisez la liste des types fournisseurs dans la documentation de la capacité, selon CAP-803.
 Un type fournisseur est un type que vous pouvez implémenter, selon CAP-207.
 Déclarez un bean du même type et la règle par défaut s’efface, selon la voie 1 de CAP-201.
-Pour garder deux candidats, donnez au vôtre `@Alternative` et une `@Priority` de 2000 ou plus, selon CAP-205.
+Pour garder deux candidats, donnez au vôtre `@Alternative` et une `@Priority`, selon la voie 2.
+Dans une chaîne de règles, 2000 ou plus s’exécute avant chaque défaut et moins de 1000 après, selon CAP-205.
 Une égalité fait échouer votre construction, selon CAP-202, et le message nomme le type.
+
 Le fichier `examples/OverrideTest.java` montre les trois cas.
 
 == Choisir le mode
 
 Fixez `fpsot.<id>.mode` à `embedded` ou à `remote` pour chaque capacité, selon CAP-501.
-En mode distant, ajoutez l’artefact `-client` et fixez `quarkus.rest-client.<id>.url` et ses délais, selon CAP-502.
-Exécutez ensuite l’assemblage de référence de la capacité comme service.
-Un port se comporte de même dans les deux modes, parce que chaque port possède sa transaction, selon CAP-500.
+En mode distant, fixez `quarkus.rest-client.<id>.url` et ses délais pour l’artefact `-client`, selon CAP-502.
+Déployez ensuite un assemblage de service de la capacité, construit en mode intégré sur le modèle du `-app`, selon CAP-507.
+Le `-app` lui-même ne sert qu’aux tests et aux démonstrations, selon CAP-308.
+Un port se comporte de même dans les deux modes, car chaque opération ouvre sa propre transaction, selon CAP-500.
+Chaque événement du contrat vous parvient par la boîte d’envoi dans les deux modes, selon CAP-508.
+
 Marquez vos appels aux écritures non idempotentes d’une `Idempotency-Key`, selon CAP-503.
 
 == Construire, tester et livrer
@@ -64,7 +71,8 @@ Marquez vos appels aux écritures non idempotentes d’une `Idempotency-Key`, se
 Construisez un `fast-jar` par défaut, selon CAP-600.
 Construisez en natif seulement quand vous avez mesuré un besoin de démarrage ou de mémoire, selon CAP-602.
 Chaque module des deux capacités doit alors déclarer sa prise en charge native, selon CAP-603.
-Exécutez la suite de conformité de chaque capacité sur votre assemblage, selon CAP-900, et son test de composition, selon CAP-902.
+Chaque capacité prouve ses classes par sa propre suite contre son assemblage de référence, selon CAP-900.
+Exécutez les tests ordinaires de `core` dans votre programme, et écrivez un test de composition sur le modèle de CAP-902.
 Épinglez votre image de base par empreinte et signez-la, selon CAP-607.
 
 == Lire les données juridictionnelles
