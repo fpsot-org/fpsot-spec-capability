@@ -1,0 +1,46 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The publiccode.yml of the synthetic capability "example" (CAP-805): a library, maintained by a
+# community, documented in English and French. Every body, address and person is fictional.
+publiccodeYmlVersion: "0.4"
+name: FPSOT PSC example
+url: "https://example.org/fpsot/fpsot-psc-example"
+platforms:
+  - linux
+categories:
+  - it-development
+developmentStatus: stable
+softwareType: library
+description:
+  en:
+    shortDescription: Registers and renews a fictional license of a public body, as an FPSOT capability.
+    longDescription: >
+      A Public Sector Capability built under the FPSOT capability specification. It ships
+      plain-Java rules that a body can replace, Quarkus extension blocks that an application
+      adds with one dependency, and a client for a remote deployment.
+    features:
+      - Plain-Java rules replaceable by any bean of the same type
+      - Embedded or remote deployment of the same ports
+      - One schema, one configuration prefix and one REST path per capability
+  fr:
+    shortDescription: Inscrit et renouvelle un permis fictif d’un organisme public, comme capacité FPSOT.
+    longDescription: >
+      Une capacité du secteur public construite selon la spécification FPSOT sur les
+      capacités. Elle livre des règles Java ordinaires qu’un organisme peut remplacer, des
+      blocs d’extension Quarkus qu’une application ajoute avec une dépendance, et un client
+      pour un déploiement distant.
+    features:
+      - Règles Java ordinaires remplaçables par tout bean du même type
+      - Déploiement intégré ou distant des mêmes ports
+      - Un schéma, un préfixe de configuration et un chemin REST par capacité
+legal:
+  license: Apache-2.0
+maintenance:
+  type: community
+  contacts:
+    - name: Example capability maintainers
+      email: psc-example@example.org
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - en
+    - fr

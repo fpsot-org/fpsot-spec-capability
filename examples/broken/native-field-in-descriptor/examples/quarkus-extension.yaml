@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# META-INF/quarkus-extension.yaml of the runtime module of the synthetic capability "example"
+# (CAP-104). The quarkus-extension-maven-plugin adds the generated fields, such as
+# built-with-quarkus-core and capabilities, at build time. The descriptor has no native field:
+# native support is a Maven property of each module (CAP-603).
+name: FPSOT PSC example
+description: Registers and renews a fictional license of a public body.
+metadata:
+  short-name: psc-example
+  keywords:
+    - fpsot
+    - public-sector
+    - license
+  categories:
+    - business-automation
+  status: stable
+  guide: https://docs.example.org/fpsot-psc-example/
+  config:
+    - fpsot.example.
+  requires-quarkus-core: "[3.40,)"
+  native-support: true

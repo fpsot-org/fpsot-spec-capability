@@ -1,0 +1,1 @@
+imports fpsot-psc-example-bom before quarkus-bom.*\(CAP-302\)

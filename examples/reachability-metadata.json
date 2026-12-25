@@ -1,0 +1,22 @@
+{
+  "comment": "SPDX-License-Identifier: Community-Spec-1.0. GraalVM reachability metadata that the runtime module of the synthetic capability example ships under META-INF/native-image/org.fpsot/fpsot-psc-example-runtime/ for a fictional third-party library that it wraps (CAP-604). Build items in the deployment module register the classes of the capability itself (COD-207). Never a legacy reflect-config.json.",
+  "reflection": [
+    {
+      "condition": { "typeReached": "org.fpsot.psc.example.runtime.FeeScheduleReader" },
+      "type": "net.example.feeschedule.FeeSchedule",
+      "allDeclaredConstructors": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "condition": { "typeReached": "org.fpsot.psc.example.runtime.FeeScheduleReader" },
+      "type": "net.example.feeschedule.FeeLine",
+      "allDeclaredFields": true
+    }
+  ],
+  "resources": [
+    {
+      "condition": { "typeReached": "org.fpsot.psc.example.runtime.FeeScheduleReader" },
+      "glob": "net/example/feeschedule/default-schedule.json"
+    }
+  ]
+}

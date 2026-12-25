@@ -1,0 +1,1 @@
+reads the capability descriptor.*\(CAP-008\)
