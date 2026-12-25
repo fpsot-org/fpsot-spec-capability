@@ -5,7 +5,7 @@
 id: example
 title: {en: Example capability, fr: Capacité exemple}
 function: {en: Register a fictional license, fr: Inscrire un permis fictif}
-specificationVersion: v1.0.0
+release: v1.0.0
 conformanceClasses: [core]
 deploymentModes: [embedded]
 quarkusStream: "3.40"

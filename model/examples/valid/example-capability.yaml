@@ -4,7 +4,7 @@
 id: example
 title: {en: Example capability, fr: Capacité exemple}
 function: {en: Register and renew a fictional license of a public body, fr: Inscrire et renouveler un permis fictif d’un organisme public}
-specificationVersion: 1.2.0
+release: 1.2.0
 conformanceClasses: [core, service, deployable]
 deploymentModes: [embedded, remote]
 govstackBuildingBlock: registration

@@ -3,14 +3,15 @@
 // "example" holds (CAP-208): an override by each route (CAP-201), a tie that fails the build
 // (CAP-202) and a missing provider that fails the build (CAP-203). Each case is one test class,
 // since QuarkusExtensionTest builds one application per class. A text example read by
-// examples/check-examples.py; the specification repository never compiles it.
+// examples/check-examples.py; the specification repository never compiles it. The mode of CAP-501
+// never appears here: a build property selects a port adapter (examples/LocalLicenseAdapter.java),
+// never a rule (CAP-206).
 package org.fpsot.psc.example.deployment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import io.quarkus.arc.DefaultBean;
-import io.quarkus.arc.properties.IfBuildProperty;
 import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -95,7 +96,6 @@ class DefaultEligibilityProducer {
     @Produces
     @DefaultBean
     @ApplicationScoped
-    @IfBuildProperty(name = "fpsot.example.mode", stringValue = "embedded", enableIfMissing = true)
     RenewalEligibility renewalEligibility() {
         return new org.fpsot.psc.example.rules.DefaultRenewalEligibility();
     }

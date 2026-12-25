@@ -11,6 +11,8 @@ metadata:
     - fpsot
     - public-sector
     - license
+  # The list of categories that code.quarkus.io accepts was not read; business-automation is a
+  # value seen in published descriptors [unverified].
   categories:
     - business-automation
   status: stable

@@ -14,25 +14,32 @@ Every failure names the rule it breaks. The checks:
   reachability-metadata.json is JSON, application.properties is a properties file.
 - POMs: no <repositories> (CAP-303); the parent runs the Enforcer rules requireNoRepositories,
   banDynamicVersions, requireReleaseDeps and requireUpperBoundDeps and dependency:analyze-only
-  with failOnWarning (CAP-303); the reactor lists the required module kinds and only known suffixes
-  (CAP-100); every fpsot-psc-* POM declares fpsot.native.since or fpsot.native=jvm-only, never both
-  (CAP-603); no POM reads the capability descriptor (CAP-008); no -SNAPSHOT version (CAP-700);
-  project.build.outputTimestamp is set (CAP-702).
-- BOM: imports io.quarkus.platform:quarkus-bom or io.quarkus:quarkus-bom, manages only
-  fpsot-psc-<id>-* modules at ${project.version}, overrides no io.quarkus artifact (CAP-300,
-  CAP-301).
+  with failOnWarning (CAP-303); the reactor lists the required module kinds and only known suffixes,
+  with -parent as its root (CAP-100); every module POM declares fpsot.native.since or
+  fpsot.native=jvm-only, never both, and the parent declares neither, since Maven properties
+  inherit (CAP-603); the Automatic-Module-Name of each module resolves to a dotted name (CAP-107);
+  no POM reads the capability descriptor (CAP-008); no -SNAPSHOT version (CAP-700);
+  project.build.outputTimestamp is set (CAP-702, COD-109).
+- BOM: imports io.quarkus.platform:quarkus-bom or io.quarkus:quarkus-bom, manages every module of
+  the reactor at ${project.version}, may manage third-party artifacts, overrides no io.quarkus
+  artifact (CAP-300, CAP-301).
 - Adopter: quarkus-bom is imported before any fpsot-psc-*-bom (CAP-302).
 - Runtime: depends on io.quarkus:quarkus-core, on no *-deployment artifact (CAP-101), provides the
-  Quarkus capability org.fpsot.psc.<id> (CAP-105), marks its health integration optional (CAP-304).
+  extension capability name org.fpsot.psc.<id> (CAP-105), marks its health integration optional
+  (CAP-304).
 - Descriptor: name, description, metadata.status in the four values, guide, categories, keywords,
   config listing fpsot.<id>. and requires-quarkus-core; no native field (CAP-104, CAP-603).
 - Properties: no key under fpsot.<id>. holds the segment quarkus (CAP-407); the datasource, the
-  persistence unit and the schema are all <id> (CAP-401); migrations live under
-  db/migration/<id> and never at the root (CAP-400); the OpenAPI profile is <id> (CAP-404); the
-  mode is embedded or remote (CAP-501); the client sets its timeouts and never disables
-  verify-host in %prod (CAP-502); gRPC uses the unified server when a gRPC key exists (CAP-406).
+  persistence unit and the schema are all <id> (CAP-401); the Flyway locations are set and live
+  under db/migration/<id>, never at the root (CAP-400, CAP-401); the OpenAPI profile is <id>
+  (CAP-404); the mode is embedded or remote (CAP-501); the client sets its timeouts and never
+  disables verify-host in %prod (CAP-502); gRPC uses the unified server when a gRPC key exists
+  (CAP-406).
 - Java: no @ApplicationPath, and every @Path on a resource starts with /<id> (CAP-403);
-  OverrideTest holds a QuarkusExtensionTest with setExpectedException (CAP-208).
+  OverrideTest holds a QuarkusExtensionTest with setExpectedException (CAP-208); a class that
+  implements a port carries @Transactional(TxType.REQUIRES_NEW) and no other transaction type, and
+  ArchitectureTest checks that value (CAP-500); a port adapter is selected by @IfBuildProperty on
+  fpsot.<id>.mode (CAP-501).
 - SQL: every migration sits under db/migration/<id>/ and references no table of another schema
   (CAP-400, CAP-402).
 - Native metadata: reflection entries only, no legacy file keys (CAP-604).
@@ -55,6 +62,8 @@ CAPABILITY_ID = "example"
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 REQUIRED_KINDS = ["model", "rules", "api", "runtime", "deployment", "client", "bom", "app"]
 SUFFIX = re.compile(r"^fpsot-psc-[a-z][a-z0-9-]*-(model|rules|api|runtime|deployment|client|bom|app|proto|adapter-[a-z0-9-]+|parent)$")
+MODULE_NAME = re.compile(r"^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)*$")
+FORBIDDEN_TX = re.compile(r"@Transactional\s*\(\s*(?:value\s*=\s*)?(?:Transactional\.)?(?:TxType\.)?(REQUIRED|MANDATORY|SUPPORTS|NOT_SUPPORTED|NEVER)\b")
 STATUS_VALUES = {"stable", "preview", "experimental", "deprecated"}
 ENFORCER_RULES = ["requireNoRepositories", "banDynamicVersions", "requireReleaseDeps", "requireUpperBoundDeps"]
 
@@ -119,7 +128,10 @@ def check_pom_common(path, root):
         props = root.find("m:properties", NS)
         since = text(props, "m:fpsot.native.since") if props is not None else None
         native = text(props, "m:fpsot.native") if props is not None else None
-        if since is None and native is None:
+        if artifact.endswith("-parent"):
+            if since is not None or native is not None:
+                fail(f"{path.name}: the parent POM declares a native property, which every module would inherit without a test (CAP-603)")
+        elif since is None and native is None:
             fail(f"{path.name}: the module {artifact} declares neither fpsot.native.since nor fpsot.native=jvm-only (CAP-603)")
         elif since is not None and native is not None:
             fail(f"{path.name}: the module {artifact} declares both fpsot.native.since and fpsot.native (CAP-603)")
@@ -128,11 +140,31 @@ def check_pom_common(path, root):
     return artifact
 
 
+def module_name_template(parent):
+    found = [e.text.strip() for e in parent.iter(tag("Automatic-Module-Name")) if e.text]
+    return found[0] if found else None
+
+
+def check_module_name(path, root, artifact, template):
+    if template is None:
+        fail("pom-psc-parent.xml sets no Automatic-Module-Name (CAP-107)")
+        return
+    props = root.find("m:properties", NS)
+    short = text(props, "m:fpsot.module") if props is not None else None
+    name = template.replace("${project.artifactId}", artifact)
+    if short:
+        name = name.replace("${fpsot.module}", short)
+    if "${" in name:
+        fail(f"{path.name}: the module {artifact} sets no fpsot.module, so its Automatic-Module-Name {name} stays unresolved (CAP-107)")
+    elif not MODULE_NAME.match(name):
+        fail(f"{path.name}: the Automatic-Module-Name {name} of {artifact} is not a dotted module name; a hyphen is not legal there (CAP-107)")
+
+
 def check_parent(path, root):
     props = root.find("m:properties", NS)
     if props is None or text(props, "m:project.build.outputTimestamp") is None:
         fail(f"{path.name} sets no project.build.outputTimestamp; jars must be reproducible (CAP-702)")
-    modules = [m.text.strip() for m in root.findall("m:modules/m:module", NS) if m.text]
+    modules = reactor_modules(root)
     for kind in REQUIRED_KINDS:
         if kind not in modules:
             fail(f"{path.name}: the reactor lacks the required module kind {kind} (CAP-100)")
@@ -160,22 +192,36 @@ def managed(root):
     return root.findall("m:dependencyManagement/m:dependencies/m:dependency", NS)
 
 
-def check_bom(path, root):
+def reactor_modules(parent):
+    return [m.text.strip() for m in parent.findall("m:modules/m:module", NS) if m.text]
+
+
+def check_bom(path, root, reactor):
     deps = managed(root)
     imports = [d for d in deps if text(d, "m:scope") == "import"]
     core = [d for d in imports if text(d, "m:artifactId") == "quarkus-bom" and text(d, "m:groupId") in ("io.quarkus", "io.quarkus.platform")]
     if not core:
         fail(f"{path.name} imports no io.quarkus:quarkus-bom (CAP-300)")
+    seen = set()
     for dep in deps:
         if text(dep, "m:scope") == "import":
             continue
         group, artifact, version = text(dep, "m:groupId"), text(dep, "m:artifactId") or "", text(dep, "m:version")
         if group and group.startswith("io.quarkus"):
             fail(f"{path.name} manages {group}:{artifact}, a constraint of the core that a capability BOM never overrides (CAP-300)")
-        elif not artifact.startswith(f"fpsot-psc-{CAPABILITY_ID}-"):
-            fail(f"{path.name} manages {artifact}, which is not a module of the capability (CAP-300)")
-        elif version != "${project.version}":
-            fail(f"{path.name} manages {artifact} at {version}; every module shares one version (CAP-301)")
+        elif artifact.startswith("fpsot-psc-"):
+            seen.add(artifact)
+            if not artifact.startswith(f"fpsot-psc-{CAPABILITY_ID}-"):
+                fail(f"{path.name} manages {artifact}, a module of another capability (CAP-300)")
+            elif version != "${project.version}":
+                fail(f"{path.name} manages {artifact} at {version}; every module shares one version (CAP-301)")
+        # Any other entry is a third-party artifact that aligns a transitive version (CAP-300).
+    for module in reactor:
+        if module == "bom":
+            continue
+        artifact = f"fpsot-psc-{CAPABILITY_ID}-{module}"
+        if artifact not in seen:
+            fail(f"{path.name} manages not the module {artifact} of the reactor; the BOM manages every module (CAP-300)")
 
 
 def check_adopter(path, root):
@@ -199,7 +245,7 @@ def check_runtime(path, root):
             fail(f"{path.name}: the health integration {artifact} is not optional (CAP-304)")
     provides = [p.text.strip() for p in root.iter(tag("provides")) if p.text]
     if f"org.fpsot.psc.{CAPABILITY_ID}" not in provides:
-        fail(f"{path.name} provides not the Quarkus capability org.fpsot.psc.{CAPABILITY_ID} (CAP-105)")
+        fail(f"{path.name} provides not the extension capability name org.fpsot.psc.{CAPABILITY_ID} (CAP-105)")
     for name in provides:
         if name.startswith("org.fpsot.psc.") and not name.startswith(f"org.fpsot.psc.{CAPABILITY_ID}"):
             fail(f"{path.name} provides {name}, a capability name of another capability (CAP-105)")
@@ -241,6 +287,8 @@ def check_properties(path):
     }.items():
         if props.get(key) != want:
             fail(f"{path.name}: {key} must be {want} (CAP-401)")
+    if f"quarkus.flyway.{cid}.locations" not in props:
+        fail(f"{path.name}: quarkus.flyway.{cid}.locations is not set (CAP-401)")
     for key, value in props.items():
         if ".flyway." in key and key.endswith(".locations"):
             locations = [v.strip().removeprefix("classpath:").strip("/") for v in value.split(",")]
@@ -264,6 +312,7 @@ def check_properties(path):
 
 
 def check_java(folder):
+    mode_selected = False
     for path in sorted(folder.glob("*.java")):
         source = path.read_text(encoding="utf-8")
         if "@ApplicationPath" in source:
@@ -271,12 +320,28 @@ def check_java(folder):
         for match in re.finditer(r'@Path\("([^"]*)"\)', source):
             if not match.group(1).startswith(f"/{CAPABILITY_ID}"):
                 fail(f"{path.name}: the path {match.group(1)} starts not with /{CAPABILITY_ID} (CAP-403)")
+        for match in FORBIDDEN_TX.finditer(source):
+            fail(f"{path.name} uses @Transactional({match.group(1)}); a port operation opens its own transaction with REQUIRES_NEW (CAP-500)")
+        if re.search(r"implements\s+\w*Port\b", source):
+            if "@Transactional(TxType.REQUIRES_NEW)" not in source and "@Transactional(Transactional.TxType.REQUIRES_NEW)" not in source:
+                fail(f"{path.name} implements a port without @Transactional(TxType.REQUIRES_NEW); a bare @Transactional joins the transaction of the caller (CAP-500)")
+            if re.search(r'@IfBuildProperty\(\s*name\s*=\s*"fpsot\.' + CAPABILITY_ID + r'\.mode"', source):
+                mode_selected = True
+    if not mode_selected:
+        fail(f"no Java example selects a port adapter with @IfBuildProperty on fpsot.{CAPABILITY_ID}.mode (CAP-501)")
     override = folder / "OverrideTest.java"
     if override.exists():
         source = override.read_text(encoding="utf-8")
         for needle in ("QuarkusExtensionTest", "setExpectedException", "@DefaultBean", "@Alternative"):
             if needle not in source:
                 fail(f"OverrideTest.java lacks {needle}; the test proves both routes, the tie and the missing provider (CAP-208)")
+        if "@IfBuildProperty" in source:
+            fail("OverrideTest.java puts a build property on a rule; a build property selects a mode, never a rule (CAP-206)")
+    architecture = folder / "ArchitectureTest.java"
+    if architecture.exists():
+        source = architecture.read_text(encoding="utf-8")
+        if "REQUIRES_NEW" not in source or "Transactional" not in source:
+            fail("ArchitectureTest.java checks not the @Transactional value of the port implementations (CAP-500)")
 
 
 def check_sql(folder):
@@ -374,19 +439,23 @@ def main():
     root = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent
     folder = root / "examples"
     native_by_artifact = {}
+    parent = read_xml(folder / "pom-psc-parent.xml")
+    reactor = reactor_modules(parent) if parent is not None else []
+    template = module_name_template(parent) if parent is not None else None
     for path in sorted(folder.glob("pom-*.xml")):
         pom = read_xml(path)
         if pom is None:
             continue
         artifact = check_pom_common(path, pom)
-        if artifact and artifact.startswith("fpsot-psc-"):
+        if artifact and artifact.startswith("fpsot-psc-") and not artifact.endswith("-parent"):
             props = pom.find("m:properties", NS)
             since = text(props, "m:fpsot.native.since") if props is not None else None
             native_by_artifact[artifact] = since if since else "JVM only"
+            check_module_name(path, pom, artifact, template)
         if path.name == "pom-psc-parent.xml":
             check_parent(path, pom)
         elif path.name == "pom-bom.xml":
-            check_bom(path, pom)
+            check_bom(path, pom, reactor)
         elif path.name == "pom-adopter.xml":
             check_adopter(path, pom)
         elif path.name == "pom-runtime.xml":

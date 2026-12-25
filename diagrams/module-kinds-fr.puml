@@ -23,7 +23,7 @@ runtime --> api
 runtime --> [io.quarkus:quarkus-core]
 deployment --> runtime
 client --> api
-app --> deployment
+app --> runtime
 app --> client
 bom ..> model : gère
 bom ..> runtime : gère
@@ -31,6 +31,9 @@ bom ..> app : gère
 note right of deployment
   Jamais l’inverse :
   runtime ne dépend jamais
-  de deployment.
+  de deployment. Une application
+  ne dépend que de runtime; le
+  module deployment suit par
+  le descripteur.
 end note
 @enduml

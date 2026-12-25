@@ -12,13 +12,15 @@ rectangle "Capability repository fpsot-psc-example" {
 }
 rectangle "Adopter" {
   [Application POM:\nimport quarkus-bom,\nthen fpsot-psc-example-bom\n(CAP-302)] as pom
-  [Quarkus build:\naugmentation, ArC,\ncapabilities, enforcer\n(CAP-303)] as build
+  [Maven build:\nenforcer rules,\ndependency analysis\n(CAP-303)] as maven
+  [Quarkus build:\naugmentation, ArC,\nextension capability names\n(CAP-105, CAP-202)] as build
   [fast-jar (default, CAP-600)] as jar
   [Native executable\n(opt-in, CAP-602, CAP-603)] as native
   [Container image\npinned base, signed\n(CAP-607)] as image
   [Deployment with probes\n(CAP-608)] as deploy
   central --> pom
-  pom --> build
+  pom --> maven
+  maven --> build
   build --> jar
   build --> native
   jar --> image

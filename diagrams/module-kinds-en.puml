@@ -23,7 +23,7 @@ runtime --> api
 runtime --> [io.quarkus:quarkus-core]
 deployment --> runtime
 client --> api
-app --> deployment
+app --> runtime
 app --> client
 bom ..> model : manages
 bom ..> runtime : manages
@@ -31,6 +31,9 @@ bom ..> app : manages
 note right of deployment
   Never the other way:
   runtime never depends
-  on deployment.
+  on deployment. An application
+  depends on runtime only; the
+  deployment module follows
+  through the descriptor.
 end note
 @enduml

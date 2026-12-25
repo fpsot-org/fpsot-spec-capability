@@ -3,7 +3,7 @@
 <!--
   The runtime module of the Quarkus extension of the synthetic capability "example": it depends on
   quarkus-core, on other runtime artifacts and on the plain-Java modules only (CAP-101), provides the
-  Quarkus capability org.fpsot.psc.example (CAP-105), keeps its health integration optional (CAP-304)
+  extension capability name org.fpsot.psc.example (CAP-105), keeps its health integration optional (CAP-304)
   and declares its native support (CAP-603). Text fragment read by examples/check-examples.py.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -22,7 +22,10 @@
   <description>Quarkus extension runtime module of the synthetic capability example.</description>
 
   <properties>
-    <!-- CAP-603: native support since this release of the capability. -->
+    <!-- CAP-107: the short name that completes the Automatic-Module-Name of the parent POM. -->
+    <fpsot.module>runtime</fpsot.module>
+    <!-- CAP-603: native support since this release of the capability, declared in this POM and
+         never inherited. -->
     <fpsot.native.since>1.0.0</fpsot.native.since>
   </properties>
 

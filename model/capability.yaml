@@ -100,7 +100,7 @@ classes:
         required: true
         range: MultilingualText
         description: "The one public-sector function that the capability covers, in English and French. CAP-001."
-      specificationVersion:
+      release:
         required: true
         range: SemanticVersion
         description: "The release of the capability that this descriptor describes. CAP-301."
@@ -150,7 +150,14 @@ classes:
         description: "The rows of the published support matrix of the release. CAP-904."
 
   ModuleEntry:
-    description: "One module of a capability: its kind, its artifact id, its status and whether it supports a native image. The native values mirror the Maven properties fpsot.native.since and fpsot.native of the module. CAP-100, CAP-603."
+    description: "One module of a capability: its kind, its artifact id, its status and whether it supports a native image. The native values mirror the Maven properties fpsot.native.since and fpsot.native of the module, and exactly one of them is present, as CAP-603 asks of the properties. CAP-100, CAP-603."
+    exactly_one_of:
+      - slot_conditions:
+          nativeSince:
+            required: true
+      - slot_conditions:
+          jvmOnly:
+            required: true
     attributes:
       kind:
         required: true

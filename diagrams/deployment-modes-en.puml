@@ -1,6 +1,6 @@
 @startuml deployment-modes-en
 ' SPDX-License-Identifier: Community-Spec-1.0
-' One port, two deployment modes (spec/en/embedded-and-remote.adoc, CAP-500 to CAP-506).
+' One port, two deployment modes (spec/en/embedded-and-remote.adoc, CAP-500 to CAP-508).
 title One port, two deployment modes
 skinparam monochrome true
 skinparam componentStyle rectangle
@@ -8,7 +8,7 @@ rectangle "Embedded mode: fpsot.example.mode=embedded" {
   node "Quarkus application of the body" as app1 {
     [Caller] as c1
     [LicensePort\n(interface, -api)] as p1
-    [Local adapter\n(-runtime, @IfBuildProperty embedded)] as l1
+    [Local adapter\n(-runtime, @IfBuildProperty embedded,\nREQUIRES_NEW)] as l1
     database "schema example" as db1
     c1 --> p1
     p1 <.. l1
@@ -16,20 +16,20 @@ rectangle "Embedded mode: fpsot.example.mode=embedded" {
   }
 }
 rectangle "Remote mode: fpsot.example.mode=remote" {
-  node "Quarkus application of the body" as app2 {
+  node "Quarkus application of the body\n(-api and -client only, CAP-507)" as app2 {
     [Caller] as c2
     [LicensePort\n(interface, -api)] as p2
-    [Remote adapter\n(-client, @RegisterRestClient)] as r2
+    [Remote adapter\n(-client, @RegisterRestClient,\n@IfBuildProperty remote)] as r2
     c2 --> p2
     p2 <.. r2
   }
-  node "Capability service (-app)" as svc {
-    [REST resource\n@Path("/example")] as res
-    [Local adapter\n(-runtime)] as l2
+  node "Service assembly of the capability\n(deployable, embedded mode, modelled on -app; CAP-507)" as svc {
+    [REST resource\n@Path("/example/v1")] as res
+    [Local adapter\n(-runtime, REQUIRES_NEW)] as l2
     database "schema example" as db2
     res --> l2
     l2 --> db2
   }
-  r2 --> res : HTTP, own transaction,\nIdempotency-Key on writes (CAP-500, CAP-503)
+  r2 --> res : HTTP, own transaction on each side,\nIdempotency-Key on non-idempotent writes (CAP-500, CAP-503)
 }
 @enduml

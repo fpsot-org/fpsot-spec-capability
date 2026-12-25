@@ -40,10 +40,10 @@ Feature: Assemble a capability so that the Quarkus build answers every question 
 
   @CAP-403
   Scenario: Two capabilities keep two path segments under one REST root
-    Given the resource "LicenseResource" of "example" with the path "/example/licenses"
-    And the resource "NoticeResource" of "notice" with the path "/notice/periods"
+    Given the resource "LicenseResource" of "example" with the path "/example/v1/licenses"
+    And the resource "NoticeResource" of "notice" with the path "/notice/v1/periods"
     When the assembly sets "quarkus.rest.path" to "/api"
-    Then the licenses answer at "/api/example/licenses" and the periods at "/api/notice/periods"
+    Then the licenses answer at "/api/example/v1/licenses" and the periods at "/api/notice/v1/periods"
 
   @CAP-501
   Scenario: Embedded mode calls the port in the same process
@@ -56,7 +56,7 @@ Feature: Assemble a capability so that the Quarkus build answers every question 
     Given the build property "fpsot.example.mode" set to "remote"
     And the client configured by "quarkus.rest-client.example.url" as "https://licenses.example.net"
     When the application calls the port "LicensePort"
-    Then the remote adapter of "fpsot-psc-example-client" sends the call with the header "Idempotency-Key" on each write
+    Then the remote adapter of "fpsot-psc-example-client" sends the call with the header "Idempotency-Key" on each non-idempotent write
 
   @CAP-603
   Scenario: Every module declares its native support

@@ -86,6 +86,11 @@
                     "pattern": "^[1-9][0-9]*\\.[0-9]+$",
                     "type": "string"
                 },
+                "release": {
+                    "description": "The release of the capability that this descriptor describes. CAP-301.",
+                    "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+                    "type": "string"
+                },
                 "repositoryUrl": {
                     "description": "The address of the repository fpsot-psc-<id>. NAM-020.",
                     "format": "uri",
@@ -99,11 +104,6 @@
                         "string",
                         "null"
                     ]
-                },
-                "specificationVersion": {
-                    "description": "The release of the capability that this descriptor describes. CAP-301.",
-                    "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
-                    "type": "string"
                 },
                 "supportMatrix": {
                     "description": "The rows of the published support matrix of the release. CAP-904.",
@@ -124,7 +124,7 @@
                 "id",
                 "title",
                 "function",
-                "specificationVersion",
+                "release",
                 "conformanceClasses",
                 "deploymentModes",
                 "quarkusStream",
@@ -436,7 +436,25 @@
         },
         "ModuleEntry": {
             "additionalProperties": false,
-            "description": "One module of a capability: its kind, its artifact id, its status and whether it supports a native image. The native values mirror the Maven properties fpsot.native.since and fpsot.native of the module. CAP-100, CAP-603.",
+            "description": "One module of a capability: its kind, its artifact id, its status and whether it supports a native image. The native values mirror the Maven properties fpsot.native.since and fpsot.native of the module, and exactly one of them is present, as CAP-603 asks of the properties. CAP-100, CAP-603.",
+            "oneOf": [
+                {
+                    "properties": {
+                        "nativeSince": {}
+                    },
+                    "required": [
+                        "nativeSince"
+                    ]
+                },
+                {
+                    "properties": {
+                        "jvmOnly": {}
+                    },
+                    "required": [
+                        "jvmOnly"
+                    ]
+                }
+            ],
             "properties": {
                 "artifactId": {
                     "description": "The Maven artifact id of the module, such as fpsot-psc-example-rules. NAM-023, CAP-100.",
@@ -837,6 +855,11 @@
             "pattern": "^[1-9][0-9]*\\.[0-9]+$",
             "type": "string"
         },
+        "release": {
+            "description": "The release of the capability that this descriptor describes. CAP-301.",
+            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+            "type": "string"
+        },
         "repositoryUrl": {
             "description": "The address of the repository fpsot-psc-<id>. NAM-020.",
             "format": "uri",
@@ -850,11 +873,6 @@
                 "string",
                 "null"
             ]
-        },
-        "specificationVersion": {
-            "description": "The release of the capability that this descriptor describes. CAP-301.",
-            "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
-            "type": "string"
         },
         "supportMatrix": {
             "description": "The rows of the published support matrix of the release. CAP-904.",
@@ -875,7 +893,7 @@
         "id",
         "title",
         "function",
-        "specificationVersion",
+        "release",
         "conformanceClasses",
         "deploymentModes",
         "quarkusStream",

@@ -6,14 +6,15 @@ The first `fpsot-psc-*` repository is where the rules get built for real.
 
 | File | What it shows | Rules |
 |---|---|---|
-| `pom-psc-parent.xml` | The reactor, the Enforcer rules, the dependency analysis, the output timestamp, the Quarkus stream | CAP-100, CAP-303, CAP-305, CAP-702 |
-| `pom-bom.xml` | The BOM that imports `quarkus-bom` and manages every module at one version | CAP-300, CAP-301 |
-| `pom-runtime.xml` | The runtime module, its capability name, its optional integration, its native property | CAP-101, CAP-105, CAP-304, CAP-603 |
+| `pom-psc-parent.xml` | The reactor root, the Enforcer rules, the dependency analysis, the output timestamp, the Quarkus stream, the module name template; no native property | CAP-100, CAP-107, CAP-303, CAP-305, CAP-603, CAP-702 |
+| `pom-bom.xml` | The BOM that imports `quarkus-bom`, manages every module at one version and aligns one third-party version | CAP-300, CAP-301 |
+| `pom-runtime.xml` | The runtime module, its extension capability name, its optional integration, its own native property | CAP-101, CAP-105, CAP-304, CAP-603 |
 | `pom-adopter.xml` | The application of a body that imports `quarkus-bom` before the capability BOM | CAP-302, CAP-506 |
 | `quarkus-extension.yaml` | The extension descriptor with its required fields | CAP-104 |
 | `application.properties` | The prefix, the named datasource and persistence unit, the migrations, the OpenAPI profile, the mode, the client, the ports | CAP-400 to CAP-407, CAP-501, CAP-502, CAP-600 to CAP-608 |
-| `ArchitectureTest.java` | The ArchUnit test of the reference assembly | CAP-101, CAP-102, CAP-409, CAP-500 |
+| `ArchitectureTest.java` | The ArchUnit test of the reference assembly, with the `@Transactional` check on port implementations | CAP-101, CAP-102, CAP-409, CAP-500 |
 | `OverrideTest.java` | The `QuarkusExtensionTest` of the two routes, the tie and the missing provider | CAP-201 to CAP-203, CAP-208 |
+| `LocalLicenseAdapter.java` | The local adapter of a port: `REQUIRES_NEW` on every operation, selected by the mode property | CAP-206, CAP-500, CAP-501, CAP-503 |
 | `reachability-metadata.json` | Native metadata for a wrapped library | CAP-604 |
 | `db/migration/example/V001__license.sql` | A migration in the schema of the capability | CAP-400 to CAP-402 |
 | `publiccode.yml` | The catalog metadata of a capability | CAP-805 |
@@ -22,11 +23,10 @@ The first `fpsot-psc-*` repository is where the rules get built for real.
 ## Module matrix of the example capability
 
 The README of a capability holds this matrix, generated from the Maven properties of its modules (CAP-603, CAP-800).
-The rows below match the properties of the POM fragments of this folder, and `check-examples.py` compares them.
+The rows below match the properties of the POM fragments of this folder, and `check-examples.py` compares them; the `-parent` POM is the reactor root, not a module, and has no row.
 
 | Kind | Artifact | Status | Native since |
 |---|---|---|---|
-| parent | `fpsot-psc-example-parent` | stable | 1.0.0 |
 | runtime | `fpsot-psc-example-runtime` | stable | 1.0.0 |
 | bom | `fpsot-psc-example-bom` | stable | JVM only |
 

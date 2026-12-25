@@ -4,7 +4,7 @@
 id: notice
 title: {en: Notice capability, fr: Capacité des avis}
 function: {en: Compute the notice period of a fictional decision, fr: Calculer le délai d’avis d’une décision fictive}
-specificationVersion: 0.1.0
+release: 0.1.0
 conformanceClasses: [core]
 deploymentModes: [embedded]
 quarkusStream: "3.40"

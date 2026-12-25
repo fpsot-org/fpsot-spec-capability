@@ -1,0 +1,1 @@
+implements a port without @Transactional\(TxType\.REQUIRES_NEW\).*\(CAP-500\)

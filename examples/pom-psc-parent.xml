@@ -61,8 +61,8 @@
     <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
     <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
     <quarkus.platform.version>3.40.1</quarkus.platform.version>
-    <!-- Native support of this module, mirrored by every module POM (CAP-603). -->
-    <fpsot.native.since>1.0.0</fpsot.native.since>
+    <!-- No fpsot.native.since or fpsot.native here: Maven properties inherit, and CAP-603 wants the
+         declaration in the POM of each module, so that no module claims native support by accident. -->
     <enforcer.plugin.version>3.7.0</enforcer.plugin.version>
     <dependency.plugin.version>3.11.0</dependency.plugin.version>
     <jandex.plugin.version>3.5.0</jandex.plugin.version>
@@ -104,8 +104,10 @@
           <configuration>
             <archive>
               <manifestEntries>
-                <!-- CAP-107: a stable module name without the module path. -->
-                <Automatic-Module-Name>org.fpsot.psc.example.${project.artifactId}</Automatic-Module-Name>
+                <!-- CAP-107, COD-111: a dotted module name, such as org.fpsot.psc.example.rules; each
+                     module sets fpsot.module to its short name, since an artifact id holds hyphens
+                     that a module name cannot. -->
+                <Automatic-Module-Name>org.fpsot.psc.example.${fpsot.module}</Automatic-Module-Name>
               </manifestEntries>
             </archive>
           </configuration>

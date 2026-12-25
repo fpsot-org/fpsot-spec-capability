@@ -3,8 +3,9 @@
 <!--
   The bill of materials of the synthetic capability "example" (CAP-300): it imports
   io.quarkus:quarkus-bom at the stream of the release, manages every module of the capability at
-  one version (CAP-301) and overrides no constraint of the core. A BOM is JVM only by nature, so it
-  declares fpsot.native=jvm-only (CAP-603). Text fragment read by examples/check-examples.py.
+  one version (CAP-301), aligns one third-party transitive version that quarkus-bom does not manage,
+  and overrides no constraint of the core. A BOM is JVM only by nature, so it declares
+  fpsot.native=jvm-only (CAP-603). Text fragment read by examples/check-examples.py.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -41,7 +42,9 @@
 
   <properties>
     <quarkus.platform.version>3.40.1</quarkus.platform.version>
+    <fpsot.module>bom</fpsot.module>
     <fpsot.native>jvm-only</fpsot.native>
+    <example.postal.version>4.2.0</example.postal.version>
   </properties>
 
   <dependencyManagement>
@@ -89,6 +92,13 @@
         <groupId>org.fpsot</groupId>
         <artifactId>fpsot-psc-example-app</artifactId>
         <version>${project.version}</version>
+      </dependency>
+      <!-- A fictional third-party library that the rules module uses: the BOM aligns its version
+           for every adopter, as the platform guide asks (CAP-300). quarkus-bom does not manage it. -->
+      <dependency>
+        <groupId>net.example.postal</groupId>
+        <artifactId>postal-codes</artifactId>
+        <version>${example.postal.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

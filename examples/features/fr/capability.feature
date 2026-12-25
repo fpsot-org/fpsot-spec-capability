@@ -40,10 +40,10 @@ Fonctionnalité: Assembler une capacité pour que la construction Quarkus répon
 
   @CAP-403
   Scénario: Deux capacités gardent deux segments de chemin sous une racine REST
-    Soit la ressource "LicenseResource" de "example" avec le chemin "/example/licenses"
-    Et la ressource "NoticeResource" de "notice" avec le chemin "/notice/periods"
+    Soit la ressource "LicenseResource" de "example" avec le chemin "/example/v1/licenses"
+    Et la ressource "NoticeResource" de "notice" avec le chemin "/notice/v1/periods"
     Quand l’assemblage fixe "quarkus.rest.path" à "/api"
-    Alors les permis répondent à "/api/example/licenses" et les délais à "/api/notice/periods"
+    Alors les permis répondent à "/api/example/v1/licenses" et les délais à "/api/notice/v1/periods"
 
   @CAP-501
   Scénario: Le mode intégré appelle le port dans le même processus
@@ -56,7 +56,7 @@ Fonctionnalité: Assembler une capacité pour que la construction Quarkus répon
     Soit la propriété de construction "fpsot.example.mode" fixée à "remote"
     Et le client configuré par "quarkus.rest-client.example.url" à "https://licenses.example.net"
     Quand l’application appelle le port "LicensePort"
-    Alors l’adaptateur distant de "fpsot-psc-example-client" envoie l’appel avec l’en-tête "Idempotency-Key" sur chaque écriture
+    Alors l’adaptateur distant de "fpsot-psc-example-client" envoie l’appel avec l’en-tête "Idempotency-Key" sur chaque écriture non idempotente
 
   @CAP-603
   Scénario: Chaque module déclare sa prise en charge native
