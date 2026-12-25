@@ -29,7 +29,7 @@ Each row gives the English term, the French term that this specification uses fo
 
 |Interoperability solution
 |Solution d'interopérabilité
-|A reusable asset about legal, organizational, semantic or technical requirements. Frameworks, guidelines, specifications, services and documented source code all count.
+|Anything reusable that helps public bodies work together on the legal, organizational, semantic or technical plane: a framework, a guideline, a specification, a service or documented source code.
 |Regulation (EU) 2024/903, Article 2
 
 |Public Sector Capability

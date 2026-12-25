@@ -9,13 +9,18 @@ La spécification sur les tests possède les scénarios et les suites, selon TST
 == La suite
 
 [[CAP-900]]
-*CAP-900.* La suite de conformité d’une capacité DOIT s’exécuter contre son assemblage de référence avec `@QuarkusIntegrationTest` sur la {abbr-jvm-first}.
+*CAP-900.* Des tests JUnit ordinaires des modules `-rules` et `-api`, exécutés sans conteneur, DOIVENT prouver la classe `core`.
+Ces tests DOIVENT suivre TST-005 et TST-044.
+`@QuarkusIntegrationTest` contre l’assemblage de référence sur la {abbr-jvm-first} DOIT prouver les classes `service` et `deployable` de CAP-003.
 La suite DOIT ajouter une exécution native pour chaque module qui revendique la prise en charge native selon CAP-603.
-Elle DOIT ajouter une exécution en conteneur pour la classe `deployable` de CAP-003.
+Elle DOIT ajouter une exécution en conteneur pour la classe `deployable`.
 Vérification : revue des modules de test, et les flux de l’{abbr-ci-first}.
 
+Un organisme qui ne prend que `core` n’a pas Quarkus.
+Les tests de cette classe appellent donc les règles et les ports par leurs propres interfaces, comme TST-005 le demande.
+TST-044 interdit une suite qui exige un cadriciel dans le composant qu’elle teste.
 `@QuarkusIntegrationTest` lance l’artefact que la construction a produit : un jar, un exécutable natif ou une image de conteneur.
-Une seule suite prouve donc les trois classes de CAP-003 en changeant l’artefact et non les tests.
+La même suite prouve donc `service` et `deployable` en changeant l’artefact et non les tests.
 TST-065 demande que les tests s’exécutent contre l’artefact construit.
 
 [[CAP-901]]
@@ -33,12 +38,19 @@ Les fichiers de fonctionnalité de `examples/features/` montrent un scénario é
 [[CAP-902]]
 *CAP-902.* La suite DOIT comprendre un test de composition avec une seconde capacité synthétique dans le même assemblage.
 Ce test DOIT prouver que les deux capacités ne se heurtent sur aucun schéma, chemin ni préfixe de configuration.
-Il DOIT prouver qu’elles n’entrent en collision sur aucun type de bean ni aucun nom de capacité Quarkus.
+Il DOIT prouver qu’elles n’entrent en collision sur aucun type de bean ni aucun nom de capacité d’extension.
 Vérification : revue du module du test de composition.
 
 La seconde capacité est synthétique, avec son propre identifiant, pour que le test ne dépende d’aucun autre projet.
-La construction attrape quatre des cinq collisions selon la xref:collisions.adoc[page des collisions].
-Le test prouve qu’elles ne se produisent pas, et que la cinquième, le schéma, reste séparée au premier démarrage.
+Selon la xref:collisions.adoc[page des collisions], la construction attrape trois des cinq collisions.
+Un point d’accès en double fait échouer la construction selon CAP-403.
+Un type de bean ambigu échoue avec `AmbiguousResolutionException` selon CAP-408.
+Deux fournisseurs d’un même nom de capacité d’extension échouent avec `IllegalStateException` selon CAP-105.
+
+Une collision de préfixe de configuration repose sur la validation des clés par SmallRye Config.
+Cette validation est [à vérifier] pour deux correspondances sur un même préfixe, selon CAP-407.
+Une collision de schéma ne paraît qu’au premier démarrage, quand Flyway migre, selon CAP-401.
+Le test prouve qu’aucune des cinq ne se produit, quelle que soit la barrière qui l’attrape.
 
 == La preuve de concept
 
@@ -48,11 +60,9 @@ Vérification : le rapport de la preuve de concept.
 
 . Deux capacités dans un assemblage.
 
-. Un remplacement de règle par les deux voies de CAP-201.
+. Un remplacement de règle par les deux voies de CAP-201, et une égalité qui fait échouer la construction selon CAP-202.
 
-. Une égalité qui fait échouer la construction, selon CAP-202.
-
-. Un port en mode intégré et en mode distant, selon CAP-501.
+. Un port en mode intégré et en mode distant, selon CAP-501 et CAP-507.
 
 . Deux schémas sur une base de données, selon CAP-401.
 
@@ -60,11 +70,14 @@ Vérification : le rapport de la preuve de concept.
 
 . Une importation de BOM après `quarkus-bom`, selon CAP-302.
 
-. Une construction native de l’assemblage, selon CAP-602, et la suite de conformité qui réussit sur elle.
+. Une construction native de l’assemblage, selon CAP-602.
+
+. La suite de conformité de CAP-900 qui réussit sur l’assemblage.
 
 Plusieurs règles de cette spécification reposent sur une inférence à partir de briques documentées.
 Aucune composition exécutée ne les appuie encore.
-Les ports distants de CAP-500, la BOM de plateforme de CAP-306 et les cinq ans de CAP-704 en font partie.
+L’ordre des priorités de CAP-205, les ports distants de CAP-500 et la BOM de plateforme de CAP-306 en font partie.
+La barrière native de CAP-602 et les cinq ans de CAP-704 aussi.
 Le journal des modifications énumère chacune de ces règles sous le titre « à confirmer par la preuve de concept ».
 Une règle garde son mot clé pendant l’attente, car la version 0.x permet un changement.
 

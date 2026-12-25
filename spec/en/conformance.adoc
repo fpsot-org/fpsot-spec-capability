@@ -9,13 +9,18 @@ The testing specification owns the scenarios and the suites, under TST-020 to TS
 == The suite
 
 [[CAP-900]]
-*CAP-900.* The conformance suite of a capability MUST run against its reference assembly with `@QuarkusIntegrationTest` on the {abbr-jvm-first}.
+*CAP-900.* Plain JUnit tests of the `-rules` and `-api` modules, run without a container, MUST prove the `core` class.
+Those tests MUST follow TST-005 and TST-044.
+`@QuarkusIntegrationTest` against the reference assembly on the {abbr-jvm-first} MUST prove the `service` and `deployable` classes of CAP-003.
 The suite MUST add a native run for every module that claims native support under CAP-603.
-It MUST add a container run for the `deployable` class of CAP-003.
+It MUST add a container run for the `deployable` class.
 Check: review of the test modules, and the {abbr-ci-first} workflows.
 
+A body that takes only `core` has no Quarkus.
+The tests of that class call the rules and the ports through their own interfaces, as TST-005 asks.
+TST-044 forbids a suite that requires a framework in the component it tests.
 `@QuarkusIntegrationTest` launches the artifact that the build produced: a jar, a native executable or a container image.
-One suite therefore proves the three classes of CAP-003 by changing the artifact and not the tests.
+The same suite therefore proves `service` and `deployable` by changing the artifact and not the tests.
 TST-065 asks that tests run against the built artifact.
 
 [[CAP-901]]
@@ -32,12 +37,19 @@ The feature files of `examples/features/` show one tagged scenario per rule that
 [[CAP-902]]
 *CAP-902.* The suite MUST include a composition test with a second synthetic capability in the same assembly.
 That test MUST prove that the two capabilities collide on no schema, no path and no configuration prefix.
-It MUST prove that they collide on no bean type and no Quarkus capability name.
+It MUST prove that they collide on no bean type and no extension capability name.
 Check: review of the composition test module.
 
 The second capability is synthetic, with its own id, so that the test depends on no other project.
-The build catches four of the five collisions under the xref:collisions.adoc[collisions page].
-The test proves that they do not occur, and that the fifth, the schema, stays apart at the first start.
+Under the xref:collisions.adoc[collisions page], the build catches three of the five collisions.
+A duplicate endpoint fails the build under CAP-403.
+An ambiguous bean type fails with `AmbiguousResolutionException` under CAP-408.
+Two providers of one extension capability name fail with `IllegalStateException` under CAP-105.
+
+A configuration prefix collision rests on SmallRye Config validating the keys.
+That validation is [unverified] for two mappings on one prefix, under CAP-407.
+A schema collision shows only at the first start, when Flyway migrates, under CAP-401.
+The test proves that none of the five occurs, whichever gate catches it.
 
 == The proof of concept
 
@@ -47,11 +59,9 @@ Check: the report of the proof of concept.
 
 . Two capabilities in one assembly.
 
-. A rule override by both routes of CAP-201.
+. A rule override by both routes of CAP-201, and a tie that fails the build under CAP-202.
 
-. A tie that fails the build, under CAP-202.
-
-. One port in embedded mode and in remote mode, under CAP-501.
+. One port in embedded mode and in remote mode, under CAP-501 and CAP-507.
 
 . Two schemas on one database, under CAP-401.
 
@@ -59,10 +69,13 @@ Check: the report of the proof of concept.
 
 . A BOM import after `quarkus-bom`, under CAP-302.
 
-. A native build of the assembly, under CAP-602, and the conformance suite passing on it.
+. A native build of the assembly, under CAP-602.
+
+. The conformance suite of CAP-900 passing on the assembly.
 
 Several rules of this specification rest on inference from documented building blocks rather than on a composition that someone ran.
-The ports as remote of CAP-500, the platform BOM of CAP-306 and the five-year window of CAP-704 are among them.
+The priority order of CAP-205, the ports as remote of CAP-500 and the platform BOM of CAP-306 are among them.
+So are the native gate of CAP-602 and the five-year window of CAP-704.
 The changelog of this specification lists each such rule under the heading "to confirm by the proof of concept".
 A rule keeps its keyword while it waits, since version 0.x allows a change.
 

@@ -9,9 +9,9 @@ Elle fixe comment un module déclare et prouve sa prise en charge native.
 La spécification sur le code possède les idiomes de la construction native, selon COD-207 à COD-211.
 
 Le guide sur la construction d’un exécutable natif porte à la fois les chiffres et la politique.
-Sur Quarkus 3.34.3 avec quatre processeurs, une image native a utilisé 95 MiB.
+Sur Quarkus 3.34.3 avec quatre processeurs, une image native a utilisé 95 Mio.
 Elle a répondu à sa première requête en 581 ms.
-Le fast-jar sur la {abbr-jvm} a utilisé 304 MiB et mis 4417 ms avant la première requête.
+Le fast-jar sur la {abbr-jvm} a utilisé 304 Mio et mis 4417 ms avant la première requête.
 À son sommet, il a servi plus du double de requêtes par seconde.
 Le guide conseille de commencer sur la {abbr-jvm} et de passer au natif quand un besoin concret existe.
 
@@ -52,41 +52,37 @@ Un seul module sans prise en charge native rend tout l’exécutable non pris en
 La déclaration doit donc couvrir l’assemblage.
 
 [[CAP-603]]
-*CAP-603.* Chaque module DOIT déclarer la propriété Maven `fpsot.native.since` avec la version qui a d’abord pris en charge le natif.
-Un module sans prise en charge native DOIT plutôt déclarer `fpsot.native` avec la valeur `jvm-only`.
+*CAP-603.* Chaque module DOIT déclarer exactement une des propriétés Maven `fpsot.native.since` et `fpsot.native`.
+La première DOIT tenir la version qui a d’abord soutenu le natif, et la seconde la valeur `jvm-only`.
+La propriété DOIT se trouver dans le POM du module lui-même, jamais héritée du POM parent.
 Pour chaque module qui revendique le natif, l’{abbr-ci-first} de publication DOIT exécuter ses tests `@QuarkusIntegrationTest` en natif, selon COD-210.
 La documentation de CAP-800 DOIT produire sa matrice des modules à partir de ces propriétés.
 Vérification : `examples/check-examples.py` sur les POM d’exemple, et revue du flux de publication.
 
 Le descripteur d’extension Quarkus n’a aucun champ pour la prise en charge native.
-Camel Quarkus a comblé le manque avec les propriétés POM `camel.quarkus.jvmSince` et `camel.quarkus.nativeSince`.
-Ces propriétés alimentent sa table publique des extensions.
+Camel Quarkus a comblé le manque avec les propriétés POM `camel.quarkus.jvmSince` et `camel.quarkus.nativeSince`, qui alimentent sa table publique des extensions.
 Son {abbr-ci} exécute un module en natif seulement quand le module revendique la prise en charge.
 Cette spécification copie le modèle.
+Les propriétés Maven s’héritent, donc une valeur dans le parent ferait revendiquer le natif à chaque module sans test.
+La vérification des exemples refuse un tel parent.
 
 [[CAP-604]]
-*CAP-604.* Un module `-deployment` DOIT enregistrer ce dont une image native a besoin au moyen d’éléments de construction, selon COD-207.
-Un module qui enveloppe une bibliothèque tierce PEUT livrer `reachability-metadata.json` sous `META-INF/native-image/<groupId>/<artifactId>/`.
+*CAP-604.* Un module qui enveloppe une bibliothèque tierce PEUT livrer `reachability-metadata.json` sous `META-INF/native-image/<groupId>/<artifactId>/`.
 Une capacité NE DOIT PAS livrer un fichier hérité tel que `reflect-config.json` ou `resource-config.json`.
-Une équipe DOIT réviser la sortie de l’agent de traçage avant un commit.
-Elle NE DOIT PAS appliquer cette sortie à une construction sans revue.
+Une équipe DOIT réviser la sortie de l’agent de traçage avant une validation de cette sortie, selon COD-207.
 Vérification : `examples/check-examples.py` sur `examples/reachability-metadata.json`, et revue.
 
+COD-207 fixe comment un module `-deployment` enregistre ce dont une image native a besoin, au moyen d’éléments de construction.
 Le guide des conseils pour le natif dit que Quarkus ne prend pas en charge les fichiers hérités.
 Il traite la sortie de l’agent comme un brouillon.
 Le fichier de métadonnées va sous le chemin du groupe et de l’artefact, car Quarkus écrase la racine de `META-INF/native-image`.
 GraalVM lit le même chemin et emploie `typeReached` comme condition de chaque entrée.
 
 [[CAP-605]]
-*CAP-605.* Une construction native DOIT employer l’image de constructeur Mandrel 25 épinglée par empreinte, selon COD-209 et SEC-031.
-Elle DOIT fixer `quarkus.native.native-image-xmx` et l’option `--parallelism`.
-Un exécutable natif qu’un organisme distribue vers du matériel inconnu DOIT fixer `quarkus.native.march=compatibility`.
+*CAP-605.* Un exécutable natif qu’un organisme distribue vers du matériel inconnu DOIT fixer `quarkus.native.march=compatibility`.
 Vérification : revue de la configuration de construction.
 
-Le constructeur par défaut est `quay.io/quarkus/ubi10-quarkus-mandrel-builder-image:jdk-25`, dont les étiquettes flottantes sont reconstruites chaque semaine.
-Chaque étiquette expose une empreinte de manifeste, de sorte qu’un épinglage par empreinte est possible.
-GraalVM prend par défaut 85 pour cent de la mémoire et tous les processeurs jusqu’à 32 fils.
-Des limites explicites remplacent ces valeurs.
+COD-209 fixe l’image de constructeur, son épinglage par empreinte et les limites de mémoire et de parallélisme d’une construction native.
 Le `march` par défaut est `x86-64-v3`, et `compatibility` convient aux binaires qui tournent sur de nombreuses machines.
 
 [[CAP-606]]
@@ -122,7 +118,7 @@ Un flux réutilisable donne le niveau 3.
 
 [[CAP-608]]
 *CAP-608.* Une capacité déployée comme service distant DOIT exposer les sondes SmallRye Health.
-Elle DOIT fixer `quarkus.shutdown.timeout` et `quarkus.shutdown.delay`.
+Elle DOIT fixer `quarkus.shutdown.delay-enabled` au moment de la construction, avec `quarkus.shutdown.timeout` et `quarkus.shutdown.delay`.
 Son conteneur DOIT s’exécuter avec `run-as-non-root`.
 Vérification : revue des manifestes de déploiement.
 
@@ -130,19 +126,22 @@ Le guide Kubernetes de Quarkus produit les sondes à partir de SmallRye Health.
 Il produit le contexte de sécurité à partir des propriétés.
 Pendant le délai d’arrêt, la sonde de disponibilité échoue.
 L’infrastructure cesse donc d’acheminer le trafic avant l’arrêt du processus.
+Le délai n’a d’effet que si `quarkus.shutdown.delay-enabled` est fixé au moment de la construction.
 L’interface de gestion sert les sondes sur le port 9000 quand elle est activée, selon CAP-406.
 
 == Moteurs de règles
 
 [[CAP-609]]
-*CAP-609.* Un adoptant qui branche un moteur de règles dynamique sur une capacité DOIT déclarer cet assemblage `jvm-only`.
-Seules les règles compilées à la construction PEUVENT revendiquer la prise en charge native.
-Vérification : revue de la propriété native de l’assemblage.
+*CAP-609.* Un adoptant PEUT brancher un moteur de règles dynamique seulement si la construction en fixe les règles, selon DEC-003.
+Le module qui tient le moteur DOIT déclarer `fpsot.native=jvm-only` selon CAP-603.
+L’exception est un moteur qui compile ses règles à la construction et prend en charge une image native.
+Vérification : revue de la propriété native de ce module et de la façon dont il charge ses règles.
 
-Le guide de migration de Drools permet une image native pour la voie des unités de règles.
-Les règles y sont compilées à la construction.
+DEC-003 dit que la construction d’un artefact fixe ses versions de règles.
+Un déploiement en marche n’en charge ni n’en remplace aucune.
+Un moteur dynamique n’exécute donc que les versions de règles que l’artefact construit porte.
+Le guide de migration de Drools permet une image native pour les unités de règles, compilées à la construction.
 Il n’en permet aucune pour l’API héritée.
-Une règle chargée à l’exécution n’a pas sa place dans une image native aujourd’hui.
 La {abbr-fpsot-first} ne livre aucun moteur de règles, et cette règle lie l’adoptant qui en ajoute un.
 
 == Références

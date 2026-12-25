@@ -17,8 +17,8 @@ The questions carry the numbers 1 to 4, and the pages name them by that number.
 . *Steward or manufacturer.* Article 3 of Regulation 2024/2847 of the European Union defines the open-source software steward.
 It is a legal person, other than a manufacturer, that sustains free and open-source products intended for commercial activities.
 Does a Québec non-profit that publishes specifications and libraries, and that sells nothing, meet that definition?
-Does a body that pays the foundation for support change the answer?
-Does Article 14 bind the foundation to the extent that it develops a capability, as CAP-705 assumes?
+Does a body that pays the foundation for support, or the Central tier statement of CAP-708, change the answer?
+Does recital 19 bar a CE marking for the foundation, and does Article 14 bind it where it develops capabilities?
 
 . *A promise with a cost.* CAP-704 asks for five years of security fixes on each major version of a capability.
 Is such a statement a commitment that a court can hold the foundation to, or a stated intent?

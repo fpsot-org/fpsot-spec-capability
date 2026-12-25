@@ -49,8 +49,9 @@ A body that has no startup or memory constraint pays those costs for nothing.
 One module without native support makes the whole executable unsupported, so the declaration must cover the assembly.
 
 [[CAP-603]]
-*CAP-603.* Every module MUST declare the Maven property `fpsot.native.since` with the version that first supported native.
-A module without native support MUST declare `fpsot.native` with the value `jvm-only` instead.
+*CAP-603.* Every module MUST declare exactly one of the Maven properties `fpsot.native.since` and `fpsot.native`.
+The first MUST hold the version that first supported native, and the second MUST hold the value `jvm-only`.
+The property MUST sit in the POM of the module itself, never inherited from the parent POM.
 For every module that claims native support, the release {abbr-ci-first} MUST run its `@QuarkusIntegrationTest` tests natively, under COD-210.
 The documentation of CAP-800 MUST generate its module matrix from those properties.
 Check: `examples/check-examples.py` on the example POMs, and review of the release workflow.
@@ -59,29 +60,26 @@ The Quarkus extension descriptor has no field for native support.
 Camel Quarkus solved the gap with the POM properties `camel.quarkus.jvmSince` and `camel.quarkus.nativeSince`, which feed its public table of extensions.
 Its {abbr-ci} runs a module natively only when the module claims support.
 This specification copies the model.
+Maven properties inherit, so a value in the parent would make every module claim support without a test.
+The check of the examples refuses such a parent.
 
 [[CAP-604]]
-*CAP-604.* A `-deployment` module MUST register what a native image needs through build items, under COD-207.
-A module that wraps a third-party library MAY ship `reachability-metadata.json` under `META-INF/native-image/<groupId>/<artifactId>/`.
+*CAP-604.* A module that wraps a third-party library MAY ship `reachability-metadata.json` under `META-INF/native-image/<groupId>/<artifactId>/`.
 A capability MUST NOT ship a legacy file such as `reflect-config.json` or `resource-config.json`.
-A team MUST review the output of the tracing agent before a commit.
-It MUST NOT apply that output to a build without review.
+A team MUST review the output of the tracing agent before it commits that output, under COD-207.
 Check: `examples/check-examples.py` on `examples/reachability-metadata.json`, and review.
 
+COD-207 sets how a `-deployment` module registers what a native image needs, through build items.
 The guide on native tips says that Quarkus does not support the legacy files.
 It treats the agent output as a draft.
 The metadata file goes under the group and artifact path, since Quarkus overwrites the root of `META-INF/native-image`.
 GraalVM reads the same path and uses `typeReached` as the condition of each entry.
 
 [[CAP-605]]
-*CAP-605.* A native build MUST use the Mandrel 25 builder image pinned by digest, under COD-209 and SEC-031.
-It MUST set `quarkus.native.native-image-xmx` and the `--parallelism` option.
-A native executable that a body distributes to unknown hardware MUST set `quarkus.native.march=compatibility`.
+*CAP-605.* A native executable that a body distributes to unknown hardware MUST set `quarkus.native.march=compatibility`.
 Check: review of the build configuration.
 
-The default builder is `quay.io/quarkus/ubi10-quarkus-mandrel-builder-image:jdk-25`, whose floating tags rebuild weekly.
-Every tag exposes a manifest digest, so a pin by digest is possible.
-GraalVM defaults to 85 percent of the memory and to all processors up to 32 threads, which explicit limits replace.
+COD-209 sets the builder image, its pin by digest and the memory and parallelism limits of a native build.
 The default `march` is `x86-64-v3`, and `compatibility` suits binaries that run on many machines.
 
 [[CAP-606]]
@@ -116,24 +114,28 @@ Keyless signing with cosign and GitHub artifact attestations give {abbr-slsa-fir
 
 [[CAP-608]]
 *CAP-608.* A capability deployed as a remote service MUST expose the SmallRye Health probes.
-It MUST set `quarkus.shutdown.timeout` and `quarkus.shutdown.delay`.
+It MUST set `quarkus.shutdown.delay-enabled` at build time, with `quarkus.shutdown.timeout` and `quarkus.shutdown.delay`.
 Its container MUST run with `run-as-non-root`.
 Check: review of the deployment manifests.
 
 The Kubernetes guide of Quarkus generates the probes from SmallRye Health and the security context from the properties.
 During the shutdown delay the readiness probe fails, so the infrastructure stops routing traffic before the process stops.
+The delay takes effect only when `quarkus.shutdown.delay-enabled` is set at build time.
 The management interface serves the probes on port 9000 when enabled, under CAP-406.
 
 == Rule engines
 
 [[CAP-609]]
-*CAP-609.* An adopter who plugs a dynamic rule engine into a capability MUST declare that assembly `jvm-only`.
-Only rules that compile at build time MAY claim native support.
-Check: review of the native property of the assembly.
+*CAP-609.* An adopter MAY plug in a dynamic rule engine only when the build fixes its rules, under DEC-003.
+The module that holds the engine MUST declare `fpsot.native=jvm-only` under CAP-603.
+The exception is an engine that compiles its rules at build time and supports a native image.
+Check: review of the native property of that module and of how it loads its rules.
 
+DEC-003 says that the build of an artifact fixes its rule versions.
+A running deployment never loads or replaces one.
+A dynamic engine therefore runs only the rule versions that the built artifact carries.
 The Drools migration guide allows a native image for the rule-unit path, where rules compile at build time.
 It allows none for the legacy API.
-A rule loaded at run time has no place in a native image today.
 The {abbr-fpsot-first} ships no rule engine of its own, and this rule binds the adopter who adds one.
 
 == References

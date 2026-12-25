@@ -18,7 +18,8 @@ Vérification : `examples/check-examples.py`, qui refuse un chemin de migration 
 Flyway parcourt son emplacement par défaut de façon récursive sur tout le chemin de classes.
 Deux jars qui livrent tous deux `V1__init.sql` contre une même source de données déclenchent l’erreur `DUPLICATE_VERSIONED_MIGRATION`.
 Chaque migration versionnée exige une version unique, et un répertoire par capacité sépare les versions de deux capacités.
-Le moteur de migration de cette version est Flyway 13.15.0, dont le moteur libre est sous Apache-2.0.
+La version de Flyway courante au 2026-12-24 est 13.15.0, dont le moteur libre est sous Apache-2.0.
+La version que la plateforme Quarkus 3.40 gère fait foi.
 
 [[CAP-401]]
 *CAP-401.* Une capacité DOIT posséder un schéma PostgreSQL `<id>`, une source de données `<id>` et une unité de persistance `<id>`.
@@ -47,37 +48,46 @@ Hibernate attribue les entités à une unité de persistance par préfixe de paq
 
 [[CAP-403]]
 *CAP-403.* Une capacité NE DOIT PAS déclarer `@ApplicationPath`.
-Chaque ressource {abbr-rest} d’une capacité DOIT commencer son `@Path` par `/<id>`.
-L’assemblage DOIT posséder `quarkus.rest.path` et `quarkus.http.root-path`, selon API-019.
-Vérification : `examples/check-examples.py`, qui refuse `@ApplicationPath` dans un exemple, et la revue.
+Le chemin de base d’une capacité selon API-019 DOIT être `/<id>`.
+Chaque ressource {abbr-rest} d’une capacité DOIT se monter sous `@Path("/<id>/v<major>")`, pour que ses chemins se lisent `/<id>/v<major>/<collection>` selon API-010.
+L’assemblage DOIT posséder `quarkus.rest.path` et `quarkus.http.root-path`.
+Vérification : `examples/check-examples.py`, qui refuse `@ApplicationPath` dans un exemple et un `@Path` hors de `/<id>`, et la revue.
 
 Quarkus REST a un seul chemin racine par application.
 En 2021, une seconde classe portant `@ApplicationPath` faisait échouer la construction.
 Le message était `Multiple classes have been annotated with @ApplicationPath` [à vérifier pour la formulation actuelle].
 Quarkus détecte les points d’accès en double au moment de la construction.
 Il échoue quand le chemin, la méthode et les types de média coïncident.
-Le chemin de base de déploiement qu’API-019 permet est exactement la racine que l’assemblage possède.
+
+API-019 laisse un déploiement choisir le chemin de base d’une capacité.
+Cette spécification le fixe à l’identifiant de capacité, pour que deux capacités n’aient jamais à s’en entendre.
+La racine que l’assemblage fixe par `quarkus.rest.path` se place devant ce chemin de base.
 
 [[CAP-404]]
-*CAP-404.* Chaque opération {abbr-rest} qu’une capacité expose DOIT porter l’extension OpenAPI `x-smallrye-profile-<id>` avec une valeur vide.
+*CAP-404.* Chaque opération {abbr-rest} qu’une capacité expose DOIT porter l’extension OpenAPI du fournisseur `x-smallrye-profile-<id>` avec une valeur vide.
 L’assemblage de référence DOIT fixer `quarkus.smallrye-openapi.<id>.scan-profiles=<id>`.
 L’information sur la capacité DOIT passer par `+quarkus.smallrye-openapi.<id>.*+`, jamais par `+mp.openapi.*+`.
+La capacité DOIT servir sa description à `/<id>/v<major>/openapi` selon API-022.
+Cette ressource DOIT retourner son document SmallRye OpenAPI ou rediriger vers `/q/openapi-<id>`.
 Vérification : `examples/check-examples.py` sur `examples/application.properties`, et la revue des ressources.
 
 SmallRye OpenAPI produit un document nommé par profil à `/q/openapi-<id>`, à côté du document par défaut de l’assemblage.
+L’extension du fournisseur produit le document par capacité, et le chemin d’API-022 est l’endroit où un client le trouve.
 Le même code de ressource produit alors le même document, que la capacité tourne intégrée ou seule.
 Les réglages `+mp.openapi.*+` s’appliquent à tous les documents, donc une valeur propre à une capacité fuirait dans les autres.
 
 [[CAP-405]]
 *CAP-405.* Un point d’accès opérationnel d’une capacité DOIT s’inscrire par `NonApplicationRootPathBuildItem`.
-Chaque nom de vérification de santé et chaque nom de métrique d’une capacité DOIT commencer par `<id>`.
+Une métrique qu’une capacité définit DOIT se nommer `fpsot.<id>.<metric>`.
+Une vérification de santé qu’elle définit DOIT porter `<id>` dans son nom.
+Les métriques qu’OBS-060 exige gardent les noms des conventions sémantiques, et OBS-061 à OBS-063 lient le reste.
 Vérification : revue du module de déploiement et des noms.
 
 La racine hors application est `/q` par défaut.
 L’interface de gestion, quand elle est activée, la déplace au port 9000.
 Les vérifications de santé et les métriques de plusieurs capacités s’agrègent en un seul point d’accès.
-La collision s’y fait sur les noms, et le préfixe les sépare.
-OBS-070 possède la forme des métriques.
+La collision s’y fait sur les noms qu’une capacité définit, et l’identifiant les sépare.
+OBS-060 à OBS-063 possèdent les métriques, et OBS-070 possède les événements d’affaires.
 
 [[CAP-406]]
 *CAP-406.* Une capacité qui expose gRPC DOIT fixer `quarkus.grpc.server.use-separate-server=false` dans son assemblage de référence.
@@ -91,14 +101,20 @@ Le serveur {abbr-http-first} unifié est la façon documentée de servir gRPC su
 == Configuration
 
 [[CAP-407]]
-*CAP-407.* Une capacité DOIT lire sa configuration par exactement une interface `@ConfigMapping` au préfixe `fpsot.<id>`.
+*CAP-407.* Une capacité DOIT lire ses propres réglages par exactement une interface `@ConfigMapping` au préfixe `fpsot.<id>`.
 Le préfixe DOIT figurer dans `metadata.config` de CAP-104.
-Une capacité NE DOIT PAS définir une propriété sous `quarkus.`.
-Aucun préfixe de capacité NE DOIT en masquer un autre, comme `fpsot.a` à côté de `fpsot.a.b`.
+Une capacité NE DOIT PAS définir une nouvelle propriété sous `quarkus.`.
+Elle DOIT fixer dans son assemblage de référence, et DEVRAIT documenter, les propriétés `+quarkus.*+` des extensions Quarkus dont elle dépend.
+Un préfixe de capacité NE DOIT PAS en masquer un autre, comme `fpsot.a` à côté de `fpsot.a.b`.
 Vérification : `examples/check-examples.py`, qui refuse une clé `quarkus.` sous une correspondance `fpsot`, et la revue.
 
 La référence de configuration réserve l’espace de noms `quarkus.` à Quarkus et à ses extensions.
-COD-203 dit la même chose pour la configuration d’une application.
+Les propres réglages d’une capacité sont ceux de ses modules en Java ordinaire, de ses ports et de son mode.
+Les extensions Quarkus dont elle dépend sont la source de données, Flyway, Hibernate ORM, OpenAPI et le client REST.
+Les propriétés `+quarkus.*+` que CAP-401, CAP-404, CAP-406 et CAP-502 nomment appartiennent à ces extensions, non à la capacité.
+COD-203 place les clés d’une extension Quarkus d’usage général sous `quarkus.<extension>`, et une capacité n’en est pas une.
+La spécification sur le code renvoie à cette règle pour les capacités dès sa prochaine version corrective.
+
 Les modules en Java ordinaire d’une capacité doivent fonctionner sans Quarkus.
 Cela plaide pour un préfixe que la fondation possède.
 SmallRye Config valide les clés inconnues sous un préfixe mis en correspondance et échoue avec une `ConfigValidationException`.

@@ -18,7 +18,8 @@ Check: `examples/check-examples.py`, which refuses a migration path at the root,
 Flyway scans its default location recursively over the whole class path.
 Two jars that both ship `V1__init.sql` against one datasource trigger the error `DUPLICATE_VERSIONED_MIGRATION`.
 Each versioned migration needs a unique version, and a per-capability directory keeps the versions of two capabilities apart.
-The migration engine of this release is Flyway 13.15.0, whose open-source engine is Apache-2.0.
+The Flyway release current on 2026-12-24 is 13.15.0, whose open-source engine is Apache-2.0.
+The version that the Quarkus 3.40 platform manages governs.
 
 [[CAP-401]]
 *CAP-401.* A capability MUST own one PostgreSQL schema named `<id>`, one named datasource `<id>` and one named persistence unit `<id>`.
@@ -45,34 +46,43 @@ Hibernate assigns entities to a persistence unit by package prefix, so a shared 
 
 [[CAP-403]]
 *CAP-403.* A capability MUST NOT declare `@ApplicationPath`.
-Every {abbr-rest} resource of a capability MUST start its `@Path` with `/<id>`.
-The assembly MUST own `quarkus.rest.path` and `quarkus.http.root-path`, under API-019.
-Check: `examples/check-examples.py`, which refuses `@ApplicationPath` in an example, and review.
+The base path of a capability under API-019 MUST be `/<id>`.
+Every {abbr-rest} resource of a capability MUST mount under `@Path("/<id>/v<major>")`, so that its paths read `/<id>/v<major>/<collection>` under API-010.
+The assembly MUST own `quarkus.rest.path` and `quarkus.http.root-path`.
+Check: `examples/check-examples.py`, which refuses `@ApplicationPath` in an example and a `@Path` outside `/<id>`, and review.
 
 Quarkus REST has one root path per application.
 A second class with `@ApplicationPath` failed the build in 2021 with the message `Multiple classes have been annotated with @ApplicationPath` [unverified for the current wording].
 Quarkus detects duplicate endpoints at build time and fails when the path, the method and the media types coincide.
-The deployment base path that API-019 allows is exactly the root that the assembly owns.
+
+API-019 lets a deployment choose the base path of a capability.
+This specification fixes it to the capability id, so two capabilities never need to agree on it.
+The root that the assembly sets with `quarkus.rest.path` sits in front of that base path.
 
 [[CAP-404]]
-*CAP-404.* Every {abbr-rest} operation that a capability exposes MUST carry the OpenAPI extension `x-smallrye-profile-<id>` with an empty value.
+*CAP-404.* Every {abbr-rest} operation that a capability exposes MUST carry the OpenAPI vendor extension `x-smallrye-profile-<id>` with an empty value.
 The reference assembly MUST set `quarkus.smallrye-openapi.<id>.scan-profiles=<id>`.
 Information about the capability MUST go through `+quarkus.smallrye-openapi.<id>.*+`, never through `+mp.openapi.*+`.
+The capability MUST serve its description at `/<id>/v<major>/openapi` under API-022.
+That resource MUST return its SmallRye OpenAPI document or redirect to `/q/openapi-<id>`.
 Check: `examples/check-examples.py` on `examples/application.properties`, and review of the resources.
 
 SmallRye OpenAPI emits one named document per profile at `/q/openapi-<id>`, beside the default document of the assembly.
+The vendor extension produces the document per capability, and the path of API-022 is where a client finds it.
 The same resource code then produces the same document whether the capability runs embedded or alone.
 The `+mp.openapi.*+` settings apply to every document, so a per-capability value would leak into the others.
 
 [[CAP-405]]
 *CAP-405.* An operational endpoint of a capability MUST register through `NonApplicationRootPathBuildItem`.
-Every health check name and every metric name of a capability MUST start with `<id>`.
+A metric that a capability defines MUST be named `fpsot.<id>.<metric>`.
+A health check that it defines MUST carry `<id>` in its name.
+The metrics that OBS-060 requires keep the names of the semantic conventions, and OBS-061 to OBS-063 bind the rest.
 Check: review of the deployment module and of the names.
 
 The non-application root is `/q` by default, and the management interface moves it to port 9000 when enabled.
 Health checks and metrics from several capabilities aggregate into one endpoint.
-The collision there is on names, and the prefix keeps them apart.
-OBS-070 owns the form of the metrics.
+The collision there is on the names that a capability defines, and the id keeps them apart.
+OBS-060 to OBS-063 own the metrics, and OBS-070 owns the business events.
 
 [[CAP-406]]
 *CAP-406.* A capability that exposes gRPC MUST set `quarkus.grpc.server.use-separate-server=false` in its reference assembly.
@@ -86,14 +96,20 @@ The unified {abbr-http-first} server is the documented way to serve gRPC on the 
 == Configuration
 
 [[CAP-407]]
-*CAP-407.* A capability MUST read its configuration through exactly one `@ConfigMapping` interface with the prefix `fpsot.<id>`.
+*CAP-407.* A capability MUST read its own settings through exactly one `@ConfigMapping` interface with the prefix `fpsot.<id>`.
 The prefix MUST appear in `metadata.config` of CAP-104.
-A capability MUST NOT define a property under `quarkus.`.
-No capability prefix MUST shadow another, such as `fpsot.a` beside `fpsot.a.b`.
+A capability MUST NOT define a new property under `quarkus.`.
+It MUST set in its reference assembly, and SHOULD document, the `+quarkus.*+` properties of the Quarkus extensions it relies on.
+A capability prefix MUST NOT shadow another, such as `fpsot.a` beside `fpsot.a.b`.
 Check: `examples/check-examples.py`, which refuses a `quarkus.` key under an `fpsot` mapping, and review.
 
 The configuration reference reserves the `quarkus.` namespace for Quarkus and its extensions.
-COD-203 says the same for application configuration.
+The own settings of a capability are those of its plain-Java modules, its ports and its mode.
+The Quarkus extensions it relies on are the datasource, Flyway, Hibernate ORM, OpenAPI and the REST client.
+The `+quarkus.*+` properties that CAP-401, CAP-404, CAP-406 and CAP-502 name belong to those extensions, not to the capability.
+COD-203 puts the keys of a general-purpose Quarkus extension under `quarkus.<extension>`, and a capability is not one.
+The code specification points at this rule for capabilities from its next patch release.
+
 The plain-Java modules of a capability must work without Quarkus, which argues for a prefix that the foundation owns.
 SmallRye Config validates unknown keys under a mapped prefix and fails with a `ConfigValidationException`.
 What two mappings on one prefix do is [unverified].

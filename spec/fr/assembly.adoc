@@ -8,7 +8,7 @@ Elle fixe les règles que le Maven Enforcer Plugin vérifie.
 Elle fixe aussi le flux Quarkus qu’une version vise et l’assemblage de référence qui prouve l’ensemble.
 
 Les règles de préséance de Maven décident comment un organisme combine des capacités, et elles sont sans indulgence.
-Quand deux BOM importées gèrent le même artefact, l’importation la plus ancienne l’emporte.
+Quand deux BOM importées gèrent le même artefact, l’importation déclarée en premier l’emporte.
 Le `dependencyManagement` propre au POM importateur l’emporte sur toute importation.
 Le guide des plateformes Quarkus ajoute ensuite les règles d’une BOM alignée sur une version Quarkus à {term-long-term-support}.
 
@@ -20,6 +20,7 @@ image::../../diagrams/assembly-pipeline-fr.svg["Chaîne des modules Maven jusqu�
 *CAP-300.* Chaque capacité DOIT publier une BOM dont l’identifiant d’artefact est `fpsot-psc-<id>-bom`.
 La BOM DOIT importer `io.quarkus:quarkus-bom` au flux Quarkus que la version déclare selon CAP-305.
 Elle DOIT gérer chaque module de la capacité à une seule version.
+Elle PEUT gérer un artefact tiers qui aligne des versions transitives.
 Elle NE DOIT PAS remplacer une contrainte que `quarkus-bom` gère.
 Vérification : `examples/check-examples.py` sur `examples/pom-bom.xml`.
 
@@ -43,7 +44,7 @@ Le flux Quarkus partagé est ce qui rend deux capacités composables dans une ap
 
 [[CAP-302]]
 *CAP-302.* Un adoptant DOIT importer `io.quarkus:quarkus-bom`, ou une BOM de plateforme Quarkus, avant toute BOM de capacité.
-La documentation d’une capacité DOIT dire que l’importation la plus ancienne l’emporte.
+La documentation d’une capacité DOIT dire que l’importation déclarée en premier l’emporte.
 Elle DOIT dire que le `dependencyManagement` propre à l’adoptant l’emporte sur toute importation.
 Vérification : `examples/check-examples.py` sur `examples/pom-adopter.xml`.
 
@@ -68,41 +69,32 @@ L’analyse des dépendances employées et déclarées garde l’arbre des dépe
 [[CAP-304]]
 *CAP-304.* Une intégration dont tous les adoptants n’ont pas besoin DOIT être une dépendance facultative.
 Elle DOIT employer `<optional>true</optional>` sur l’artefact d’exécution et sur l’artefact de déploiement, ou `conditionalDependencies` avec une `dependencyCondition`.
-Un module en Java ordinaire DOIT dépendre de `org.slf4j:slf4j-api` et d’aucun autre artefact de journalisation.
+Un module en Java ordinaire NE DOIT PAS dépendre d’une mise en œuvre de journalisation; sa journalisation suit COD-213.
 Vérification : `examples/check-examples.py` sur `examples/pom-runtime.xml`, et la revue.
 
 Le guide sur l’écriture d’extensions marque les intégrations de santé et de métriques comme facultatives.
 Elles n’atteignent alors que les adoptants qui les veulent.
 Le guide des dépendances conditionnelles donne le mécanisme : la cible déclare la condition, et le dépendant marque la dépendance facultative.
-Le manuel de SLF4J demande à une bibliothèque de ne dépendre que de l’API.
-Le fournisseur revient à l’application.
-Les modules d’exécution Quarkus journalisent par JBoss Logging, que `quarkus-core` apporte, selon COD-213.
+COD-213 demande aux bibliothèques et aux extensions de journaliser par `org.jboss.logging.Logger`, qui fonctionne avec ou sans Quarkus.
+La mise en œuvre derrière lui vient de l’application, et `quarkus-core` l’apporte dans un assemblage Quarkus.
 
 == Flux Quarkus
 
 [[CAP-305]]
 *CAP-305.* Une version d’une capacité DOIT viser le flux Quarkus courant à {term-long-term-support}.
-Son {abbr-ci-first} DOIT exécuter sur la plus récente version de Quarkus une tâche de compatibilité qui ne bloque aucune fusion.
+Son {abbr-ci-first} DOIT exécuter une tâche de compatibilité sur la plus récente version de Quarkus.
+Cette tâche NE DOIT PAS bloquer une fusion.
 `metadata.requires-quarkus-core` de CAP-104 DOIT indiquer le plus ancien flux que la version prend en charge.
 Vérification : revue des propriétés de version de Quarkus et des flux de travail d’{abbr-ci}.
 
-COD-200 fixe la même règle pour tout projet.
+COD-200 fixe le flux à soutien à long terme pour tout projet.
+Il demande la tâche sur la plus récente version comme un DEVRAIT, et cette règle en fait un DOIT.
 Pour cette version, le flux est 3.40, avec des correctifs jusqu’au 2027-09-30.
 Quarkus 4.0 est sorti le 2026-11-25 avec Java 21 comme minimum.
-Ce n’est pas une version à soutien à long terme.
+Au 2026-12, son billet de sortie et le billet sur le soutien à long terme n’en annoncent aucun pour 4.0.
+
 La feuille de route de Quarkus vise mars 2027 pour une version 4.x à soutien long [à vérifier].
 Une capacité compile avec `--release 21` pour que la même source se construise sur les deux flux.
-
-[[CAP-307]]
-*CAP-307.* Une capacité NE DOIT PAS publier avec Maven 4 avant que Maven 4 soit généralement disponible.
-Elle NE DOIT PAS publier avec Maven 4 avant que le plugiciel de publication de Central le prenne en charge.
-Ses POM consommateurs DOIVENT rester au modèle de version 4.0.0.
-Vérification : revue de l’enveloppe Maven et du flux de travail de publication.
-
-L’historique des versions de Maven donne 4.0.0-rc-7 du 2026-09-24 comme dernier candidat et 3.10.3 comme version courante.
-Le plugiciel de publication de Central documente que la publication ne fonctionne pas avec Maven 4.
-Maven 4 ajoute un empaquetage `bom`, mais seulement dans un POM de construction du modèle 4.1.0.
-Un gouvernement sur Maven 3 doit encore lire le POM publié.
 
 == Une plateforme plus tard
 
@@ -116,19 +108,18 @@ Il ouvre aussi la voie à une inscription sur code.quarkus.io.
 Cette inscription exige le processus de coordination de la plateforme Quarkus.
 Une BOM par capacité suffit tant qu’il n’en existe pas deux.
 
-== Quarkiverse et le registre
+== Maven
 
-[[CAP-309]]
-*CAP-309.* Une capacité DEVRAIT reprendre les conventions du POM parent de Quarkiverse.
-Ce sont la version Java 21, un formateur et un trieur d’importations épinglés, et l’Enforcer Plugin.
-Une capacité DEVRAIT inscrire son extension au registre des extensions Quarkus par une entrée de catalogue donnant `group-id` et `artifact-id`.
-Vérification : revue du POM parent, et la demande de tirage vers le catalogue.
+[[CAP-307]]
+*CAP-307.* Une capacité NE DOIT PAS publier avec Maven 4 avant que Maven 4 soit généralement disponible.
+Elle NE DOIT PAS publier avec Maven 4 avant que le plugiciel de publication de Central le prenne en charge.
+Ses POM consommateurs DOIVENT rester au modèle de version 4.0.0.
+Vérification : revue de l’enveloppe Maven et du flux de travail de publication.
 
-Une capacité garde le groupe `org.fpsot` et le préfixe `fpsot-` de NAM-023.
-Elle ne peut donc pas rejoindre Quarkiverse telle quelle.
-Quarkiverse exige son propre identifiant de groupe et son propre POM parent.
-Reprendre les conventions garde possible un don ultérieur d’une extension.
-Le registre n’exige qu’un artefact publié sur un dépôt Maven et un court fichier de catalogue.
+L’historique des versions de Maven donne 4.0.0-rc-7 du 2026-09-24 comme dernier candidat et 3.10.3 comme version courante.
+Le plugiciel de publication de Central documente que la publication ne fonctionne pas avec Maven 4.
+Maven 4 ajoute un empaquetage `bom`, mais seulement dans un POM de construction du modèle 4.1.0.
+Un gouvernement sur Maven 3 doit encore lire le POM publié.
 
 == L’assemblage de référence
 
@@ -144,6 +135,20 @@ GovStack recommande une maquette de conformité ou une mise en œuvre exemple po
 L’assemblage de référence est cet exemple.
 Un organisme copie son POM et sa configuration dans sa propre application, puis ajoute ses propres règles.
 
+== Quarkiverse et le registre
+
+[[CAP-309]]
+*CAP-309.* Une capacité DEVRAIT reprendre les conventions du POM parent de Quarkiverse.
+Ce sont la version Java 21, un formateur et un trieur d’importations épinglés, et l’Enforcer Plugin.
+Une capacité DEVRAIT inscrire son extension au registre des extensions Quarkus par une entrée de catalogue donnant `group-id` et `artifact-id`.
+Vérification : revue du POM parent, et la demande de tirage vers le catalogue.
+
+Une capacité garde le groupe `org.fpsot` et le préfixe `fpsot-` de NAM-023.
+Elle ne peut donc pas rejoindre Quarkiverse telle quelle.
+Quarkiverse exige son propre identifiant de groupe et son propre POM parent.
+Reprendre les conventions garde possible un don ultérieur d’une extension.
+Le registre n’exige qu’un artefact publié sur un dépôt Maven et un court fichier de catalogue.
+
 == Références
 
 === Références normatives
@@ -154,7 +159,6 @@ Un organisme copie son POM et sa configuration dans sa propre application, puis 
 * link:https://maven.apache.org/enforcer/enforcer-rules/requireUpperBoundDeps.html[requireUpperBoundDeps, Maven Enforcer Plugin], Apache Maven, version 3.7.0. link:https://web.archive.org/web/20260816020922/https://maven.apache.org/enforcer/enforcer-rules/requireUpperBoundDeps.html[Copie archivée]
 * link:https://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.html[dependency:analyze, Maven Dependency Plugin], Apache Maven, version 3.11.0. link:https://web.archive.org/web/20261114152835/https://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.html[Copie archivée]
 * link:https://quarkus.io/guides/conditional-extension-dependencies[Conditional extension dependencies], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260906181418/https://quarkus.io/guides/conditional-extension-dependencies[Copie archivée]
-* link:https://www.slf4j.org/manual.html[SLF4J user manual], QOS.ch, lu le 2026-12-24. link:https://web.archive.org/web/20261128222645/https://www.slf4j.org/manual.html[Copie archivée]
 * link:https://semver.org/spec/v2.0.0.html[Semantic Versioning 2.0.0], Tom Preston-Werner. link:https://web.archive.org/web/20261222120626/https://semver.org/spec/v2.0.0.html[Copie archivée]
 
 === Références informatives

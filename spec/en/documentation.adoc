@@ -5,7 +5,7 @@ A capability that nobody can install is not reusable.
 This page sets the documents that every capability ships and what each one holds.
 The documentation specification owns the form of {abbr-fpsot-first} pages.
 This page owns the content that a capability adds.
-That is the module matrix, the extension points, the support table and the metadata that catalogs read.
+That is the module matrix, the list of provider types, the support table and the metadata that catalogs read.
 
 == Repository files
 
@@ -43,12 +43,12 @@ GitHub reads it to show the policy of the repository.
 [[CAP-803]]
 *CAP-803.* A capability MUST publish an Antora `docs/` module.
 It MUST hold the generated configuration reference and the GovStack alignment statement of CAP-004.
-It MUST list the extension points, with every provider type of CAP-207.
+It MUST hold the list of provider types of CAP-207, what an adopter may implement.
 It MUST hold the override routes of CAP-201 and the statement of CAP-506 on the embedded mode.
 Check: review of the documentation site.
 
 Quarkiverse documents its extensions with Antora and generates the configuration reference with the `quarkus-config-doc-maven-plugin` since Quarkus 3.14.
-The list of extension points tells an adopter which types it may implement and which it may only call.
+The list of provider types tells an adopter which types it may implement and which it may only call.
 
 [[CAP-804]]
 *CAP-804.* Every public type of a capability MUST carry a Javadoc `@since` tag.
@@ -102,7 +102,7 @@ The template also asks that every REQUIRED requirement map to a verification ite
 === Informative
 
 * link:https://baseline.openssf.org/versions/2026-08-28[Open Source Project Security Baseline], OpenSSF, version 2026.08.28. link:https://web.archive.org/web/20261206101357/https://baseline.openssf.org/versions/2026-08-28[Archived copy]
-* link:https://github.com/DPGAlliance/DPG-Standard/blob/11d578e4f894dd33ec0161fdf431e6aeb2df147d/standard.md[Digital Public Goods Standard], Digital Public Goods Alliance, source at commit 11d578e, release 1.1.6.
+* link:https://raw.githubusercontent.com/DPGAlliance/DPG-Standard/11d578e4f894dd33ec0161fdf431e6aeb2df147d/standard.md[Digital Public Goods Standard], Digital Public Goods Alliance, source at commit 11d578e, release 1.1.6.
 * link:https://camel.apache.org/camel-quarkus/latest/reference/index.html[Camel Quarkus extensions reference], Apache Software Foundation, read 2026-12-24. link:https://web.archive.org/web/20210922031646/https://camel.apache.org/camel-quarkus/latest/reference/index.html[Archived copy]
 * link:https://raw.githubusercontent.com/ossf/scorecard/c138c5e688a98b67da39a3bbd54c3289513d4f95/docs/checks.md[Scorecard checks], OpenSSF, source at commit c138c5e.
 * link:https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository[Adding a security policy to your repository], GitHub Docs, read 2026-12-24. link:https://web.archive.org/web/20260112184230/https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository[Archived copy]

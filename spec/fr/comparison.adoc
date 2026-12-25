@@ -14,7 +14,7 @@ Chaque ligne donne le terme anglais, le terme français que cette spécification
 
 |Business capability
 |Capacité d’affaires
-|Ce qu’une organisation peut faire, énoncé sans sa mise en œuvre. Une unité abstraite de l’architecture d’entreprise. La définition de The Open Group se trouve derrière un mur de connexion [à vérifier].
+|Ce qu’une organisation peut faire, énoncé sans sa mise en œuvre. Une unité abstraite de l’architecture d’entreprise. La définition de The Open Group est accessible seulement après authentification [à vérifier].
 |TOGAF Standard, guide Business Capabilities [à vérifier]
 
 |Packaged business capability
@@ -29,7 +29,7 @@ Chaque ligne donne le terme anglais, le terme français que cette spécification
 
 |Interoperability solution
 |Solution d’interopérabilité
-|Un actif réutilisable portant sur des exigences juridiques, organisationnelles, sémantiques ou techniques. Les cadres, les lignes directrices, les spécifications, les services et le code source documenté comptent tous.
+|Tout ce qui se réutilise et aide des organismes publics à travailler ensemble sur le plan juridique, organisationnel, sémantique ou technique : un cadre, une ligne directrice, une spécification, un service ou du code source documenté.
 |Règlement (UE) 2024/903, article 2
 
 |Public Sector Capability

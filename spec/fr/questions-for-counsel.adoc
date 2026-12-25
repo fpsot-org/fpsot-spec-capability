@@ -17,8 +17,8 @@ Les questions portent les numéros 1 à 4, et les pages les nomment par ce numé
 . *Gestionnaire ou fabricant.* L’article 3 du règlement 2024/2847 de l’Union européenne définit le gestionnaire de logiciels libres.
 C’est une personne morale, autre qu’un fabricant, qui soutient durablement des produits libres destinés à des activités commerciales.
 Un organisme québécois sans but lucratif qui publie des spécifications et des bibliothèques sans rien vendre répond-il à cette définition?
-Un organisme qui paie la fondation pour du soutien change-t-il la réponse?
-L’article 14 lie-t-il la fondation dans la mesure où elle développe une capacité, comme CAP-705 le suppose?
+Un organisme qui paie la fondation, ou l’énoncé de CAP-708 sur le palier de Central, change-t-il la réponse?
+Le considérant 19 interdit-il le marquage CE à la fondation, et l’article 14 la lie-t-il quand elle développe une capacité?
 
 . *Une promesse qui a un coût.* CAP-704 demande cinq ans de correctifs de sécurité pour chaque version majeure d’une capacité.
 Un tel énoncé est-il un engagement qu’un tribunal peut opposer à la fondation, ou une intention déclarée?

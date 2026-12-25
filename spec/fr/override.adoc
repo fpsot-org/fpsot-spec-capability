@@ -12,7 +12,7 @@ La spécification {abbr-cdi-first} 4.1 règle l’essentiel.
 Quarkus met en œuvre CDI Lite, où seule `@Priority` sélectionne une alternative et où `beans.xml` ne sélectionne rien.
 La résolution écarte d’abord les beans qui ne sont pas des alternatives, puis garde les alternatives de plus haute priorité.
 Tout autre résultat qu’un seul bean restant est une dépendance ambiguë, qui arrête le déploiement.
-Quarkus ajoute `@DefaultBean`, un bean qui s’écarte dès qu’un autre bean des mêmes types et qualificateurs existe.
+Quarkus ajoute `@DefaultBean`, un bean qui s’écarte dès qu’un autre bean des mêmes types et qualificatifs existe.
 La spécification sur le code garde les idiomes qui rendent cela réalisable, selon COD-204 à COD-206.
 
 image::../../diagrams/override-precedence-fr.svg["Diagramme d’activité des beans candidats d’un type vers un seul bean ou un échec de construction : écarter les beans par défaut quand un bean non par défaut existe; garder les alternatives sélectionnées de plus haute priorité; s’il reste exactement un bean, il est choisi; sinon la construction échoue par dépendance ambiguë; aucun candidat fait échouer la construction par dépendance non satisfaite."]
@@ -36,7 +36,7 @@ Il écarte la réserve en premier dès qu’un bean non par défaut des mêmes t
 
 [[CAP-201]]
 *CAP-201.* Un adoptant DOIT remplacer un défaut par l’une de deux voies.
-Voie 1, l’effacement : l’adoptant déclare tout bean des mêmes types et qualificateurs, et le producteur `@DefaultBean` s’efface.
+Voie 1, l’effacement : l’adoptant déclare tout bean des mêmes types et qualificatifs, et le producteur `@DefaultBean` s’efface.
 Voie 2, la prise de relais : l’adoptant déclare un bean annoté `@Alternative` et `@Priority`, ou le nomme dans `quarkus.arc.selected-alternatives`.
 Une capacité NE DOIT PAS documenter une autre voie de remplacement ni en dépendre.
 Vérification : `examples/OverrideTest.java`, et revue de la documentation de CAP-803.
@@ -47,6 +47,10 @@ La propriété `quarkus.arc.selected-alternatives` reconnaît des noms de classe
 Elle donne aux beans reconnus la priorité `Integer.MAX_VALUE`.
 Spring Boot, Micronaut et Helidon écrivent la même forme de contrat.
 Chacun a une règle d’effacement, une règle de prise de relais et un échec franc pour le reste.
+
+Un bean qui remplace un fournisseur de règles respecte encore les quatre résultats de DEC-003.
+Il met en œuvre le contrat de DEC-020 et passe la suite de DEC-083.
+Il reste déterministe selon DEC-023, et la construction fixe ses versions de règles.
 
 [[CAP-202]]
 *CAP-202.* L’alternative sélectionnée de plus haute priorité DOIT l’emporter.
@@ -74,6 +78,7 @@ Quarkus résout l’injection au moment de la construction, donc un point d’in
 Un fournisseur qu’une étape de construction cherche par son nom a besoin de l’erreur de validation explicite.
 Le guide d’intégration CDI montre le motif : consommer `ValidationPhaseBuildItem`, produire `ValidationErrorBuildItem`.
 Une valeur que seul le déploiement connaît, comme une clé, ne peut pas échouer avant le démarrage.
+`ConfigurationException` vit dans `io.quarkus.runtime.configuration`, et sa Javadoc n’a pas été lue [à vérifier].
 
 [[CAP-204]]
 *CAP-204.* Une capacité NE DOIT PAS employer `java.util.ServiceLoader` pour choisir un seul fournisseur.
@@ -89,14 +94,18 @@ Les deux sont nécessaires.
 == Chaînes et modes
 
 [[CAP-205]]
-*CAP-205.* Une capacité DOIT injecter une chaîne de règles qui s’appliquent toutes comme `@All List<T>`, ordonnée par `@Priority`.
-Un défaut de la capacité DOIT employer une priorité dans la bande de `Interceptor.Priority.LIBRARY_BEFORE`, de 1000 à 1999.
-Une règle d’un adoptant DOIT employer une priorité de `Interceptor.Priority.APPLICATION`, 2000, ou plus.
+*CAP-205.* Une capacité DOIT injecter les règles qui s’appliquent toutes comme `@All List<T>`, ordonnées par `@Priority`, la plus haute d’abord.
+Un défaut de la capacité DOIT employer une priorité de `Interceptor.Priority.LIBRARY_BEFORE`, 1000, à 1999.
+Une règle d’un adoptant qui s’exécute avant chaque défaut DOIT employer `Interceptor.Priority.APPLICATION`, 2000, ou plus.
+Une règle qui s’exécute après chaque défaut DOIT employer une valeur sous 1000, comme `Interceptor.Priority.PLATFORM_BEFORE + 500`.
+Deux règles d’une même chaîne NE DOIVENT PAS partager une priorité.
 Vérification : revue des priorités, et `examples/OverrideTest.java`.
 
-ArC ordonne une liste `@All` par priorité.
-Les bandes viennent de la spécification Interceptors, où les plus petites valeurs s’exécutent en premier.
-Une capacité qui laisse libre la bande d’application permet à un adoptant d’ajouter une règle avant ou après chaque défaut.
+La référence CDI de Quarkus dit d’une liste `@All` que la priorité la plus haute passe en premier.
+Les constantes viennent de la spécification Interceptors : `PLATFORM_BEFORE` vaut 0, `LIBRARY_BEFORE` vaut 1000 et `APPLICATION` vaut 2000.
+Deux beans de même priorité ont un ordre indéfini, et c’est pourquoi une chaîne ne répète jamais une valeur.
+La bande des défauts laisse les deux côtés libres.
+Un adoptant exécute une règle avant chaque défaut dès 2000, et après chaque défaut sous 1000.
 
 [[CAP-206]]
 *CAP-206.* Une capacité DOIT choisir un mode ou une mise en œuvre par `@IfBuildProperty` ou `@UnlessBuildProperty` sur une propriété `fpsot.<id>.`.
@@ -112,7 +121,7 @@ Un organisme remplace une règle par l’une des deux voies de CAP-201.
 == Ce sur quoi un adoptant peut compter
 
 [[CAP-207]]
-*CAP-207.* Chaque type public DOIT porter l’une de deux classes dans sa Javadoc et dans la configuration de COD-109.
+*CAP-207.* Chaque type public DOIT porter l’une de deux classes dans sa Javadoc et dans la vérification de COD-110.
 Un type fournisseur est un type qu’un adoptant met en œuvre : une interface de règle, un port ou une SPI.
 Un type consommateur est un type qu’un adoptant ne fait qu’appeler.
 Une méthode abstraite ajoutée à un type fournisseur DOIT être un changement majeur selon VCS-106.

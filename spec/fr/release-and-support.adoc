@@ -3,10 +3,10 @@ include::_fpsot-terms.adoc[]
 
 Un gouvernement planifie sur ce qu’il peut lire.
 Il lit d’où vient un artefact, qui l’a signé, quels composants il tient et jusqu’à quand quelqu’un le corrige.
-La plupart de ces résultats vivent dans la spécification sur la sécurité, selon SEC-030 à SEC-037 et SEC-060 à SEC-064.
-Cette page les cite et ajoute ce dont une capacité a besoin en plus.
-C’est le canal de publication et la fenêtre de soutien datée de chaque version.
-C’est aussi la posture de la {abbr-fpsot-first} sous le règlement sur la cyberrésilience de l’Union européenne.
+La plupart de ces résultats vivent dans la spécification sur la sécurité.
+Ce sont SEC-030 à SEC-037, SEC-040 à SEC-046 et SEC-060 à SEC-064.
+Cette page les cite et ajoute le canal de publication et la fenêtre de soutien datée de chaque version.
+C’est aussi la politique de cybersécurité de la {abbr-fpsot-first}, rédigée en regard du règlement sur la cyberrésilience de l’Union européenne.
 
 == Maven Central
 
@@ -15,7 +15,8 @@ C’est aussi la posture de la {abbr-fpsot-first} sous le règlement sur la cybe
 Chaque artefact DOIT être livré avec un POM complet, un jar `-sources` et un jar `-javadoc`.
 Chaque fichier DOIT porter une signature PGP et des sommes de contrôle.
 Chaque artefact DEVRAIT aussi être livré avec un lot `.sigstore.json`.
-Vérification : le flux de publication, et le rapport de validation du portail Central.
+Une version publiée NE DOIT PAS porter le suffixe `-SNAPSHOT`.
+Vérification : le flux de publication, le rapport de validation du portail Central, et `examples/check-examples.py`, qui refuse une version instantanée.
 
 Les exigences de Maven Central fixent le plancher.
 Le POM nomme ses coordonnées, sa licence, ses développeurs et son dépôt de sources, et chaque fichier porte une signature.
@@ -24,47 +25,27 @@ Il avertit aujourd’hui sur un lot invalide et dit qu’il en refusera un plus 
 Le lot devient un DOIT dans une version ultérieure de cette spécification, dès que le portail refuse les lots invalides.
 Un consommateur gouvernemental muni de Maven seul attend Central, ce que `requireNoRepositories` de CAP-303 suppose.
 
-[[CAP-707]]
-*CAP-707.* Une publication DOIT partir d’un changement à un fichier de publication versionné dans le {term-repository}.
-La publication DOIT passer par le plugiciel de publication Central avec `waitUntil` fixé à `published`.
-Vérification : revue du flux de publication.
-
-Quarkiverse pilote ses publications depuis `.github/project.yml` et laisse le flux étiqueter et déployer.
-Le plugiciel Central peut attendre que le déploiement soit visible avant la fin du flux.
-Cela garde ensemble l’étiquette et l’artefact.
-La {term-trusted-publishing}, selon SEC-030 à SEC-037, décide des justificatifs.
-
-[[CAP-708]]
-*CAP-708.* La politique de la {abbr-fpsot} DEVRAIT indiquer que ses artefacts sont non commerciaux et relèvent du palier gratuit.
-Elle DEVRAIT demander l’exemption pour les logiciels libres quand l’usage atteint un seuil.
-Vérification : revue de la politique de publication.
-
-Depuis le 2026-10-01, Maven Central exige un abonnement payant pour les artefacts de nature commerciale, quel que soit le volume.
-Les limites du palier gratuit sont des seuils mensuels sur les fichiers, la taille et les publications.
-Une fondation qui publie des spécifications et des bibliothèques ouvertes indique son palier pour qu’un lecteur puisse le vérifier.
-
 == Chaîne d’approvisionnement
 
 [[CAP-701]]
 *CAP-701.* Chaque version DOIT livrer une {abbr-sbom-first} agrégée en CycloneDX 1.7, selon SEC-033 et SEC-034.
 Chaque version DOIT livrer une attestation de provenance issue d’un flux GitHub réutilisable, selon SEC-035.
-Chaque version DOIT livrer un document VEX qui indique quelles vulnérabilités connues de ses composants la touchent, selon SEC-036.
+Chaque version DOIT livrer un document VEX qui indique quelles vulnérabilités connues de ses composants la touchent.
 Vérification : les actifs de publication, et revue.
 
 Le plugiciel Maven de CycloneDX 2.10 émet la version 1.7 par défaut et a un objectif pour la nomenclature agrégée.
 CycloneDX 1.7 est aussi ECMA-424.
-Les attestations d’artefact de GitHub donnent à elles seules le niveau de construction 2 de {abbr-slsa-first}.
-Un flux réutilisable donne le niveau 3.
+Les attestations d’artefact de GitHub donnent le niveau 2 de {abbr-slsa-first}, et un flux réutilisable le niveau 3.
 Le constructeur Maven du générateur SLSA est en alpha, et son projet renvoie plutôt les usagers vers ces attestations.
 Le référentiel de base de l’OpenSSF demande un document VEX à son troisième niveau.
+La spécification sur la sécurité n’a pas encore de règle sur le VEX.
 
 [[CAP-702]]
 *CAP-702.* Chaque jar d’une capacité DOIT être une {term-reproducible-build}, selon SEC-037, COD-022 et COD-109.
-Le POM parent DOIT fixer `project.build.outputTimestamp`, et la publication DOIT vérifier les jars avec `artifact:compare`.
-L’assemblage de référence DEVRAIT vérifier la reproductibilité de son `fast-jar` sur chaque flux Quarkus.
-Vérification : le flux de publication, et la sortie d’`artifact:compare`.
+L’assemblage de référence DEVRAIT vérifier la reproductibilité de son `fast-jar` sur chaque flux Quarkus que la version prend en charge.
+Vérification : le flux de publication, et la sortie d’`artifact:compare` selon COD-109.
 
-Maven rend une construction reproductible par défaut depuis 3.10.0 grâce à cette propriété.
+COD-109 fixe `project.build.outputTimestamp` et la comparaison de chaque version avec `artifact:compare`.
 Le projet Quarkus travaille en 2026 la reproductibilité de la sortie de ses applications et exécute des comparaisons nocturnes.
 Reproducible Central liste encore chaque version de Quarkus comme partiellement reproductible.
 Le `fast-jar` est donc une vérification par flux et non une promesse.
@@ -85,28 +66,32 @@ Une version ne peut pas promettre plus que la plateforme sous elle.
 
 [[CAP-704]]
 *CAP-704.* Chaque version majeure DEVRAIT recevoir des correctifs de sécurité sur sa dernière mineure pendant cinq ans après sa sortie.
-Cette promesse NE DEVRAIT valoir que pour un adoptant qui suit le flux Quarkus actuel à {term-long-term-support}.
+Cette promesse DEVRAIT être conditionnelle à ce que l’adoptant suive le flux Quarkus actuel à {term-long-term-support}.
 Vérification : revue de `SECURITY.md`.
 
 Cinq ans est le seul point d’ancrage chiffré dans les sources du secteur public que cette spécification a lues.
-Le règlement sur la cyberrésilience fixe une période de soutien du fabricant d’au moins cinq ans à son article 13.
+Le considérant 60 du règlement sur la cyberrésilience, tel que lu, attend d’un fabricant au moins cinq ans de soutien.
+L’article 13, paragraphe 8, fixe la période, et personne ne l’a lu à la source [à vérifier].
 GovStack demande d’éviter les composants dont la fin de vie arrive plus tôt.
 La plateforme communautaire se renouvelle tous les douze mois, de sorte que la condition sur l’adoptant garde la promesse honnête.
 La question 2 pour les conseillers juridiques et pour le conseil demande si la fondation peut financer cette promesse.
 
 [[CAP-705]]
-*CAP-705.* La {abbr-fpsot} DOIT publier une politique de cybersécurité qu’un lecteur peut vérifier.
-La politique DOIT couvrir le développement sécurisé et le traitement des vulnérabilités.
-Elle DOIT donner une adresse de contact, les avis et les documents VEX de CAP-701.
-La politique DOIT indiquer que la fondation est un gestionnaire de logiciels libres selon le règlement européen 2024/2847.
-Elle DOIT indiquer que la fondation n’appose aucun marquage CE.
-Vérification : revue de la politique et de SEC-060 à SEC-064.
+*CAP-705.* La {abbr-fpsot} DOIT publier une politique de cybersécurité et de traitement des vulnérabilités qu’un lecteur peut vérifier.
+La politique DOIT couvrir le développement sécurisé et le traitement des vulnérabilités selon SEC-040 à SEC-046.
+Elle DOIT donner une adresse de contact, les avis et un document VEX par version selon CAP-701.
+Elle DOIT nommer les versions prises en charge selon SEC-060 à SEC-064.
+Vérification : revue de la politique en regard de SEC-040 à SEC-046 et de SEC-060 à SEC-064.
 
-L’article 24 du règlement demande à un gestionnaire une politique de cybersécurité, documentée de manière vérifiable.
-Un gestionnaire coopère avec les autorités de surveillance du marché à leur demande.
+L’article 24 du règlement demande à un gestionnaire de logiciels libres une politique de cybersécurité documentée de manière vérifiable.
+Il lui demande aussi de coopérer avec les autorités de surveillance du marché à leur demande.
+La question 1 pour les conseillers juridiques demande si la fondation est un gestionnaire selon l’article 3, point 14.
+Elle demande aussi si l’article 24 lie la fondation et si celle-ci n’appose aucun marquage CE.
+La règle formule la politique de façon à répondre à l’article 24 si ce statut s’applique.
+
+Le considérant 19 qualifie le régime de léger.
 Le signalement de l’article 14 ne lie un gestionnaire que dans la mesure où il développe le produit.
-Le considérant 19 qualifie le régime de léger et interdit le marquage CE.
-La question 1 pour les conseillers juridiques demande si la fondation répond à la définition de l’article 3.
+Le fichier `jurisdictions/baseline.yaml` consigne les articles et les dates d’application du règlement.
 
 == Obsolescence
 
@@ -114,12 +99,38 @@ La question 1 pour les conseillers juridiques demande si la fondation répond à
 *CAP-706.* Un type ou un membre public obsolète DOIT porter `@Deprecated` avec `since` et `forRemoval = true`.
 Sa balise Javadoc `@deprecated` DOIT nommer le remplacement.
 Une capacité NE DOIT PAS le retirer avant deux versions mineures après la dernière version mineure qui le tient encore.
-Vérification : la vérification de compatibilité de COD-109, et revue de la Javadoc.
+Vérification : la vérification de compatibilité de COD-110, et revue de la Javadoc.
 
 Spring Boot écrit la règle la plus stricte que cette spécification a trouvée.
 Il ne retire rien avant deux mineures après la dernière mineure où l’API existe.
 La version Red Hat de Quarkus promet au moins une version mineure complète de préavis [à vérifier à la source].
 Un adoptant qui met en œuvre un type fournisseur de CAP-207 a besoin de la fenêtre longue pour suivre.
+
+== Automatisation de la publication
+
+[[CAP-707]]
+*CAP-707.* Une publication DOIT partir d’un changement à un fichier de publication versionné dans le {term-repository}.
+La publication DOIT passer par le plugiciel de publication Central avec `waitUntil` fixé à `published`.
+Vérification : revue du flux de publication.
+
+Quarkiverse pilote ses publications depuis `.github/project.yml` et laisse le flux étiqueter et déployer.
+Le plugiciel Central peut attendre que le déploiement soit visible avant la fin du flux.
+Cela garde ensemble l’étiquette et l’artefact.
+La {term-trusted-publishing}, selon SEC-030 à SEC-037, décide des justificatifs.
+
+== Le palier de Central
+
+[[CAP-708]]
+*CAP-708.* La politique de la {abbr-fpsot} DEVRAIT indiquer qu’elle publie sous le palier de Central destiné aux projets libres.
+Elle DEVRAIT nommer ce palier.
+Elle DEVRAIT demander l’exemption pour les logiciels libres quand l’usage atteint un seuil.
+Vérification : revue de la politique de publication.
+
+Depuis le 2026-10-01, Maven Central exige un abonnement payant pour les artefacts de nature commerciale, quel que soit le volume.
+Les limites du palier gratuit sont des seuils mensuels sur les fichiers, la taille et les publications.
+Une fondation qui publie des spécifications et des bibliothèques ouvertes indique son palier pour qu’un lecteur puisse le vérifier.
+La définition du gestionnaire parle de produits destinés à des activités commerciales.
+Savoir si cet énoncé pèse sur elle fait partie de la question 1 pour les conseillers juridiques.
 
 == Références
 

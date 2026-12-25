@@ -23,11 +23,12 @@ Le module `-rules` tient les règles en Java ordinaire, et le module `-api` tien
 Les modules `-runtime` et `-deployment` forment l’extension Quarkus, selon COD-201.
 Le module `-client` tient l’adaptateur distant de la xref:embedded-and-remote.adoc[page sur les modes intégré et distant].
 Le module `-bom` gère les versions, et le module `-app` est l’assemblage de référence de CAP-308.
+La racine du réacteur est le POM `-parent`, dont aucun adoptant ne dépend.
 
 Un module `-proto` livre les contrats gRPC de CAP-504.
 Un module `-adapter-<name>` met la capacité en correspondance avec une interface externe, comme une brique GovStack selon CAP-005.
 Une sortie de moteur d’entités de DMO-072, comme Apache OFBiz, est un autre adaptateur facultatif derrière les mêmes ports.
-Un module `-api` distinct garde les types fournisseurs de CAP-207 visibles pour la vérification de compatibilité de COD-109.
+Un module `-api` distinct garde les types fournisseurs de CAP-207 visibles pour la vérification de compatibilité de COD-110.
 
 [[CAP-101]]
 *CAP-101.* Les modules `-model`, `-rules` et `-api` NE DOIVENT PAS importer `+jakarta.*+` ni `+io.quarkus.*+`, selon COD-205.
@@ -59,12 +60,12 @@ Un fichier `module-info.java` ne peut donc pas porter la frontière.
 *CAP-103.* Un module en Java ordinaire dont les classes doivent entrer dans la découverte des beans DOIT livrer `META-INF/jandex.idx`.
 Il PEUT livrer un `META-INF/beans.xml` vide à la place.
 Une capacité NE DOIT PAS exiger que l’adoptant règle `+quarkus.index-dependency.*+` pour un de ses modules.
-Vérification : revue du contenu des jars, et l’exécution de `jandex-maven-plugin` dans le POM parent des exemples.
+Vérification : revue du contenu des jars, et le `jandex-maven-plugin` que le POM parent des exemples gère.
 
 ArC construit une seule archive de beans.
 Il y met les classes de l’application et les dépendances qui portent un de ces deux fichiers.
 Une dépendance sans aucun des deux reste invisible pour la découverte.
-L’index Jandex est le plus rapide des deux, puisque Quarkus le lit au lieu de parcourir le jar.
+L’index est la forme que la référence CDI nomme en premier.
 
 == Le descripteur d’extension
 
@@ -82,24 +83,17 @@ Le `quarkus-extension-maven-plugin` ajoute les champs générés, comme `built-w
 Les valeurs d’état sont `stable`, `preview`, `experimental` et `deprecated`, et COD-208 demande une valeur honnête.
 
 [[CAP-105]]
-*CAP-105.* Le module `-runtime` DOIT fournir la capacité Quarkus `org.fpsot.psc.<id>` par le but `extension-descriptor`.
+*CAP-105.* Le module `-runtime` DOIT fournir le nom de capacité d’extension `org.fpsot.psc.<id>` par le but `extension-descriptor`.
 Un module adaptateur qui met en œuvre un port de la capacité DOIT fournir `org.fpsot.psc.<id>.<port>`.
-Un module NE DOIT PAS fournir un nom de capacité d’une autre capacité.
+Un module NE DOIT PAS fournir un nom de capacité d’extension sous l’identifiant d’une autre capacité.
 Vérification : `examples/check-examples.py` sur `examples/pom-runtime.xml`, et revue.
 
-Le guide des capacités permet un fournisseur par nom de capacité dans une application.
+Un nom de capacité d’extension est la fonctionnalité qu’une extension Quarkus déclare dans `quarkus-extension.yaml`, non une capacité de cette spécification.
+Le guide des capacités permet un fournisseur par nom dans une application.
 Deux fournisseurs font échouer la construction avec une `IllegalStateException`, et une capacité requise manquante aussi.
 Deux mises en œuvre d’un port dans un assemblage font donc échouer la construction sans code supplémentaire.
 L’étape `CapabilityAggregationStep` de Quarkus collecte les noms et signale les conflits.
 Quarkus 4.0 a changé la signature de `CapabilityContract` en `of(extension, provides, requires)`.
-
-[[CAP-110]]
-*CAP-110.* Le module `-deployment` DOIT enregistrer exactement une fonctionnalité, nommée `fpsot-psc-<id>`, par un `FeatureBuildItem`.
-Vérification : revue du module de déploiement, et la ligne de démarrage de l’assemblage de référence.
-
-Le guide sur l’écriture d’extensions demande au plus une fonctionnalité par extension et un nom unique.
-Deux extensions qui enregistrent le même nom de fonctionnalité font échouer la construction.
-Le nom paraît dans la ligne de démarrage de l’application, qui liste les fonctionnalités installées.
 
 == Jars
 
@@ -117,10 +111,10 @@ Un fichier `module-info.java` PEUT exister.
 Une capacité NE DOIT PAS exiger qu’un adoptant emploie le chemin de modules.
 Vérification : revue des manifestes des jars.
 
-COD-110 fixe le côté Java de cette règle.
+COD-111 fixe le côté Java de cette règle.
 Les applications Quarkus s’exécutent sur le chemin de classes, donc le descripteur de module ne sert qu’aux adoptants hors Quarkus.
 
-== Expérience de développement
+== Le module de déploiement
 
 [[CAP-108]]
 *CAP-108.* Une capacité dont un bloc requiert un service externe, telle une base de données, DEVRAIT livrer un Dev Service.
@@ -140,6 +134,16 @@ Vérification : revue du module de déploiement.
 Le guide sur l’écriture d’extensions marque les enregistreurs comme obsolètes.
 Une version future de Quarkus les retire.
 Une capacité qui part du modèle plus récent évite une migration.
+
+[[CAP-110]]
+*CAP-110.* Le module `-deployment` DOIT enregistrer exactement une fonctionnalité, nommée `fpsot-psc-<id>`, par un `FeatureBuildItem`.
+Vérification : revue du module de déploiement, et la ligne de démarrage de l’assemblage de référence.
+
+COD-208 demande une fonctionnalité à chaque extension Quarkus, et cette règle en fixe le nom.
+Le guide sur l’écriture d’extensions demande au plus une fonctionnalité par extension et un nom unique.
+Que deux extensions qui enregistrent un même nom fassent échouer la construction est [à vérifier].
+Le guide n’énonce que l’unicité du nom.
+Le nom paraît dans la ligne de démarrage de l’application, qui liste les fonctionnalités installées.
 
 == Références
 

@@ -23,11 +23,12 @@ The `-rules` module holds the plain-Java rules, and the `-api` module holds the 
 The `-runtime` and `-deployment` modules form the Quarkus extension, under COD-201.
 The `-client` module holds the remote adapter of the xref:embedded-and-remote.adoc[embedded and remote page].
 The `-bom` module manages the versions, and the `-app` module is the reference assembly of CAP-308.
+The root of the reactor is the `-parent` POM, which no adopter depends on.
 
 A `-proto` module ships the gRPC contracts of CAP-504.
 An `-adapter-<name>` module maps the capability onto an outside interface, such as a GovStack building block under CAP-005.
 An entity engine output of DMO-072, such as Apache OFBiz, is another optional adapter behind the same ports.
-A separate `-api` module keeps the provider types of CAP-207 visible to the compatibility check of COD-109.
+A separate `-api` module keeps the provider types of CAP-207 visible to the compatibility check of COD-110.
 
 [[CAP-101]]
 *CAP-101.* The `-model`, `-rules` and `-api` modules MUST NOT import `+jakarta.*+` or `+io.quarkus.*+`, under COD-205.
@@ -43,7 +44,7 @@ A body that claims only the `core` class of CAP-003 depends on them and on nothi
 
 [[CAP-102]]
 *CAP-102.* A capability MUST own one root package, `org.fpsot.psc.<id>`, under NAM-021.
-No other artifact MUST declare a class in that package or in one of its sub-packages.
+Another artifact MUST NOT declare a class in that package or in one of its sub-packages.
 A sub-package is internal unless the documentation of CAP-803 lists it as part of the {abbr-api-first}.
 The `-app` module MUST hold an ArchUnit `modules()` test that proves the boundaries between capabilities.
 Check: `examples/ArchitectureTest.java`, run in the `-app` module.
@@ -59,11 +60,11 @@ A `module-info.java` file therefore cannot carry the boundary.
 *CAP-103.* A plain-Java module whose classes must join bean discovery MUST ship `META-INF/jandex.idx`.
 It MAY ship an empty `META-INF/beans.xml` instead.
 A capability MUST NOT require the adopter to set `+quarkus.index-dependency.*+` for one of its modules.
-Check: review of the jar contents, and the `jandex-maven-plugin` execution in the parent POM of the examples.
+Check: review of the jar contents, and the `jandex-maven-plugin` that the parent POM of the examples manages.
 
 ArC builds one bean archive from the application classes and from the dependencies that carry one of those two files.
 A dependency with neither file stays invisible to discovery.
-The Jandex index is the faster of the two, since Quarkus reads it instead of scanning the jar.
+The index is the form that the CDI reference names first.
 
 == The extension descriptor
 
@@ -81,24 +82,17 @@ The `quarkus-extension-maven-plugin` adds the generated fields, such as `built-w
 The status values are `stable`, `preview`, `experimental` and `deprecated`, and COD-208 asks for an honest one.
 
 [[CAP-105]]
-*CAP-105.* The `-runtime` module MUST provide the Quarkus capability `org.fpsot.psc.<id>` through the `extension-descriptor` goal.
+*CAP-105.* The `-runtime` module MUST provide the extension capability name `org.fpsot.psc.<id>` through the `extension-descriptor` goal.
 An adapter module that implements a port of the capability MUST provide `org.fpsot.psc.<id>.<port>`.
-A module MUST NOT provide a capability name of another capability.
+A module MUST NOT provide an extension capability name under the id of another capability.
 Check: `examples/check-examples.py` on `examples/pom-runtime.xml`, and review.
 
-The capabilities guide allows one provider per capability name in an application.
+An extension capability name is the feature that a Quarkus extension declares in `quarkus-extension.yaml`, not a capability of this specification.
+The capabilities guide allows one provider per name in an application.
 Two providers fail the build with an `IllegalStateException`, and so does a missing required capability.
 Two implementations of one port in one assembly therefore fail the build with no extra code.
 The step `CapabilityAggregationStep` of Quarkus collects the names and reports the conflicts.
 Quarkus 4.0 changed the signature of `CapabilityContract` to `of(extension, provides, requires)`.
-
-[[CAP-110]]
-*CAP-110.* The `-deployment` module MUST register exactly one feature, named `fpsot-psc-<id>`, through a `FeatureBuildItem`.
-Check: review of the deployment module, and the startup line of the reference assembly.
-
-The guide on writing extensions asks for at most one feature per extension and a unique name.
-Two extensions that register the same feature name fail the build.
-The name appears in the startup line of the application, which lists the installed features.
 
 == Jars
 
@@ -116,10 +110,10 @@ A `module-info.java` file MAY exist.
 A capability MUST NOT require an adopter to use the module path.
 Check: review of the jar manifests.
 
-COD-110 sets the Java side of this rule.
+COD-111 sets the Java side of this rule.
 Quarkus applications run on the class path, so the module descriptor serves only adopters outside Quarkus.
 
-== Developer experience
+== The deployment module
 
 [[CAP-108]]
 *CAP-108.* A capability whose blocks need an outside service, such as a database, SHOULD ship a Dev Service for it.
@@ -139,6 +133,16 @@ Check: review of the deployment module.
 The guide on writing extensions marks the recorders as deprecated.
 A future Quarkus release removes them.
 A capability that starts on the newer model avoids one migration.
+
+[[CAP-110]]
+*CAP-110.* The `-deployment` module MUST register exactly one feature, named `fpsot-psc-<id>`, through a `FeatureBuildItem`.
+Check: review of the deployment module, and the startup line of the reference assembly.
+
+COD-208 asks every Quarkus extension for one feature, and this rule fixes its name.
+The guide on writing extensions asks for at most one feature per extension and a unique name.
+Whether two extensions that register one name fail the build is [unverified].
+The guide states only that the name is unique.
+The name appears in the startup line of the application, which lists the installed features.
 
 == References
 

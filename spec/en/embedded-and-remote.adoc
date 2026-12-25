@@ -2,31 +2,35 @@
 include::_fpsot-terms.adoc[]
 
 A body runs a capability in one of two modes.
-In embedded mode, its own Quarkus application adds the blocks of the capability.
-It then calls the ports in the same process.
+In embedded mode, its own Quarkus application adds the blocks and calls the ports in the same process.
 In remote mode, the capability runs as a separate service, and the application calls the same ports over the network.
 The two modes behave the same only if every port treats its caller as remote.
-This page sets that discipline, the switch between the modes and the tests that prove both.
+This page sets that discipline, the switch between the modes and what an assembly holds in each mode.
+It sets the tests that prove both.
 
 Quarkus provides every ingredient and no first-class feature for the pattern.
 A port is a Java interface in the `-api` module.
-A local bean implements it in the `-runtime` module.
+A local adapter implements it in the `-runtime` module.
 A remote adapter in the `-client` module wraps a {abbr-rest-first} client that implements the same interface.
 A build property picks one of the two.
 
-image::../../diagrams/deployment-modes-en.svg["Two deployments of one port: in embedded mode the application of the body holds the runtime block, the local adapter and the database schema of the capability in one process; in remote mode the application holds only the client block, which calls the capability service over HTTP, and the service holds the runtime block and its schema."]
+image::../../diagrams/deployment-modes-en.svg["Two deployments of one port: in embedded mode the application of the body holds the runtime block, the local adapter and the database schema of the capability in one process; in remote mode the application holds only the api and client blocks, which call a service assembly of the capability over HTTP, and that service assembly, built in embedded mode on the model of the reference assembly, holds the runtime block and its schema."]
 
 == Ports as remote
 
 [[CAP-500]]
-*CAP-500.* Every operation on a port MUST own its transaction.
-A port operation MUST NOT use the semantics of `TxType.MANDATORY` or `TxType.SUPPORTS`.
-A side effect that another process must see MUST go through the outbox of CAP-410.
-Check: the ArchUnit test of `examples/ArchitectureTest.java`, which refuses the two transaction types on a port, and review.
+*CAP-500.* Every operation on a port MUST run in its own transaction.
+The class that implements a port operation MUST carry `@Transactional(TxType.REQUIRES_NEW)`, or open a programmatic transaction inside the operation.
+A class that implements a port MUST NOT use `REQUIRED`, `MANDATORY`, `SUPPORTS`, `NOT_SUPPORTED` or `NEVER`.
+A caller that needs atomicity across two ports MUST compose them through an event and the outbox of CAP-410.
+It MUST NOT use a shared transaction for that.
+Check: `examples/ArchitectureTest.java`, which checks `@Transactional` on every class of `-runtime` that implements a port, and `examples/check-examples.py`.
 
-Quarkus does not support distributed transactions, and a transaction context travels only to calls nested in the same process.
-A port that joins the transaction of its caller in embedded mode would behave differently behind a network.
-Owning the transaction in both modes removes the difference.
+Quarkus does not support distributed transactions.
+`@Transactional` defaults to `REQUIRED`, which joins an active transaction of the caller in embedded mode.
+A transaction context travels only inside one process, and behind a network there is nothing to join.
+A port that joins the transaction of its caller in embedded mode would therefore behave differently in remote mode.
+Opening a new transaction in both modes removes the difference.
 Spring Modulith makes the same choice for its module listeners, which start a new transaction.
 
 == The mode
@@ -35,22 +39,12 @@ Spring Modulith makes the same choice for its module listeners, which start a ne
 *CAP-501.* An assembly MUST select the mode of a capability by the build property `fpsot.<id>.mode`.
 The values are `embedded`, the default, and `remote`.
 The local adapter and the remote adapter MUST each be enabled by `@IfBuildProperty` on that property, under CAP-206.
-Check: `examples/check-examples.py` on `examples/application.properties`, and `examples/OverrideTest.java`.
+Check: `examples/check-examples.py` on `examples/application.properties`, and `examples/LocalLicenseAdapter.java`.
 
 The build of the assembly fixes the mode, which matches the build-time model of Quarkus.
 Dead code of the other mode leaves the application.
 A toggle at run time would let a deployment change the shape of an application without a build.
 That is a deployment risk.
-
-[[CAP-506]]
-*CAP-506.* An embedded deployment MUST be a Quarkus application that adds the blocks of the capability as Quarkus extensions.
-A capability MUST NOT claim to run embedded in a host that is not a Quarkus application.
-Check: review of the documentation of CAP-803.
-
-Quarkus documents no way to run as a library inside another framework.
-Its model does at build time what other frameworks do at run time.
-A foreign host would skip that step.
-The remote mode serves a body whose application is not Quarkus.
 
 == The remote adapter
 
@@ -67,12 +61,14 @@ The {abbr-tls-first} configuration of the client follows SEC-040.
 
 [[CAP-503]]
 *CAP-503.* The contract and the Javadoc of every port operation MUST mark it idempotent or not.
-The remote adapter MUST apply `@Retry`, `@Timeout` and `@CircuitBreaker` only to idempotent operations.
+The remote adapter MUST apply `@Timeout` and `@CircuitBreaker` to every remote call, and `@Retry` only to an operation marked idempotent.
 A non-idempotent write MUST carry an `Idempotency-Key` header.
 The service MUST answer 400 when a required key is missing, and 422 when a key returns with another payload.
 It MUST answer 409 while the first request is still in flight.
 Check: review of the contract and of the fault tolerance annotations, and the scenarios of `examples/features/`.
 
+A timeout and a circuit breaker never repeat a write, but a retry does.
+A `@Fallback` that repeats the call counts as a retry.
 SmallRye Fault Tolerance offers `retry-on` and `abort-on` as its only knobs, so idempotency is a duty of the contract.
 The header follows the Internet-Draft `draft-ietf-httpapi-idempotency-key-header`, revision 09 of 2026-11-21, which is not an RFC.
 This specification adopts its three status codes as the {abbr-fpsot-first} convention and tracks the draft.
@@ -100,6 +96,42 @@ A test profile can change configuration but not the set of jars.
 The remote mode of the reference assembly therefore runs the service and the client from the same reactor.
 GitHub Actions stops the other jobs of a matrix on the first failure unless `fail-fast` is `false`.
 Spring Modulith tests a module alone or with its neighbors, which is the closest documented model.
+
+== What each mode holds
+
+[[CAP-506]]
+*CAP-506.* An embedded deployment MUST be a Quarkus application that adds the blocks of the capability as Quarkus extensions.
+A capability MUST NOT claim to run embedded in a host that is not a Quarkus application.
+Check: review of the documentation of CAP-803.
+
+Quarkus documents no way to run as a library inside another framework.
+Its model does at build time what other frameworks do at run time.
+A foreign host would skip that step.
+The remote mode serves a body whose application is not Quarkus.
+
+[[CAP-507]]
+*CAP-507.* An assembly that a body builds in `remote` mode MUST include the `-model`, `-api` and `-client` modules.
+It MUST NOT include the `-rules`, `-runtime` or `-deployment` module.
+The remote side MUST be a `deployable` assembly in `embedded` mode that exposes the {abbr-http-first} or gRPC contract.
+The reference `-app` is the model of that service assembly.
+A body MUST use the `-app` as is only in tests and demonstrations, under CAP-308.
+Check: review of the dependencies of the assembly per mode, and the remote scenario of `examples/features/`.
+
+Without the `-runtime` module, the application of the body gets no datasource, persistence unit or Flyway migration from the capability.
+The reference assembly alone holds both adapters, since CAP-505 makes it test both modes from one reactor.
+A body that wants the remote service copies the POM and the configuration of the `-app` into its own assembly.
+It then owns that service.
+
+[[CAP-508]]
+*CAP-508.* Every event of the contract of a capability MUST be available in both modes through the outbox of CAP-410.
+It MUST carry the CloudEvents type of CAP-409, under API-100 to API-104.
+An in-process {abbr-cdi-first} observer MAY receive the same event as an optimization.
+An in-process observer MUST NOT be the only path for an event of the contract.
+Check: review of the event list of the contract and of the outbox configuration.
+
+A {abbr-cdi} event fires inside one process.
+An observer that an adopter writes therefore works in embedded mode and never fires in remote mode.
+The outbox turns the same event into a record that both modes deliver.
 
 == References
 

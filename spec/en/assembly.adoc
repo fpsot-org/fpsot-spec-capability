@@ -20,6 +20,7 @@ image::../../diagrams/assembly-pipeline-en.svg["Pipeline from Maven modules to a
 *CAP-300.* Each capability MUST publish a BOM with the artifact id `fpsot-psc-<id>-bom`.
 The BOM MUST import `io.quarkus:quarkus-bom` at the Quarkus stream that the release declares under CAP-305.
 It MUST manage every module of the capability at one version.
+It MAY manage a third-party artifact that aligns transitive versions.
 It MUST NOT override a constraint that `quarkus-bom` manages.
 Check: `examples/check-examples.py` on `examples/pom-bom.xml`.
 
@@ -67,39 +68,32 @@ The analysis of used and declared dependencies keeps the dependency tree honest.
 [[CAP-304]]
 *CAP-304.* An integration that not every adopter needs MUST be an optional dependency.
 It MUST use `<optional>true</optional>` on both the runtime and the deployment artifact, or `conditionalDependencies` with a `dependencyCondition`.
-A plain-Java module MUST depend on `org.slf4j:slf4j-api` and on no other logging artifact.
+A plain-Java module MUST NOT depend on a logging implementation, and its logging follows COD-213.
 Check: `examples/check-examples.py` on `examples/pom-runtime.xml`, and review.
 
 The guide on writing extensions marks health and metrics integrations as optional.
 They then reach only the adopters who want them.
 The conditional dependencies guide gives the mechanism: the target declares the condition, and the dependant marks the dependency optional.
-The SLF4J manual asks a library to depend on the API alone and to leave the provider to the application.
-Quarkus runtime modules log through JBoss Logging, which `quarkus-core` brings, under COD-213.
+COD-213 asks libraries and extensions to log through `org.jboss.logging.Logger`, which runs with or without Quarkus.
+The implementation behind it comes from the application, and `quarkus-core` brings it in a Quarkus assembly.
 
 == Quarkus streams
 
 [[CAP-305]]
 *CAP-305.* A capability release MUST target the current Quarkus stream with {term-long-term-support}.
-Its {abbr-ci-first} MUST run a compatibility job on the latest Quarkus release that does not block a merge.
+Its {abbr-ci-first} MUST run a compatibility job on the latest Quarkus release.
+That job MUST NOT block a merge.
 `metadata.requires-quarkus-core` of CAP-104 MUST state the oldest stream that the release supports.
 Check: review of the Quarkus version properties and of the {abbr-ci} workflows.
 
-COD-200 sets the same rule for every project.
+COD-200 sets the stream with long-term support for every project.
+It asks for the job on the latest release as a SHOULD, and this rule makes it a MUST.
 For this release the stream is 3.40, with fixes until 2027-09-30.
-Quarkus 4.0 shipped on 2026-11-25 with Java 21 as its minimum and is not a long-term release.
+Quarkus 4.0 shipped on 2026-11-25 with Java 21 as its minimum.
+As of 2026-12, neither its release post nor the post on long-term support announces such support for 4.0.
+
 The Quarkus roadmap names March 2027 for a 4.x release with long-term support [unverified].
 A capability compiles with `--release 21` so that the same source builds on both streams.
-
-[[CAP-307]]
-*CAP-307.* A capability MUST NOT publish with Maven 4 before Maven 4 is generally available.
-It MUST NOT publish with Maven 4 before the Central publishing plugin supports it.
-Its consumer POMs MUST stay at model version 4.0.0.
-Check: review of the Maven wrapper and of the release workflow.
-
-The Maven release history lists 4.0.0-rc-7 of 2026-09-24 as the latest candidate and 3.10.3 as the current release.
-The Central publishing plugin documents that publishing does not work with Maven 4.
-Maven 4 adds a `bom` packaging, but only in a build POM of model 4.1.0.
-A government on Maven 3 must still read the published POM.
 
 == A platform later
 
@@ -113,18 +107,18 @@ It also opens the way to a listing on code.quarkus.io.
 That listing needs the coordination process of the Quarkus platform.
 One BOM per capability is enough until two of them exist.
 
-== Quarkiverse and the registry
+== Maven
 
-[[CAP-309]]
-*CAP-309.* A capability SHOULD mirror the conventions of the Quarkiverse parent POM.
-These are Java release 21, a pinned formatter and import sorter, and the Enforcer Plugin.
-A capability SHOULD list its extension in the Quarkus extension registry through a catalog entry with its `group-id` and `artifact-id`.
-Check: review of the parent POM, and the pull request to the catalog.
+[[CAP-307]]
+*CAP-307.* A capability MUST NOT publish with Maven 4 before Maven 4 is generally available.
+It MUST NOT publish with Maven 4 before the Central publishing plugin supports it.
+Its consumer POMs MUST stay at model version 4.0.0.
+Check: review of the Maven wrapper and of the release workflow.
 
-A capability keeps the group `org.fpsot` and the `fpsot-` prefix of NAM-023, so it cannot join Quarkiverse as is.
-Quarkiverse requires its own group id and parent POM.
-Mirroring the conventions keeps a later donation of one extension possible.
-The registry needs only a released artifact on a Maven repository and a short catalog file.
+The Maven release history lists 4.0.0-rc-7 of 2026-09-24 as the latest candidate and 3.10.3 as the current release.
+The Central publishing plugin documents that publishing does not work with Maven 4.
+Maven 4 adds a `bom` packaging, but only in a build POM of model 4.1.0.
+A government on Maven 3 must still read the published POM.
 
 == The reference assembly
 
@@ -140,6 +134,19 @@ GovStack recommends a compliance mock or an example implementation for the same 
 The reference assembly is that example.
 A body copies its POM and its configuration into its own application and then adds its own rules.
 
+== Quarkiverse and the registry
+
+[[CAP-309]]
+*CAP-309.* A capability SHOULD mirror the conventions of the Quarkiverse parent POM.
+These are Java release 21, a pinned formatter and import sorter, and the Enforcer Plugin.
+A capability SHOULD list its extension in the Quarkus extension registry through a catalog entry with its `group-id` and `artifact-id`.
+Check: review of the parent POM, and the pull request to the catalog.
+
+A capability keeps the group `org.fpsot` and the `fpsot-` prefix of NAM-023, so it cannot join Quarkiverse as is.
+Quarkiverse requires its own group id and parent POM.
+Mirroring the conventions keeps a later donation of one extension possible.
+The registry needs only a released artifact on a Maven repository and a short catalog file.
+
 == References
 
 === Normative
@@ -150,7 +157,6 @@ A body copies its POM and its configuration into its own application and then ad
 * link:https://maven.apache.org/enforcer/enforcer-rules/requireUpperBoundDeps.html[requireUpperBoundDeps, Maven Enforcer Plugin], Apache Maven, version 3.7.0. link:https://web.archive.org/web/20260816020922/https://maven.apache.org/enforcer/enforcer-rules/requireUpperBoundDeps.html[Archived copy]
 * link:https://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.html[dependency:analyze, Maven Dependency Plugin], Apache Maven, version 3.11.0. link:https://web.archive.org/web/20261114152835/https://maven.apache.org/plugins/maven-dependency-plugin/analyze-mojo.html[Archived copy]
 * link:https://quarkus.io/guides/conditional-extension-dependencies[Conditional extension dependencies], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20260906181418/https://quarkus.io/guides/conditional-extension-dependencies[Archived copy]
-* link:https://www.slf4j.org/manual.html[SLF4J user manual], QOS.ch, read 2026-12-24. link:https://web.archive.org/web/20261128222645/https://www.slf4j.org/manual.html[Archived copy]
 * link:https://semver.org/spec/v2.0.0.html[Semantic Versioning 2.0.0], Tom Preston-Werner. link:https://web.archive.org/web/20261222120626/https://semver.org/spec/v2.0.0.html[Archived copy]
 
 === Informative

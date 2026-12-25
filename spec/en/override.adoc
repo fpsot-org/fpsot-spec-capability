@@ -47,6 +47,10 @@ The property `quarkus.arc.selected-alternatives` matches class names and package
 Spring Boot, Micronaut and Helidon write the same shape of contract.
 Each has one back-off rule, one take-over rule and a hard failure for the rest.
 
+A bean that replaces a rule provider still meets the four outcomes of DEC-003.
+It implements the contract of DEC-020 and passes the suite of DEC-083.
+It stays deterministic under DEC-023, and the build fixes its rule versions.
+
 [[CAP-202]]
 *CAP-202.* The selected alternative with the highest priority MUST win.
 Without one, a single non-default bean MUST win, and without one, the default bean with the highest priority MUST win.
@@ -72,6 +76,7 @@ Quarkus resolves injection at build time, so an unsatisfied injection point alre
 A provider that a build step looks up by name needs the explicit validation error.
 The CDI integration guide shows the pattern: consume `ValidationPhaseBuildItem`, produce `ValidationErrorBuildItem`.
 A value that only the deployment knows, such as a key, cannot fail earlier than startup.
+`ConfigurationException` lives in `io.quarkus.runtime.configuration`, and its Javadoc was not read [unverified].
 
 [[CAP-204]]
 *CAP-204.* A capability MUST NOT use `java.util.ServiceLoader` to pick a single provider.
@@ -86,14 +91,18 @@ The guide on writing extensions says that the build item does not replace the se
 == Chains and modes
 
 [[CAP-205]]
-*CAP-205.* A capability MUST inject a chain of rules that all apply as `@All List<T>`, ordered by `@Priority`.
-A default of the capability MUST use a priority in the band of `Interceptor.Priority.LIBRARY_BEFORE`, from 1000 to 1999.
-A rule of an adopter MUST use a priority of `Interceptor.Priority.APPLICATION`, 2000, or higher.
+*CAP-205.* A capability MUST inject a chain of rules that all apply as `@All List<T>`, ordered by `@Priority`, higher first.
+A default of the capability MUST use a priority from `Interceptor.Priority.LIBRARY_BEFORE`, 1000, to 1999.
+An adopter rule that runs before every default MUST use `Interceptor.Priority.APPLICATION`, 2000, or higher.
+One that runs after every default MUST use a value below 1000, such as `Interceptor.Priority.PLATFORM_BEFORE + 500`.
+Two rules of one chain MUST NOT share a priority.
 Check: review of the priorities, and `examples/OverrideTest.java`.
 
-ArC orders an `@All` list by priority.
-The bands come from the Interceptors specification, where smaller values run first.
-A capability that leaves the application band free lets an adopter add a rule before or after every default.
+The CDI reference of Quarkus says of an `@All` list that a higher priority goes first.
+The constants come from the Interceptors specification: `PLATFORM_BEFORE` is 0, `LIBRARY_BEFORE` is 1000 and `APPLICATION` is 2000.
+Two beans with one priority have an undefined order, which is why one chain never repeats a value.
+The default band leaves both sides free.
+An adopter runs a rule before every default from 2000, and after every default below 1000.
 
 [[CAP-206]]
 *CAP-206.* A capability MUST select a mode or an implementation through `@IfBuildProperty` or `@UnlessBuildProperty` on a property under `fpsot.<id>.`.
@@ -109,7 +118,7 @@ A body replaces a rule by one of the two routes of CAP-201.
 == What an adopter may rely on
 
 [[CAP-207]]
-*CAP-207.* Every public type MUST carry one of two classes in its Javadoc and in the configuration of COD-109.
+*CAP-207.* Every public type MUST carry one of two classes in its Javadoc and in the compatibility check of COD-110.
 A provider type is a type that an adopter implements, such as a rule interface, a port or an SPI.
 A consumer type is a type that an adopter only calls.
 An abstract method added to a provider type MUST be a major change under VCS-106.

@@ -4,7 +4,7 @@ include::_fpsot-terms.adoc[]
 Un organisme public a rarement besoin d’un produit entier.
 Il a besoin de la partie qui traite une fonction : un registre, un permis, des frais.
 Il veut exécuter cette partie dans sa propre application, ou à côté d’elle comme service.
-Il veut remplacer une règle sans dériver le reste.
+Il veut remplacer une règle sans créer de version dérivée du reste.
 Une capacité du secteur public, ou PSC, est l’unité que la {abbr-fpsot-first} construit pour ce besoin.
 
 Cette spécification fixe la construction, l’assemblage, la publication et la documentation d’une capacité.
@@ -17,24 +17,27 @@ Ce contrat dit quelles parties existent et comment une partie en remplace une au
 Il dit laquelle l’emporte et ce que la construction refuse.
 
 Chaque réponse à une question d’assemblage vient de la construction Quarkus, jamais d’un déploiement.
-Quarkus refuse un bean ambigu, un point d’accès {abbr-rest-first} en double et deux fournisseurs d’une même capacité d’extension.
+Quarkus refuse un bean ambigu, un point d’accès {abbr-rest-first} en double et deux fournisseurs d’un même nom de capacité d’extension.
 Il refuse aussi une version de noyau incompatible.
 Cette spécification dirige le nommage et l’empaquetage d’une capacité vers ces barrières.
 Un organisme qui assemble plusieurs capacités obtient alors une erreur de construction au lieu d’une surprise à l’exécution.
+
+Un nom de capacité d’extension est la fonctionnalité qu’une extension Quarkus déclare dans `quarkus-extension.yaml`.
+Ce n’est pas une capacité au sens de cette spécification.
 
 image::../../diagrams/module-kinds-fr.svg["Les modules d’une capacité et leurs dépendances permises : les modules model, rules et api tiennent du Java ordinaire et n’importent aucun cadriciel; le module runtime dépend d’eux et du noyau Quarkus; le module deployment dépend du module runtime; le module client dépend du module api; le module app assemble chaque bloc; le module bom gère les versions de tous."]
 
 == Ce qu’est une capacité
 
 [[CAP-001]]
-*CAP-001.* Une capacité DOIT être un ensemble versionné de modèles, règles, contrats et logiciels pour une seule fonction publique.
-Elle DOIT porter un identifiant de capacité en minuscules.
+*CAP-001.* Une capacité DOIT être un ensemble versionné de modèles, de règles, de contrats et de logiciels.
+Elle DOIT servir une seule fonction du secteur public et porter un identifiant de capacité en minuscules.
 Cet identifiant DOIT nommer son {term-repository} `fpsot-psc-<id>` selon NAM-020 et ses artefacts selon NAM-023.
 Le même identifiant DOIT nommer son paquet racine `org.fpsot.psc.<id>` et son préfixe de configuration `fpsot.<id>.`.
 Le même identifiant DOIT nommer son segment de chemin {abbr-rest} `/<id>` et son schéma de base de données `<id>`.
-Vérification : `examples/check-examples.py` sur les fichiers d’exemple, et revue des quatre noms d’une capacité.
+Vérification : `examples/check-examples.py` sur les fichiers d’exemple, et revue des six noms d’une capacité.
 
-Un identifiant fait quatre travaux.
+Un identifiant remplit six rôles, dont quatre se rencontrent dans une application en marche.
 La xref:collisions.adoc[page sur les collisions] montre pourquoi.
 Deux capacités dans une application partagent une archive de beans et un arbre de configuration.
 Elles partagent une racine {abbr-http-first} et une base de données.
@@ -45,7 +48,7 @@ La capacité d’exemple de cette spécification est `example`, avec le dépôt 
 
 [[CAP-002]]
 *CAP-002.* Chaque règle d’un contrat de capacité DOIT porter un identifiant stable et une classe de testabilité.
-Les classes sont testable automatiquement, testable manuellement et auditable.
+Les classes sont « testable automatiquement », « testable manuellement » et « auditable ».
 Chaque DOIT d’un contrat DOIT correspondre à au moins un test de la suite de conformité selon TST-044 à TST-048.
 Vérification : revue des pages du contrat, et la suite de CAP-901.
 
@@ -67,7 +70,7 @@ Les classes sont `core`, `service` et `deployable`.
 `core` couvre le modèle, les règles en Java ordinaire et les ports, sans dépendance à Quarkus.
 `service` ajoute les blocs d’extension Quarkus et les contrats {abbr-http} ou gRPC, et `deployable` ajoute l’assemblage de référence.
 Une revendication de `service` DOIT inclure `core`, et une revendication de `deployable` DOIT inclure `service`.
-Vérification : le champ `conformanceClasses` de l’enregistrement `CapabilityDescriptor`, et la suite de CAP-900.
+Vérification : le champ `conformanceClasses` de l’enregistrement `CapabilityDescriptor`, dont la description énonce l’inclusion, et les tests de CAP-900 par classe.
 
 Un organisme qui ne veut que les règles d’une capacité prend `core` et rien d’autre.
 Il exécute les règles dans n’importe quel programme Java.
@@ -94,7 +97,7 @@ La xref:embedded-and-remote.adoc[page sur les modes intégré et distant] fixe c
 Ce module met les contrats de la capacité en correspondance avec l’{abbr-api-first} de la brique.
 Vérification : revue de la liste des modules de CAP-100.
 
-GovStack définit lui-même l’adaptateur comme un composant facultatif qui met une API existante en correspondance avec sa spécification.
+GovStack prévoit une couche d’adaptation facultative qui traduit entre un système existant et une brique telle qu’il la spécifie.
 Le module adaptateur est un bloc comme un autre.
 Un organisme qui n’emploie pas GovStack n’en dépend jamais.
 
@@ -154,7 +157,7 @@ Il n’alimente jamais une construction.
 Deux pages informatives suivent les règles.
 
 * xref:questions-for-counsel.adoc[Questions pour les conseillers juridiques] énumère les questions juridiques qu’un juriste doit régler.
-* xref:comparison.adoc[Comparaison] place la capacité à côté de la capacité d’affaires, de la brique et de la solution d’interopérabilité.
+* xref:comparison.adoc[Comparaison] compare la capacité à la capacité d’affaires, à sa forme conditionnée, à la brique et à la solution d’interopérabilité.
 
 == Couches et spécifications liées
 
@@ -166,15 +169,16 @@ Elle possède les paquets et les identifiants d’artefact selon NAM-021 à NAM-
 * La spécification sur le code possède les idiomes Java, Maven, Quarkus et natifs, COD-100 à COD-114 et COD-200 à COD-213.
 Cette spécification les cite et ajoute le contrat d’une capacité.
 La page des règles remplaçables de la spécification sur le code pointe ici dès sa prochaine version corrective.
-* La spécification sur l’{abbr-api} possède le chemin de base de déploiement selon API-019.
-Elle possède les événements selon API-100 à API-104.
+* La spécification sur l’{abbr-api} possède les chemins de ressources selon API-010 et le chemin de base selon API-019.
+Elle possède la description selon API-022 et les événements selon API-100 à API-104.
 * La spécification sur les décisions renvoie le contrat de remplacement à cette spécification selon DEC-003.
+Elle garde les résultats de DEC-020, DEC-023 et DEC-083.
 * La spécification sur les modèles de données possède la source du modèle et ses sorties.
 Elle le fait selon DMO-010 à DMO-017 et DMO-070 à DMO-073.
 * La spécification sur les tests possède les scénarios et les suites selon TST-020 à TST-029, TST-044 à TST-048 et TST-065.
 * La spécification sur la sécurité possède la chaîne d’approvisionnement et les fenêtres de soutien.
 Elle le fait selon SEC-030 à SEC-037 et SEC-060 à SEC-064.
-* La spécification sur l’observabilité possède OBS-070.
+* La spécification sur l’observabilité possède les métriques selon OBS-060 à OBS-063 et les événements d’affaires selon OBS-070.
 La spécification sur le contrôle de version possède la promesse de compatibilité de VCS-106.
 * Une spécification de couche 2, comme celle sur les registres selon REG-004 à REG-006, donne son contenu à une capacité.
 La capacité des registres y prend ses modèles, ses règles et ses contrats et les empaquette selon cette spécification.
@@ -191,7 +195,7 @@ Cette version cite ces versions des autres spécifications.
 * Registres v0.2.0, comme exemple de spécification de couche 2.
 
 Les pages nomment Quarkus 3.40, dont le {term-long-term-support} se termine le 2027-09-30, et Quarkus 4.0 du 2026-11-25.
-Elles nomment aussi Mandrel 25, Maven 3.10, Flyway 13.15.0 et CycloneDX 1.7.
+Elles nomment aussi Mandrel 25, Maven 3.10 et CycloneDX 1.7, et Flyway à la version courante au 2026-12-24.
 Le fichier `support/quarkus-streams.yaml` énumère chaque flux Quarkus qu’une page nomme, avec ses dates et sa source.
 
 == Alignement
@@ -233,7 +237,7 @@ Un fait que personne n’a lu à sa source porte la marque [à vérifier].
 * link:https://specs.govstack.global/architecture/5-specification-framework/5.3-requirements-model.md[Requirements Model, GovStack Architecture and Cross-Functional Requirements], GovStack, version 2.2.0, lu le 2026-12-24. link:https://web.archive.org/web/20261225044000/https://specs.govstack.global/architecture/5-specification-framework/5.3-requirements-model.md[Copie archivée]
 * link:https://specs.govstack.global/overview/1.0.2/architecture-and-nonfunctional-requirements/5-cross-cutting-requirements.md[Cross-cutting requirements, GovStack Architecture 1.0.2], GovStack, version 1.0.2, lu le 2026-12-24. link:https://web.archive.org/web/20260718235822/https://specs.govstack.global/overview/1.0.2/architecture-and-nonfunctional-requirements/5-cross-cutting-requirements.md[Copie archivée]
 * link:https://specs.govstack.global/architecture/2-common-terminology.md[Common Terminology, GovStack Architecture], GovStack, version 2.2.0, lu le 2026-12-24. link:https://web.archive.org/web/20261225043742/https://specs.govstack.global/architecture/2-common-terminology.md[Copie archivée]
-* link:https://github.com/DPGAlliance/DPG-Standard/blob/11d578e4f894dd33ec0161fdf431e6aeb2df147d/standard.md[Digital Public Goods Standard], Digital Public Goods Alliance, source au commit 11d578e, version 1.1.6.
+* link:https://raw.githubusercontent.com/DPGAlliance/DPG-Standard/11d578e4f894dd33ec0161fdf431e6aeb2df147d/standard.md[Digital Public Goods Standard], Digital Public Goods Alliance, source au commit 11d578e, version 1.1.6.
 
 === Références informatives
 

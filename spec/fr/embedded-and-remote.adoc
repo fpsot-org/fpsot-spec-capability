@@ -2,32 +2,35 @@
 include::_fpsot-terms.adoc[]
 
 Un organisme exploite une capacité dans l’un de deux modes.
-En mode intégré, sa propre application Quarkus ajoute les blocs de la capacité.
-Elle appelle ensuite les ports dans le même processus.
+En mode intégré, sa propre application Quarkus ajoute les blocs et appelle les ports dans le même processus.
 En mode distant, la capacité tourne comme service séparé, et l’application appelle les mêmes ports par le réseau.
 Les deux modes se comportent de la même façon seulement si chaque port traite son appelant comme distant.
-Cette page fixe cette discipline, le passage d’un mode à l’autre et les tests qui prouvent les deux.
+Cette page fixe cette discipline, le passage d’un mode à l’autre et ce qu’un assemblage tient dans chaque mode.
+Elle fixe les tests qui prouvent les deux.
 
 Quarkus fournit chaque ingrédient et aucune fonction de premier rang pour ce modèle.
 Un port est une interface Java dans le module `-api`.
-Un bean local la met en œuvre dans le module `-runtime`.
+Un adaptateur local la met en œuvre dans le module `-runtime`.
 Un adaptateur distant dans le module `-client` enveloppe un client {abbr-rest-first} qui met en œuvre la même interface.
 Une propriété de construction choisit l’un des deux.
 
-image::../../diagrams/deployment-modes-fr.svg["Deux déploiements d’un même port : en mode intégré, l’application de l’organisme tient le bloc d’exécution, l’adaptateur local et le schéma de base de données de la capacité dans un seul processus; en mode distant, l’application ne tient que le bloc client, qui appelle le service de la capacité par HTTP, et le service tient le bloc d’exécution et son schéma."]
+image::../../diagrams/deployment-modes-fr.svg["Deux déploiements d’un même port : en mode intégré, l’application de l’organisme tient le bloc d’exécution, l’adaptateur local et le schéma de base de données de la capacité dans un seul processus; en mode distant, l’application ne tient que les blocs api et client, qui appellent un assemblage de service de la capacité par HTTP, et cet assemblage de service, construit en mode intégré sur le modèle de l’assemblage de référence, tient le bloc d’exécution et son schéma."]
 
 == Les ports comme distants
 
 [[CAP-500]]
-*CAP-500.* Chaque opération sur un port DOIT posséder sa propre transaction.
-Une opération de port NE DOIT PAS employer la sémantique de `TxType.MANDATORY` ni de `TxType.SUPPORTS`.
-Un effet secondaire qu’un autre processus doit voir DOIT passer par la boîte d’envoi de CAP-410.
-Vérification : le test ArchUnit de `examples/ArchitectureTest.java`, qui refuse les deux types de transaction sur un port, et la revue.
+*CAP-500.* Chaque opération sur un port DOIT s’exécuter dans sa propre transaction.
+La classe qui met en œuvre une opération de port DOIT porter `@Transactional(TxType.REQUIRES_NEW)`, ou ouvrir une transaction programmatique dans l’opération.
+Une classe qui met en œuvre un port NE DOIT PAS employer `REQUIRED`, `MANDATORY`, `SUPPORTS`, `NOT_SUPPORTED` ni `NEVER`.
+Un appelant qui veut l’atomicité entre deux ports DOIT les composer par un événement et la boîte d’envoi de CAP-410.
+Il NE DOIT PAS employer une transaction partagée pour cela.
+Vérification : `examples/ArchitectureTest.java`, qui vérifie `@Transactional` sur chaque classe de `-runtime` qui met en œuvre un port, et `examples/check-examples.py`.
 
 Quarkus ne prend pas en charge les transactions distribuées.
-Un contexte de transaction ne voyage que vers les appels imbriqués dans le même processus.
-Un port qui rejoindrait la transaction de son appelant en mode intégré se comporterait autrement derrière un réseau.
-Posséder la transaction dans les deux modes supprime la différence.
+`@Transactional` vaut `REQUIRED` par défaut, ce qui rejoint une transaction active de l’appelant en mode intégré.
+Un contexte de transaction ne voyage que dans un processus, et derrière un réseau il n’y a rien à rejoindre.
+Un port qui rejoindrait la transaction de son appelant en mode intégré se comporterait donc autrement en mode distant.
+Ouvrir une nouvelle transaction dans les deux modes supprime la différence.
 Spring Modulith fait le même choix pour ses écouteurs de module, qui ouvrent une nouvelle transaction.
 
 == Le mode
@@ -36,22 +39,12 @@ Spring Modulith fait le même choix pour ses écouteurs de module, qui ouvrent u
 *CAP-501.* Un assemblage DOIT choisir le mode d’une capacité par la propriété de construction `fpsot.<id>.mode`.
 Les valeurs sont `embedded`, par défaut, et `remote`.
 L’adaptateur local et l’adaptateur distant DOIVENT chacun être activés par `@IfBuildProperty` sur cette propriété, selon CAP-206.
-Vérification : `examples/check-examples.py` sur `examples/application.properties`, et `examples/OverrideTest.java`.
+Vérification : `examples/check-examples.py` sur `examples/application.properties`, et `examples/LocalLicenseAdapter.java`.
 
 La construction de l’assemblage fixe le mode, ce qui correspond au modèle de Quarkus fondé sur la construction.
 Le code mort de l’autre mode quitte l’application.
 Un commutateur à l’exécution laisserait un déploiement changer la forme d’une application sans construction.
 C’est un risque de déploiement.
-
-[[CAP-506]]
-*CAP-506.* Un déploiement intégré DOIT être une application Quarkus qui ajoute les blocs de la capacité comme extensions Quarkus.
-Une capacité NE DOIT PAS prétendre tourner intégrée dans un hôte qui n’est pas une application Quarkus.
-Vérification : revue de la documentation de CAP-803.
-
-Quarkus ne documente aucune façon de tourner comme bibliothèque dans un autre cadriciel.
-Son modèle fait au moment de la construction ce que d’autres cadriciels font à l’exécution.
-Un hôte étranger sauterait cette étape.
-Le mode distant sert un organisme dont l’application n’est pas Quarkus.
 
 == L’adaptateur distant
 
@@ -68,12 +61,14 @@ La configuration {abbr-tls-first} du client suit SEC-040.
 
 [[CAP-503]]
 *CAP-503.* Le contrat et la Javadoc de chaque opération de port DOIVENT la marquer idempotente ou non.
-L’adaptateur distant DOIT appliquer `@Retry`, `@Timeout` et `@CircuitBreaker` aux seules opérations idempotentes.
+L’adaptateur distant DOIT appliquer `@Timeout` et `@CircuitBreaker` à chaque appel distant, et `@Retry` aux seules opérations marquées idempotentes.
 Une écriture non idempotente DOIT porter un en-tête `Idempotency-Key`.
 Le service DOIT répondre 400 quand une clé requise manque, et 422 quand une clé revient avec une autre charge.
 Il DOIT répondre 409 tant que la première requête est encore en cours.
 Vérification : revue du contrat et des annotations de tolérance aux pannes, et les scénarios de `examples/features/`.
 
+Un délai et un disjoncteur ne répètent jamais une écriture, mais une nouvelle tentative le fait.
+Un `@Fallback` qui répète l’appel compte comme une nouvelle tentative.
 SmallRye Fault Tolerance n’offre que `retry-on` et `abort-on` comme réglages, donc l’idempotence est un devoir du contrat.
 L’en-tête suit le brouillon Internet `draft-ietf-httpapi-idempotency-key-header`, révision 09 du 2026-11-21, qui n’est pas une RFC.
 Cette spécification adopte ses trois codes d’état comme convention de la {abbr-fpsot-first} et suit le brouillon.
@@ -101,6 +96,42 @@ Un profil de test peut changer la configuration, mais non l’ensemble des jars.
 Le mode distant de l’assemblage de référence exécute donc le service et le client à partir du même réacteur.
 GitHub Actions arrête les autres tâches d’une matrice au premier échec, sauf si `fail-fast` vaut `false`.
 Spring Modulith teste un module seul ou avec ses voisins, ce qui est le modèle documenté le plus proche.
+
+== Ce que chaque mode tient
+
+[[CAP-506]]
+*CAP-506.* Un déploiement intégré DOIT être une application Quarkus qui ajoute les blocs de la capacité comme extensions Quarkus.
+Une capacité NE DOIT PAS prétendre tourner intégrée dans un hôte qui n’est pas une application Quarkus.
+Vérification : revue de la documentation de CAP-803.
+
+Quarkus ne documente aucune façon de tourner comme bibliothèque dans un autre cadriciel.
+Son modèle fait au moment de la construction ce que d’autres cadriciels font à l’exécution.
+Un hôte étranger sauterait cette étape.
+Le mode distant sert un organisme dont l’application n’est pas Quarkus.
+
+[[CAP-507]]
+*CAP-507.* Un assemblage qu’un organisme construit en mode `remote` DOIT inclure les modules `-model`, `-api` et `-client`.
+Il NE DOIT PAS inclure le module `-rules`, `-runtime` ni `-deployment`.
+Le côté distant DOIT être un assemblage `deployable` en mode `embedded` qui expose le contrat {abbr-http-first} ou gRPC.
+Le `-app` de référence est le modèle de cet assemblage de service.
+Un organisme NE DOIT employer le `-app` tel quel que dans des tests et des démonstrations, selon CAP-308.
+Vérification : revue des dépendances de l’assemblage par mode, et le scénario distant de `examples/features/`.
+
+Sans le module `-runtime`, l’application de l’organisme ne reçoit ni source de données, ni unité de persistance, ni migration Flyway.
+Seul l’assemblage de référence tient les deux adaptateurs, puisque CAP-505 lui fait tester les deux modes depuis un seul réacteur.
+Un organisme qui veut le service distant copie le POM et la configuration du `-app` dans son propre assemblage.
+Il répond ensuite de ce service.
+
+[[CAP-508]]
+*CAP-508.* Chaque événement du contrat d’une capacité DOIT être disponible dans les deux modes par la boîte d’envoi de CAP-410.
+Il DOIT porter le type CloudEvents de CAP-409, selon API-100 à API-104.
+Un observateur {abbr-cdi-first} dans le processus PEUT recevoir le même événement comme optimisation.
+Un observateur dans le processus NE DOIT PAS être la seule voie d’un événement du contrat.
+Vérification : revue de la liste des événements du contrat et de la configuration de la boîte d’envoi.
+
+Un événement {abbr-cdi} se déclenche dans un seul processus.
+Un observateur qu’un adoptant écrit fonctionne donc en mode intégré et ne se déclenche jamais en mode distant.
+La boîte d’envoi fait du même événement un enregistrement que les deux modes livrent.
 
 == Références
 
