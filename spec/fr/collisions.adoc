@@ -1,0 +1,190 @@
+= Collisions
+include::_fpsot-terms.adoc[]
+
+Plusieurs capacités dans une application partagent une archive de beans, un chemin de classes Flyway et une racine {abbr-rest-first}.
+Elles partagent un arbre de configuration et un bus d’événements.
+Chaque lieu partagé a une défaillance documentée et un remède documenté.
+Dans chaque cas, le remède est un nom dérivé de l’identifiant de capacité de CAP-001.
+Cette page fixe ces noms.
+La construction, ou le premier démarrage, attrape alors une collision à la place d’un utilisateur.
+
+== Base de données
+
+[[CAP-400]]
+*CAP-400.* Une capacité DOIT livrer ses migrations sous `db/migration/<id>/` dans le chemin de classes.
+Elle NE DOIT PAS livrer un fichier dans la racine par défaut `db/migration`.
+Vérification : `examples/check-examples.py`, qui refuse un chemin de migration à la racine, et la revue.
+
+Flyway parcourt son emplacement par défaut de façon récursive sur tout le chemin de classes.
+Deux jars qui livrent tous deux `V1__init.sql` contre une même source de données déclenchent l’erreur `DUPLICATE_VERSIONED_MIGRATION`.
+Chaque migration versionnée exige une version unique, et un répertoire par capacité sépare les versions de deux capacités.
+La version de Flyway courante au 2026-12-24 est 13.15.0, dont le moteur libre est sous Apache-2.0.
+La version que la plateforme Quarkus 3.40 gère fait foi.
+
+[[CAP-401]]
+*CAP-401.* Une capacité DOIT posséder un schéma PostgreSQL `<id>`, une source de données `<id>` et une unité de persistance `<id>`.
+Sa configuration DOIT fixer `quarkus.flyway.<id>.locations=db/migration/<id>` et `quarkus.flyway.<id>.schemas=<id>`.
+Elle DOIT fixer `quarkus.hibernate-orm.<id>.datasource=<id>` et `quarkus.hibernate-orm.<id>.database.default-schema=<id>`.
+Vérification : `examples/check-examples.py` sur `examples/application.properties`.
+
+Quarkus exécute une instance Flyway par source de données nommée.
+Sa table d’historique va dans le premier schéma de `schemas`.
+Deux capacités qui partagent une base de données gardent donc deux tables d’historique.
+Hibernate ORM lie une unité de persistance nommée à une source de données nommée.
+Il attribue les entités par paquet ou par `@PersistenceUnit`.
+Depuis PostgreSQL 15, la configuration par défaut n’accorde aucun `CREATE` sur `public`, ce qui convient à un schéma par capacité.
+
+[[CAP-402]]
+*CAP-402.* Une capacité NE DOIT PAS déclarer une clé étrangère vers une table d’une autre capacité.
+Deux capacités NE DOIVENT PAS partager un paquet d’entités.
+Vérification : `examples/check-examples.py`, qui refuse un `REFERENCES` entre schémas dans une migration, et le test ArchUnit de CAP-102.
+
+PostgreSQL ne sépare pas les schémas de façon rigide, donc une clé étrangère entre schémas est possible.
+Une capacité déployée comme service distant n’a aucune base de données partagée, et la clé s’y briserait.
+Les deux modes de la xref:embedded-and-remote.adoc[page sur les modes intégré et distant] ne restent égaux que sans une telle clé.
+Hibernate attribue les entités à une unité de persistance par préfixe de paquet, donc un paquet partagé mêlerait deux unités.
+
+== HTTP
+
+[[CAP-403]]
+*CAP-403.* Une capacité NE DOIT PAS déclarer `@ApplicationPath`.
+Le chemin de base d’une capacité selon API-019 DOIT être `/<id>`.
+Chaque ressource {abbr-rest} d’une capacité DOIT se monter sous `@Path("/<id>/v<major>")`, pour que ses chemins se lisent `/<id>/v<major>/<collection>` selon API-010.
+L’assemblage DOIT posséder `quarkus.rest.path` et `quarkus.http.root-path`.
+Vérification : `examples/check-examples.py`, qui refuse `@ApplicationPath` dans un exemple et un `@Path` hors de `/<id>`, et la revue.
+
+Quarkus REST a un seul chemin racine par application.
+Le guide RESTEasy Classic dit qu’une seconde classe `Application` fait échouer la construction avec le message `Multiple classes have been annotated with @ApplicationPath which is currently not supported`.
+La formulation de Quarkus REST pour le même cas n’a pas été lue [à vérifier].
+Quarkus détecte les points d’accès en double au moment de la construction.
+Il échoue quand le chemin, la méthode et les types de média coïncident.
+
+API-019 laisse un déploiement choisir le chemin de base d’une capacité.
+Cette spécification le fixe à l’identifiant de capacité, pour que deux capacités n’aient jamais à s’en entendre.
+La racine que l’assemblage fixe par `quarkus.rest.path` se place devant ce chemin de base.
+
+[[CAP-404]]
+*CAP-404.* Chaque opération {abbr-rest} qu’une capacité expose DOIT porter l’extension OpenAPI du fournisseur `x-smallrye-profile-<id>` avec une valeur vide.
+L’assemblage de référence DOIT fixer `quarkus.smallrye-openapi.<id>.scan-profiles=<id>`.
+L’information sur la capacité DOIT passer par `+quarkus.smallrye-openapi.<id>.*+`, jamais par `+mp.openapi.*+`.
+La capacité DOIT servir sa description à `/<id>/v<major>/openapi` selon API-022.
+Cette ressource DOIT retourner son document SmallRye OpenAPI ou rediriger vers `/q/openapi-<id>`.
+Vérification : `examples/check-examples.py` sur `examples/application.properties`, et la revue des ressources.
+
+SmallRye OpenAPI produit un document nommé par profil à `/q/openapi-<id>`, à côté du document par défaut de l’assemblage.
+L’extension du fournisseur produit le document par capacité, et le chemin d’API-022 est l’endroit où un client le trouve.
+Le même code de ressource produit alors le même document, que la capacité tourne intégrée ou seule.
+Les réglages `+mp.openapi.*+` s’appliquent à tous les documents, donc une valeur propre à une capacité fuirait dans les autres.
+
+[[CAP-405]]
+*CAP-405.* Un point d’accès opérationnel d’une capacité DOIT s’inscrire par `NonApplicationRootPathBuildItem`.
+Une métrique qu’une capacité définit DOIT se nommer `fpsot.<id>.<metric>`.
+Une vérification de santé qu’elle définit DOIT porter `<id>` dans son nom.
+Les métriques qu’OBS-060 exige gardent les noms des conventions sémantiques, et OBS-061 à OBS-063 lient le reste.
+Vérification : revue du module de déploiement et des noms.
+
+La racine hors application est `/q` par défaut.
+L’interface de gestion, quand elle est activée, la déplace au port 9000.
+Les vérifications de santé et les métriques de plusieurs capacités s’agrègent en un seul point d’accès.
+La collision s’y fait sur les noms qu’une capacité définit, et l’identifiant les sépare.
+OBS-060 à OBS-063 possèdent les métriques, et OBS-070 possède les événements d’affaires.
+
+[[CAP-406]]
+*CAP-406.* Une capacité qui expose gRPC DOIT fixer `quarkus.grpc.server.use-separate-server=false` dans son assemblage de référence.
+Sa documentation DOIT indiquer que l’interface de gestion garde le port 9000.
+Vérification : `examples/check-examples.py` sur `examples/application.properties`, quand une propriété gRPC est présente.
+
+Le serveur gRPC séparé de Quarkus écoute sur le port 9000 par défaut.
+L’interface de gestion écoute aussi sur le port 9000 par défaut.
+Le serveur {abbr-http-first} unifié est la façon documentée de servir gRPC sur le port principal.
+
+== Configuration
+
+[[CAP-407]]
+*CAP-407.* Une capacité DOIT lire ses propres réglages par exactement une interface `@ConfigMapping` au préfixe `fpsot.<id>`.
+Le préfixe DOIT figurer dans `metadata.config` de CAP-104.
+Une capacité NE DOIT PAS définir une nouvelle propriété sous `quarkus.`.
+Elle DOIT fixer dans son assemblage de référence, et DEVRAIT documenter, les propriétés `+quarkus.*+` des extensions Quarkus dont elle dépend.
+Un préfixe de capacité NE DOIT PAS en masquer un autre, comme `fpsot.a` à côté de `fpsot.a.b`.
+Vérification : `examples/check-examples.py`, qui refuse une clé `quarkus.` sous une correspondance `fpsot`, et la revue.
+
+La référence de configuration réserve l’espace de noms `quarkus.` à Quarkus et à ses extensions.
+Les propres réglages d’une capacité sont ceux de ses modules en Java ordinaire, de ses ports et de son mode.
+Les extensions Quarkus dont elle dépend sont la source de données, Flyway, Hibernate ORM, OpenAPI et le client REST.
+Les propriétés `+quarkus.*+` que CAP-401, CAP-404, CAP-406 et CAP-502 nomment appartiennent à ces extensions, non à la capacité.
+COD-203 place les clés d’une extension Quarkus d’usage général sous `quarkus.<extension>`, et une capacité n’en est pas une.
+La spécification sur le code renvoie à cette règle pour les capacités dès sa prochaine version corrective.
+
+Les modules en Java ordinaire d’une capacité doivent fonctionner sans Quarkus.
+Cela plaide pour un préfixe que la fondation possède.
+SmallRye Config valide les clés inconnues sous un préfixe mis en correspondance et échoue avec une `ConfigValidationException`.
+Ce que font deux correspondances sur un même préfixe est [à vérifier].
+
+== Beans et événements
+
+[[CAP-408]]
+*CAP-408.* Un bean d’un type qu’une autre capacité peut exposer DOIT porter `@Identifier("<id>")` ou un qualificatif de sa capacité.
+Une capacité NE DOIT PAS employer `@Named` comme qualificatif, sauf pour les gabarits.
+Vérification : revue des qualificatifs.
+
+ArC construit une seule archive de beans sans frontière de visibilité.
+Deux capacités qui exposent une même interface avec le seul `@Default` entrent en collision au moment de la construction.
+`@Named` comme seul qualificatif ajoute aussi `@Default`, ce qui, selon la référence CDI, peut causer des erreurs d’ambiguïté.
+`@Identifier` est le qualificatif textuel que la référence recommande.
+
+[[CAP-409]]
+*CAP-409.* Chaque événement d’une capacité DOIT être une classe de charge utile que la capacité possède, sous `org.fpsot.psc.<id>.event`.
+Un qualificatif sur un événement DOIT distinguer seulement des sous-canaux d’une même capacité.
+Le nom externalisé d’un événement DOIT être `fpsot.<id>.<event>`, employé comme type CloudEvents selon API-100 à API-104.
+Vérification : le test ArchUnit de `examples/ArchitectureTest.java`, et la revue.
+
+CDI apparie un événement par type de charge utile et par sous-ensemble des qualificatifs.
+Un observateur sans qualificatif d’un type de charge utile partagé reçoit donc les événements de chaque capacité.
+Une charge utile typée par capacité est le choix sûr par défaut, et Spring Modulith prend la même voie.
+
+[[CAP-410]]
+*CAP-410.* La documentation d’un observateur transactionnel d’une capacité DOIT dire qu’il exige une transaction active.
+Un événement qui doit quitter le processus DOIT passer par une table de boîte d’envoi.
+Une application DOIT avoir au plus une table de boîte d’envoi.
+Vérification : revue des observateurs et de la configuration de la boîte d’envoi.
+
+CDI avise un observateur transactionnel sur-le-champ quand aucune transaction n’est active, donc l’effet secondaire peut survenir trop tôt.
+L’ordre des observateurs suit `@Priority`, avec `APPLICATION + 500` par défaut et un ordre indéfini à priorité égale.
+L’extension de boîte d’envoi Debezium pour Quarkus écrit une seule table `OutboxEvent` partagée.
+Elle ne documente aucun choix d’unité de persistance [à vérifier].
+Une boîte d’envoi par application est l’hypothèse sûre.
+
+== Références
+
+=== Références normatives
+
+* link:https://quarkus.io/guides/flyway[Using Flyway], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260906002222/https://quarkus.io/guides/flyway[Copie archivée]
+* link:https://quarkus.io/guides/hibernate-orm[Using Hibernate ORM and Jakarta Persistence], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20261206082929/https://quarkus.io/guides/hibernate-orm[Copie archivée]
+* link:https://quarkus.io/guides/rest[Quarkus REST], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260516140348/https://quarkus.io/guides/rest[Copie archivée]
+* link:https://quarkus.io/guides/http-reference[HTTP reference], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20261205224852/https://quarkus.io/guides/http-reference[Copie archivée]
+* link:https://quarkus.io/guides/openapi-swaggerui[Using OpenAPI and Swagger UI], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260716225719/https://quarkus.io/guides/openapi-swaggerui[Copie archivée]
+* link:https://quarkus.io/guides/management-interface-reference[Management interface reference], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260716230356/https://quarkus.io/guides/management-interface-reference[Copie archivée]
+* link:https://quarkus.io/guides/grpc-getting-started[Getting started with gRPC], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260717234732/https://quarkus.io/guides/grpc-getting-started[Copie archivée]
+* link:https://quarkus.io/guides/config-reference[Configuration reference], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20261126040312/https://quarkus.io/guides/config-reference[Copie archivée]
+* link:https://quarkus.io/guides/cdi-reference[Contexts and Dependency Injection], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20261111141800/https://quarkus.io/guides/cdi-reference[Copie archivée]
+* link:https://jakarta.ee/specifications/cdi/4.1/jakarta-cdi-spec-4.1[Jakarta Contexts and Dependency Injection 4.1], Eclipse Foundation, 2024. link:https://web.archive.org/web/20260818212926/https://jakarta.ee/specifications/cdi/4.1/jakarta-cdi-spec-4.1[Copie archivée]
+
+=== Références informatives
+
+* link:https://documentation.red-gate.com/fd/versioned-migrations-273973333.html[Versioned migrations], documentation Flyway de Redgate, lu le 2026-12-24. link:https://web.archive.org/web/20261030083942/https://documentation.red-gate.com/fd/versioned-migrations-273973333.html[Copie archivée]
+* link:https://documentation.red-gate.com/fd/error-codes-277579361.html[Error codes], documentation Flyway de Redgate, lu le 2026-12-24. link:https://web.archive.org/web/20260306212458/https://documentation.red-gate.com/fd/error-codes-277579361.html[Copie archivée]
+* link:https://raw.githubusercontent.com/flyway/flyway/97a7cee037a4ad1a2a5579bbf53ad091f408b242/README.md[Flyway README], Redgate, source au commit 97a7cee, version 13.15.0.
+* link:https://www.postgresql.org/docs/current/ddl-schemas.html[Schemas, PostgreSQL documentation], PostgreSQL Global Development Group, version courante. link:https://web.archive.org/web/20261220092448/https://www.postgresql.org/docs/current/ddl-schemas.html[Copie archivée]
+* link:https://quarkus.io/blog/path-resolution-in-quarkus[Path resolution in Quarkus], blogue Quarkus, 2021-03-04. link:https://web.archive.org/web/20260617104348/https://quarkus.io/blog/path-resolution-in-quarkus[Copie archivée]
+* link:https://raw.githubusercontent.com/quarkusio/quarkus/e5a274a5079dae1181adde8965eb053ded0051bc/docs/src/main/asciidoc/resteasy.adoc[Using RESTEasy Classic, Only a single Jakarta REST application], guides Quarkus, source au commit e5a274a.
+* link:https://smallrye.io/smallrye-config/Main/config/mappings/[Mappings, SmallRye Config], SmallRye, lu le 2026-12-24. link:https://web.archive.org/web/20260514041344/https://smallrye.io/smallrye-config/Main/config/mappings/[Copie archivée]
+* link:https://debezium.io/documentation/reference/stable/quarkus/outbox.html[Debezium Quarkus outbox extension], Debezium, version stable, lu le 2026-12-24. link:https://web.archive.org/web/20261225044444/https://debezium.io/documentation/reference/stable/quarkus/outbox.html[Copie archivée]
+* link:https://docs.spring.io/spring-modulith/reference/events.html[Working with Application Events, Spring Modulith reference], Broadcom, version 2.2.0. link:https://web.archive.org/web/20261104005229/https://docs.spring.io/spring-modulith/reference/events.html[Copie archivée]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |2026-12-26 |Première version.
+|===

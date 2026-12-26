@@ -1,0 +1,120 @@
+= Documentation
+include::_fpsot-terms.adoc[]
+
+A capability that nobody can install is not reusable.
+This page sets the documents that every capability ships and what each one holds.
+The documentation specification owns the form of {abbr-fpsot-first} pages.
+This page owns the content that a capability adds.
+That is the module matrix, the list of provider types, the support table and the metadata that catalogs read.
+
+== Repository files
+
+[[CAP-800]]
+*CAP-800.* The README MUST give the Maven coordinates and the snippet that imports the BOM after `quarkus-bom`, under CAP-302.
+It MUST hold a module matrix with kind, artifact id, status and native support per module.
+The properties of CAP-603 MUST generate that matrix.
+It MUST hold a getting-started section for the embedded mode and one for the remote mode.
+Check: review of the README, and `examples/check-examples.py`, which compares the matrix with the POM properties.
+
+The OpenSSF baseline asks for user guides at its first level.
+The Digital Public Goods Standard asks for documentation that lets a stranger launch the software.
+Camel Quarkus publishes the same matrix from the same kind of properties, with a column for the first native release.
+
+[[CAP-801]]
+*CAP-801.* A capability MUST keep a `CHANGELOG.md` in the form of Keep a Changelog 1.1.0.
+Every breaking change MUST carry a mark in its entry.
+Check: review of the changelog at each release.
+
+Keep a Changelog groups the entries by type and dates them in ISO 8601 form.
+It keeps an `Unreleased` section at the top.
+The GovStack specification template asks for the same breaking marks in its version history.
+VCS-106 owns the compatibility promise that a breaking mark reports.
+
+[[CAP-802]]
+*CAP-802.* A capability MUST keep a `SECURITY.md` with the table of supported versions of CAP-703.
+The file MUST give a contact and the disclosure process of SEC-060 to SEC-064.
+Check: review of `SECURITY.md`.
+
+The Scorecard check named Security-Policy reads that file for a contact and a disclosure text.
+GitHub reads it to show the policy of the repository.
+
+== Reference documentation
+
+[[CAP-803]]
+*CAP-803.* A capability MUST publish an Antora `docs/` module.
+It MUST hold the generated configuration reference and the GovStack alignment statement of CAP-004.
+It MUST hold the list of provider types of CAP-207, what an adopter may implement.
+It MUST hold the override routes of CAP-201 and the statement of CAP-506 on the embedded mode.
+Check: review of the documentation site.
+
+Quarkiverse documents its extensions with Antora and generates the configuration reference with the `quarkus-config-doc-maven-plugin` since Quarkus 3.14.
+The list of provider types tells an adopter which types it may implement and which it may only call.
+
+[[CAP-804]]
+*CAP-804.* Every public type of a capability MUST carry a Javadoc `@since` tag.
+The Javadoc build MUST run with doclint enabled and `failOnWarnings` set to `true`.
+Check: the Javadoc plugin configuration of the parent POM.
+
+The Javadoc tool specification defines `@since` and `@deprecated`.
+The Maven Javadoc plugin exposes `doclint` and `failOnWarnings`.
+A warning that fails the build keeps the `@since` and `@deprecated` tags of CAP-706 complete.
+
+== Metadata and languages
+
+[[CAP-805]]
+*CAP-805.* A capability MUST ship a `publiccode.yml` with `softwareType` set to `library`, a `maintenance/type` and `localisation/availableLanguages` with `en` and `fr`.
+Check: `examples/check-examples.py` on the `publiccode.yml` of the examples, and review.
+
+The publiccode.yml schema names these fields and the allowed values of `maintenance/type`: internal, contract, community or none.
+Italy makes the file mandatory for public software, and the European catalogs read it.
+The repository of this specification ships one too.
+
+[[CAP-806]]
+*CAP-806.* The user-facing documentation and the data contracts of a capability MUST exist in English and in French.
+The source code, its comments and its identifiers are not required in both languages.
+Check: `langparity` on the documentation, and review of the contracts.
+
+The Canadian guide on publishing open code excludes the source from the federal policy on official languages.
+It keeps end-user documentation under that policy.
+The federal standards on APIs ask for English and French content in the payloads.
+Québec writes its contracts in French, and its free-software framework offers LiLiQ, its own free license, for that need.
+The jurisdiction data of this specification records those points with their sources.
+
+[[CAP-807]]
+*CAP-807.* The reference documentation of a capability SHOULD follow the section order of the GovStack specification template where it applies.
+The order starts with the identifier, the version history and the terminology.
+It continues with the functionalities, the requirements, the data structures, the workflows, the testing and the other resources.
+Check: review of the documentation site.
+
+A reader who knows a GovStack building block then finds each section where it expects it.
+The template also asks that every REQUIRED requirement map to a verification item, which CAP-002 already asks.
+
+== References
+
+=== Normative
+
+* link:https://keepachangelog.com/en/1.1.0/[Keep a Changelog], version 1.1.0. link:https://web.archive.org/web/20261218075332/https://keepachangelog.com/en/1.1.0/[Archived copy]
+* link:https://docs.oracle.com/en/java/javase/21/docs/specs/javadoc/doc-comment-spec.html[Documentation Comment Specification for the Standard Doclet, JDK 21], Oracle. link:https://web.archive.org/web/20261118003303/https://docs.oracle.com/en/java/javase/21/docs/specs/javadoc/doc-comment-spec.html[Archived copy]
+* link:https://maven.apache.org/plugins/maven-javadoc-plugin/javadoc-mojo.html[javadoc:javadoc, Maven Javadoc Plugin], Apache Maven, version 3.12.0. link:https://web.archive.org/web/20261220163846/https://maven.apache.org/plugins/maven-javadoc-plugin/javadoc-mojo.html[Archived copy]
+* link:https://publiccodeyml.github.io/v0/schema.core.html[publiccode.yml core schema], publiccode.yml, version 0.8.0. link:https://web.archive.org/web/20261103005943/https://publiccodeyml.github.io/v0/schema.core.html[Archived copy]
+* link:https://specs.govstack.global/architecture/5-specification-framework/5.4-specification-template.md[Specification Template, GovStack Architecture], GovStack, version 2.2.0, read 2026-12-24. link:https://web.archive.org/web/20261225044031/https://specs.govstack.global/architecture/5-specification-framework/5.4-specification-template.md[Archived copy]
+
+=== Informative
+
+* link:https://baseline.openssf.org/versions/2026-08-28[Open Source Project Security Baseline], OpenSSF, version 2026.08.28. link:https://web.archive.org/web/20261206101357/https://baseline.openssf.org/versions/2026-08-28[Archived copy]
+* link:https://raw.githubusercontent.com/DPGAlliance/DPG-Standard/11d578e4f894dd33ec0161fdf431e6aeb2df147d/standard.md[Digital Public Goods Standard], Digital Public Goods Alliance, source at commit 11d578e, release 1.1.6.
+* link:https://camel.apache.org/camel-quarkus/latest/reference/index.html[Camel Quarkus extensions reference], Apache Software Foundation, read 2026-12-24. link:https://web.archive.org/web/20210922031646/https://camel.apache.org/camel-quarkus/latest/reference/index.html[Archived copy]
+* link:https://raw.githubusercontent.com/ossf/scorecard/c138c5e688a98b67da39a3bbd54c3289513d4f95/docs/checks.md[Scorecard checks], OpenSSF, source at commit c138c5e.
+* link:https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository[Adding a security policy to your repository], GitHub Docs, read 2026-12-24. link:https://web.archive.org/web/20260112184230/https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository[Archived copy]
+* link:https://github.com/quarkiverse/quarkiverse/wiki/DocumentingYourExtension[Documenting your extension], Quarkiverse wiki, read 2026-12-24. link:https://web.archive.org/web/20261225044310/https://github.com/quarkiverse/quarkiverse/wiki/DocumentingYourExtension[Archived copy]
+* link:https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/open-source-software/guide-for-publishing-open-source-code.html[Guide for Publishing Open Source Code], Treasury Board of Canada Secretariat, 2020-07-28. link:https://web.archive.org/web/20260515164059/https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/open-source-software/guide-for-publishing-open-source-code.html[Archived copy]
+* link:https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/government-canada-standards-apis.html[Government of Canada Standards on APIs], Treasury Board of Canada Secretariat, page dated 2026-08-12. link:https://web.archive.org/web/20261017061648/https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/government-canada-standards-apis.html[Archived copy]
+* link:https://cdn-contenu.quebec.ca/cdn-contenu/gouvernement/SCT/vitrine_numeriQc/gouvernement_ouvert/Logiciel_libre/Cadre_reference_logiciels_libres.pdf[Cadre de référence des logiciels libres], Gouvernement du Québec, version 4.1, 2022-12. link:https://web.archive.org/web/20261103005101/https://cdn-contenu.quebec.ca/cdn-contenu/gouvernement/SCT/vitrine_numeriQc/gouvernement_ouvert/Logiciel_libre/Cadre_reference_logiciels_libres.pdf[Archived copy]
+
+== Document history
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Change
+|0.1.0 |2026-12-26 |First version.
+|===

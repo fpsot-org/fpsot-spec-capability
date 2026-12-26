@@ -1,0 +1,1 @@
+manages not the module fpsot-psc-example-client.*\(CAP-300\)

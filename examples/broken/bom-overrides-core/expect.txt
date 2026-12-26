@@ -1,0 +1,1 @@
+a constraint of the core that a capability BOM never overrides \(CAP-300\)

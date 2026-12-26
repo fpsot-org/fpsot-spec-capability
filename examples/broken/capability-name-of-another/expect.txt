@@ -1,0 +1,1 @@
+provides org\.fpsot\.psc\.notice, a capability name of another capability \(CAP-105\)

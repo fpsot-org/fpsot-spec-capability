@@ -1,0 +1,111 @@
+= Conformance
+include::_fpsot-terms.adoc[]
+
+A conformance claim under this specification rests on a suite that runs against the reference assembly of CAP-308.
+This page sets that suite and the composition test with a second capability.
+It sets the proof of concept that the first real composition must pass.
+The testing specification owns the scenarios and the suites, under TST-020 to TST-029, TST-044 to TST-048 and TST-065.
+
+== The suite
+
+[[CAP-900]]
+*CAP-900.* Plain JUnit tests of the `-rules` and `-api` modules, run without a container, MUST prove the `core` class.
+Those tests MUST follow TST-005 and TST-044.
+`@QuarkusIntegrationTest` against the reference assembly on the {abbr-jvm-first} MUST prove the `service` and `deployable` classes of CAP-003.
+The suite MUST add a native run for every module that claims native support under CAP-603.
+It MUST add a container run for the `deployable` class.
+Check: review of the test modules, and the {abbr-ci-first} workflows.
+
+A body that takes only `core` has no Quarkus.
+The tests of that class call the rules and the ports through their own interfaces, as TST-005 asks.
+TST-044 forbids a suite that requires a framework in the component it tests.
+`@QuarkusIntegrationTest` launches the artifact that the build produced: a jar, a native executable or a container image.
+The same suite therefore proves `service` and `deployable` by changing the artifact and not the tests.
+TST-065 asks that tests run against the built artifact.
+
+[[CAP-901]]
+*CAP-901.* The contract scenarios of a capability MUST be Gherkin, under TST-020 to TST-029.
+Each scenario MUST carry a tag with the identifier of the rule that it proves, under CAP-002.
+The suite MUST report a pass or a fail per requirement identifier.
+Check: `examples/check-examples.py` on `examples/features/`, which compares the tags of the two languages, and review.
+
+The GovStack test harness runs Gherkin too, so a body can compare the two reports side by side.
+The feature files of `examples/features/` show one tagged scenario per rule that this specification tests.
+
+== Composition
+
+[[CAP-902]]
+*CAP-902.* The suite MUST include a composition test with a second synthetic capability in the same assembly.
+That test MUST prove that the two capabilities collide on no schema, no path and no configuration prefix.
+It MUST prove that they collide on no bean type and no extension capability name.
+Check: review of the composition test module.
+
+The second capability is synthetic, with its own id, so that the test depends on no other project.
+Under the xref:collisions.adoc[collisions page], the build catches three of the five collisions.
+A duplicate endpoint fails the build under CAP-403.
+An ambiguous bean type fails with `AmbiguousResolutionException` under CAP-408.
+Two providers of one extension capability name fail with `IllegalStateException` under CAP-105.
+
+A configuration prefix collision rests on SmallRye Config validating the keys.
+That validation is [unverified] for two mappings on one prefix, under CAP-407.
+A schema collision shows only at the first start, when Flyway migrates, under CAP-401.
+The test proves that none of the five occurs, whichever gate catches it.
+
+== The proof of concept
+
+[[CAP-903]]
+*CAP-903.* Before this specification reaches version 1.0, the registry proof of concept MUST demonstrate the eight points below.
+Check: the report of the proof of concept.
+
+. Two capabilities in one assembly.
+
+. A rule override by both routes of CAP-201, and a tie that fails the build under CAP-202.
+
+. One port in embedded mode and in remote mode, under CAP-501 and CAP-507.
+
+. Two schemas on one database, under CAP-401.
+
+. Two OpenAPI documents, under CAP-404.
+
+. A BOM import after `quarkus-bom`, under CAP-302.
+
+. A native build of the assembly, under CAP-602.
+
+. The conformance suite of CAP-900 passing on the assembly.
+
+Several rules of this specification rest on inference from documented building blocks rather than on a composition that someone ran.
+The priority order of CAP-205, the ports as remote of CAP-500 and the platform BOM of CAP-306 are among them.
+So are the native gate of CAP-602 and the five-year window of CAP-704.
+The changelog of this specification lists each such rule under the heading "to confirm by the proof of concept".
+A rule keeps its keyword while it waits, since version 0.x allows a change.
+
+== The support matrix
+
+[[CAP-904]]
+*CAP-904.* The results of the suite SHOULD feed a published support matrix per release.
+The matrix SHOULD give, per module, the {abbr-jvm} support, the native support, the architectures and the Quarkus stream.
+Check: review of the published matrix.
+
+Red Hat publishes a matrix of supported configurations per release, and Camel Quarkus publishes a table per extension.
+The record `SupportMatrixRow` of `model/capability.yaml` gives the shape of one row.
+The matrix is documentation data under CAP-008 and never a build input.
+
+== References
+
+=== Normative
+
+* link:https://quarkus.io/guides/getting-started-testing[Testing your application], Quarkus guides, read 2026-12-24. link:https://web.archive.org/web/20261018023113/https://quarkus.io/guides/getting-started-testing[Archived copy]
+* link:https://specs.govstack.global/architecture/5-specification-framework/5.3-requirements-model.md[Requirements Model, GovStack Architecture and Cross-Functional Requirements], GovStack, version 2.2.0, read 2026-12-24. link:https://web.archive.org/web/20261225044000/https://specs.govstack.global/architecture/5-specification-framework/5.3-requirements-model.md[Archived copy]
+
+=== Informative
+
+* link:https://access.redhat.com/articles/4966181[Red Hat build of Quarkus supported configurations], Red Hat, read 2026-12-24. link:https://web.archive.org/web/20261011123540/https://access.redhat.com/articles/4966181[Archived copy]
+* link:https://camel.apache.org/camel-quarkus/latest/reference/index.html[Camel Quarkus extensions reference], Apache Software Foundation, read 2026-12-24. link:https://web.archive.org/web/20210922031646/https://camel.apache.org/camel-quarkus/latest/reference/index.html[Archived copy]
+
+== Document history
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Change
+|0.1.0 |2026-12-26 |First version.
+|===

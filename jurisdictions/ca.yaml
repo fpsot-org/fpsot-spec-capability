@@ -1,0 +1,33 @@
+# Comparison data. The format is defined by fpsot-spec-doc (model/jurisdiction.yaml).
+# The federal rows rest on the Government of Canada Standards on APIs, the Guide for Publishing
+# Open Source Code and the Enterprise Architecture Framework, read on 2026-12-24. The Directive on
+# Service and Digital answered 403 to automated readers and is not cited. This file is
+# informational and not legal advice.
+code: CA
+name: {en: Canada, fr: Canada}
+rows:
+  - id: CAP-703
+    text: {en: "The federal standards on APIs ask an API to support at least one previous major version and to set clear deprecation policies and timelines up front; they fix no number of months or years.", fr: "Les normes fédérales sur les API demandent qu’une API prenne en charge au moins une version majeure précédente et fixe d’emblée des politiques et des échéanciers de désuétude clairs; elles ne fixent aucun nombre de mois ou d’années."}
+    status: looser
+    source: {title: "Government of Canada Standards on APIs", date: "2026-08-12", url: "https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/government-canada-standards-apis.html", archive: "https://web.archive.org/web/20261017061648/https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/government-canada-standards-apis.html"}
+    last_checked: "2026-12-24"
+  - id: CAP-704
+    text: {en: "No federal instrument read sets a support duration for an open-source component; the guide on using open source software asks a department to check how quickly security flaws get patched and to keep an inventory of packages and versions.", fr: "Aucun instrument fédéral lu ne fixe une durée de soutien pour un composant libre; le guide sur l’utilisation des logiciels libres demande à un ministère de vérifier la rapidité des correctifs de sécurité et de tenir un inventaire des progiciels et des versions."}
+    status: not-covered
+    source: {title: "Guide for Using Open Source Software", date: "2020-07-28", url: "https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/open-source-software/guide-for-using-open-source-software.html", archive: "https://web.archive.org/web/20260618115825/https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/open-source-software/guide-for-using-open-source-software.html"}
+    last_checked: "2026-12-24"
+  - id: CAP-001
+    text: {en: "The federal enterprise architecture framework asks departments to reuse common business capabilities, processes and enterprise solutions, to select existing solutions that can be reused over custom built, to expose services through APIs and to register open source software to the Open Resource Exchange.", fr: "Le cadre d’architecture intégrée fédéral demande aux ministères de réutiliser les capacités opérationnelles, les processus et les solutions d’entreprise communs, de choisir des solutions existantes réutilisables plutôt que des solutions sur mesure, d’exposer les services par des API et d’inscrire les logiciels libres à l’Échange de ressources ouvertes."}
+    status: same
+    source: {title: "Government of Canada Enterprise Architecture Framework", date: "2025-12-02", url: "https://www.canada.ca/en/government/system/digital-government/policies-standards/government-canada-enterprise-architecture-framework.html", archive: "https://web.archive.org/web/20261004133529/https://www.canada.ca/en/government/system/digital-government/policies-standards/government-canada-enterprise-architecture-framework.html"}
+    last_checked: "2026-12-24"
+  - id: CAP-806
+    text: {en: "The guide on publishing open source code says that the Policy on Official Languages does not apply to source code, including inline comments, and does apply to end-user documentation; the standards on APIs ask for English and French content nested under en and fr keys.", fr: "Le guide sur la publication du code source libre dit que la Politique sur les langues officielles ne s’applique pas au code source, y compris les commentaires, et s’applique à la documentation destinée aux utilisateurs; les normes sur les API demandent un contenu anglais et français sous les clés en et fr."}
+    status: same
+    source: {title: "Guide for Publishing Open Source Code", date: "2020-07-28", url: "https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/open-source-software/guide-for-publishing-open-source-code.html", archive: "https://web.archive.org/web/20260515164059/https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/open-source-software/guide-for-publishing-open-source-code.html"}
+    last_checked: "2026-12-24"
+  - id: CAP-006
+    text: {en: "The guide on publishing open source code requires an appropriate open source license for all released source code under the Directive on Management of IT, suggests MIT, Apache 2.0, GPL, LGPL or AGPL by case, keeps Crown copyright, and asks for a bilingual README.", fr: "Le guide sur la publication du code source libre exige une licence libre appropriée pour tout code publié selon la Directive sur la gestion des TI, propose MIT, Apache 2.0, GPL, LGPL ou AGPL selon le cas, conserve le droit d’auteur de la Couronne et demande un README bilingue."}
+    status: same
+    source: {title: "Guide for Publishing Open Source Code", date: "2020-07-28", url: "https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/open-source-software/guide-for-publishing-open-source-code.html", archive: "https://web.archive.org/web/20260515164059/https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/open-source-software/guide-for-publishing-open-source-code.html"}
+    last_checked: "2026-12-24"

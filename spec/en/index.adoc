@@ -1,8 +1,206 @@
 = FPSOT capability specification
 include::_fpsot-terms.adoc[]
 
-Replace this page with the normative text of the specification.
-Start with the scope, then the conformance classes, then the requirements.
+A public body rarely needs a whole product.
+It needs the part that handles one function: a register, a permit, a fee.
+It wants to run that part inside its own application, or beside it as a service.
+It wants to replace one rule without forking the rest.
+A Public Sector Capability, or PSC, is the unit that the {abbr-fpsot-first} builds for that need.
+
+This specification sets the build, the assembly, the release and the documentation of a capability.
+It is a layer 1 specification.
+It cites the rules of the layer 0 and layer 1 specifications by number and restates none of them.
+The code specification owns the idioms of Java and Quarkus.
+This specification owns the contract between a capability and the body that adopts it.
+That contract says which parts exist, how one part replaces another, which part wins, and what the build refuses.
+
+Every answer to a question of assembly comes from the Quarkus build, never from a deployment.
+Quarkus refuses an ambiguous bean, a duplicate {abbr-rest-first} endpoint and two providers of one extension capability name.
+It also refuses an incompatible core version.
+This specification routes the naming and packaging of a capability onto those gates.
+A body that assembles several capabilities then gets one build error instead of a surprise at run time.
+
+An extension capability name is the feature that a Quarkus extension declares in `quarkus-extension.yaml`.
+It is not a capability in the sense of this specification.
+
+image::../../diagrams/module-kinds-en.svg["The modules of a capability and their allowed dependencies: the model, rules and api modules hold plain Java and import no framework; the runtime module depends on them and on Quarkus core; the deployment module depends on the runtime module; the client module depends on the api module; the app module assembles every block; the bom module manages the versions of all of them."]
+
+== What a capability is
+
+[[CAP-001]]
+*CAP-001.* A capability MUST be a versioned set of models, rules, contracts and software for exactly one public-sector function.
+It MUST carry one lowercase capability id.
+That id MUST name its {term-repository} as `fpsot-psc-<id>` under NAM-020 and its artifacts under NAM-023.
+The same id MUST name its root package `org.fpsot.psc.<id>` and its configuration prefix `fpsot.<id>.`.
+The same id MUST name its {abbr-rest} path segment `/<id>` and its database schema `<id>`.
+Check: `examples/check-examples.py` on the example files, and review of the six names in a capability.
+
+One identifier does six jobs, and four of them meet inside a running application.
+The xref:collisions.adoc[collisions page] shows why.
+Two capabilities in one application share one bean archive, one configuration tree, one {abbr-http-first} root and one database.
+Each of those four places needs a name that no other capability uses.
+The id is that name.
+The example capability of this specification is `example`, with the repository `fpsot-psc-example` and the package `org.fpsot.psc.example`.
+
+[[CAP-002]]
+*CAP-002.* Every rule of a capability contract MUST carry a stable identifier and a testability class.
+The classes are automatically testable, manually testable and auditable.
+Every MUST of a contract MUST map to at least one test of the conformance suite under TST-044 to TST-048.
+Check: review of the contract pages, and the suite of CAP-901.
+
+The GovStack requirements model gives each requirement a pinnable identifier and sorts it as observable or auditable.
+This rule keeps the same split.
+A body can then compare a capability with a GovStack building block, requirement by requirement.
+
+This specification addresses three roles.
+The capability author publishes the capability.
+The adopter assembles it into an application.
+The {term-deploying-body} runs the result and answers for it.
+A rule names its addressee when the addressee is not the capability author.
+
+== Conformance classes
+
+[[CAP-003]]
+*CAP-003.* A capability MUST declare its conformance per {term-conformance-class}.
+The classes are `core`, `service` and `deployable`.
+`core` covers the model, the plain-Java rules and the ports, with no Quarkus dependency.
+`service` adds the Quarkus extension blocks and the {abbr-http} or gRPC contracts, and `deployable` adds the reference assembly.
+A claim of `service` MUST include `core`, and a claim of `deployable` MUST include `service`.
+Check: the `conformanceClasses` slot of the `CapabilityDescriptor` record, whose description states the inclusion, and the tests of CAP-900 per class.
+
+A body that wants only the rules of a capability takes `core` and nothing else.
+It runs the rules in any Java program.
+A body that wants a running service takes all three.
+The xref:conformance.adoc[conformance page] says which tests prove each class.
+
+== GovStack and digital public goods
+
+[[CAP-004]]
+*CAP-004.* A capability MUST state which GovStack building block it aligns with, if any, and in which deployment mode.
+It MUST NOT claim GovStack compliance for an embedded deployment.
+Check: review of the alignment statement of CAP-803.
+
+GovStack requires that a building block share no database, file system or memory with another block.
+It also requires that a block ship as a container.
+A capability embedded in the application of a body shares that application's process and database by design.
+It cannot meet those two rules in that mode, so it claims alignment and not compliance.
+
+A capability deployed as a remote service comes closer, and the statement says how close.
+The xref:embedded-and-remote.adoc[embedded and remote page] sets that mode.
+
+[[CAP-005]]
+*CAP-005.* A capability that aligns with a GovStack building block SHOULD ship an optional adapter module.
+That module maps the contracts of the capability onto the {abbr-api-first} of the block.
+Check: review of the module list of CAP-100.
+
+GovStack foresees an optional adaptor layer that translates between an existing system and a block as GovStack specifies it.
+The adapter module is a block like any other.
+A body that does not use GovStack never depends on it.
+
+[[CAP-006]]
+*CAP-006.* A capability MUST meet the component-level indicators of the Digital Public Goods Standard.
+Its software MUST carry a license that the {abbr-osi-first} approved.
+Its ownership MUST be documented.
+Its documentation MUST let a technical person who does not know it launch and run it.
+Its data MUST be exportable in a non-proprietary format.
+Check: review of `LICENSE`, `publiccode.yml`, the README of CAP-800 and the export formats of the model.
+
+The standard gates the core solution, not a deployment.
+An open capability with a README that works meets it with little extra effort.
+The {abbr-osi} license of {abbr-fpsot} software is Apache-2.0, under the legal rules of the foundation.
+
+== The French term
+
+[[CAP-007]]
+*CAP-007.* The French pages of a capability MUST write « capacité » for capability.
+They MUST write « capacité du secteur public » for Public Sector Capability.
+A French glossary or terminology page MUST gloss the term against « brique » and « solution d'interopérabilité ».
+Check: review of the French pages.
+
+« Brique » is the usual French word for a GovStack or Connecting Europe Facility building block.
+« Solution d'interopérabilité » is the term of Regulation 2024/903 of the European Union.
+« Capacité » follows the French usage of enterprise architecture, where a business capability is a « capacité d'affaires ».
+Public-sector French often says « brique », « socle » or « services communs » for a reusable part.
+The gloss lets a reader from either world find the right page.
+Which of the two words the Office québécois de la langue française prefers for this sense is [unverified].
+
+== No manifest
+
+[[CAP-008]]
+*CAP-008.* A build MUST assemble a capability from its Maven POMs and its Quarkus extension descriptors alone.
+A capability MUST NOT require a build to read any other file to find, select or wire its parts.
+The record `CapabilityDescriptor` of `model/capability.yaml` is documentation data that a capability publishes.
+A build MUST NOT read it.
+Check: `examples/check-examples.py`, which refuses a POM that reads the descriptor, and review.
+
+Maven and Quarkus already know how to find a dependency, pick a bean and refuse a duplicate.
+A second resolver would compete with them and hide its decisions from the build log.
+The model of this specification therefore describes a capability for people and catalogs.
+It never feeds a build.
+
+== Pages
+
+* xref:modules.adoc[Modules] sets the module kinds, their suffixes and their import boundaries, CAP-100 to CAP-115.
+* xref:override.adoc[Override] sets the two routes by which an adopter replaces a rule, their precedence and the failures, CAP-200 to CAP-215.
+* xref:assembly.adoc[Assembly] sets the bill of materials, its import order and the reference assembly, CAP-300 to CAP-315.
+* xref:collisions.adoc[Collisions] sets the names that keep two capabilities apart in one application, CAP-400 to CAP-419.
+* xref:embedded-and-remote.adoc[Embedded and remote] sets how one port runs in a process or behind a network, CAP-500 to CAP-512.
+* xref:packaging.adoc[Packaging] sets the {abbr-jvm-first} artifact, the native option and the container image, CAP-600 to CAP-615.
+* xref:release-and-support.adoc[Release and support] sets Maven Central, the supply chain and the support window, CAP-700 to CAP-712.
+* xref:documentation.adoc[Documentation] sets what a capability documents, CAP-800 to CAP-810.
+* xref:conformance.adoc[Conformance] sets the suite, the composition test and the proof of concept, CAP-900 to CAP-906.
+
+Two informative pages follow the rules.
+
+* xref:questions-for-counsel.adoc[Questions for counsel] lists the legal questions that a lawyer must settle.
+* xref:comparison.adoc[Comparison] places the capability beside the business capability, the packaged business capability, the building block and the interoperability solution.
+
+== Layering and related specifications
+
+This is a layer 1 specification.
+It cites the rules of the layer 0 and layer 1 specifications by number.
+
+* The naming specification owns the repository kind `psc` under NAM-020, and packages and artifact ids under NAM-021 to NAM-023.
+* The code specification owns the Java, Maven, Quarkus and native idioms under COD-100 to COD-114 and COD-200 to COD-213.
+This specification cites them and adds the contract of a capability.
+The overridable-rules page of the code specification points here from its next patch release.
+* The {abbr-api} specification owns the resource paths under API-010 and the base path under API-019.
+It owns the description under API-022 and the events under API-100 to API-104.
+* The decisions specification defers the override contract to this specification under DEC-003.
+It keeps the outcomes of DEC-020, DEC-023 and DEC-083.
+* The data models specification owns the model source and its outputs under DMO-010 to DMO-017 and DMO-070 to DMO-073.
+* The testing specification owns the scenarios and the suites under TST-020 to TST-029, TST-044 to TST-048 and TST-065.
+* The security specification owns the supply chain and the support windows under SEC-030 to SEC-037 and SEC-060 to SEC-064.
+* The observability specification owns the metrics under OBS-060 to OBS-063 and the business events under OBS-070.
+The version control specification owns the compatibility promise of VCS-106.
+* A layer 2 specification, such as the registry specification under REG-004 to REG-006, gives a capability its content.
+The registry capability takes its models, rules and contracts from there and packages them under this specification.
+
+No specification cites this one in version 0.1.
+
+== Versions
+
+This release cites these versions of the other specifications.
+
+* Writing v0.2.18, naming v0.5.2 and documentation v0.3.1.
+* Code v0.1.1, decisions v0.3.0, data types v0.2.0 and data models v0.1.2.
+* RESTful API v0.2.0, testing v0.1.1, security v0.1.1, observability v0.1.1 and version control v0.3.1.
+* Registry v0.2.0, as the example of a layer 2 specification.
+
+The pages name Quarkus 3.40, whose {term-long-term-support} ends on 2027-09-30, and Quarkus 4.0 of 2026-11-25.
+They also name Mandrel 25, Maven 3.10 and CycloneDX 1.7, and Flyway at the release current on 2026-12-24.
+The file `support/quarkus-streams.yaml` lists every Quarkus stream that a page names, with its dates and its source.
+
+== Alignment
+
+This specification aligns with four public frameworks and claims conformance to none.
+GovStack gives the requirement model and the adapter concept.
+The Digital Public Goods Standard gives the component-level gate.
+Regulation 2024/903 of the European Union defines the interoperability solution as a reusable asset.
+It asks public bodies to prefer solutions without restrictive licenses.
+
+The federal enterprise architecture framework of Canada asks departments to reuse common business capabilities and to prefer existing solutions.
+The jurisdiction data under `jurisdictions/` records what each framework asks, with a source and a date.
 
 == Conformance
 
@@ -11,35 +209,38 @@ ____
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 (link:https://www.rfc-editor.org/info/rfc2119[RFC 2119], link:https://www.rfc-editor.org/info/rfc8174[RFC 8174]) when, and only when, they appear in all capitals, as shown here.
 ____
 
-The keywords follow requirement WRT-010 of the {abbr-fpsot-first} writing specification.
+The keywords follow requirement WRT-010 of the {abbr-fpsot} writing specification.
 The French version uses the French keywords of WRT-011.
 
-== Requirements
+== Standards and products
 
-Give each requirement an anchor line with its ID, directly above its paragraph.
-The anchor looks like `+[[XYZ-001]]+`.
-The example below shows the form. Replace it with the first requirement.
-
-[[TPL-001]]
-*TPL-001.* A normative statement MUST use one of the {abbr-bcp-first} 14 keywords in capitals.
-The keyword gives the rule its strength.
+The pages summarize the documentation of Quarkus, Maven, GraalVM and the public frameworks in their own words.
+They take no text from them.
+Property names, annotations, artifact ids and error names are facts and appear as the products write them.
+A fact that nobody read at its source carries the mark [unverified].
 
 == References
-
-List here each outside source that this page cites, with the same address as its link in the text.
-Each entry gives the title, publisher, version, date and an archived copy.
 
 === Normative
 
 * link:https://www.rfc-editor.org/info/rfc2119[RFC 2119, Key words for use in RFCs to Indicate Requirement Levels], IETF, BCP 14, 1997-03. link:https://web.archive.org/web/20261103005705/https://www.rfc-editor.org/info/rfc2119/[Archived copy]
 * link:https://www.rfc-editor.org/info/rfc8174[RFC 8174, Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words], IETF, BCP 14, 2017-05. link:https://web.archive.org/web/20261103005743/https://www.rfc-editor.org/info/rfc8174/[Archived copy]
+* link:https://specs.govstack.global/architecture/5-specification-framework/5.3-requirements-model.md[Requirements Model, GovStack Architecture and Cross-Functional Requirements], GovStack, version 2.2.0, read 2026-12-24. link:https://web.archive.org/web/20261225044000/https://specs.govstack.global/architecture/5-specification-framework/5.3-requirements-model.md[Archived copy]
+* link:https://specs.govstack.global/overview/1.0.2/architecture-and-nonfunctional-requirements/5-cross-cutting-requirements.md[Cross-cutting requirements, GovStack Architecture 1.0.2], GovStack, version 1.0.2, read 2026-12-24. link:https://web.archive.org/web/20260718235822/https://specs.govstack.global/overview/1.0.2/architecture-and-nonfunctional-requirements/5-cross-cutting-requirements.md[Archived copy]
+* link:https://specs.govstack.global/architecture/2-common-terminology.md[Common Terminology, GovStack Architecture], GovStack, version 2.2.0, read 2026-12-24. link:https://web.archive.org/web/20261225043742/https://specs.govstack.global/architecture/2-common-terminology.md[Archived copy]
+* link:https://raw.githubusercontent.com/DPGAlliance/DPG-Standard/11d578e4f894dd33ec0161fdf431e6aeb2df147d/standard.md[Digital Public Goods Standard], Digital Public Goods Alliance, source at commit 11d578e, release 1.1.6.
+
+=== Informative
+
+* link:https://eur-lex.europa.eu/eli/reg/2024/903/oj/eng[Regulation (EU) 2024/903, Interoperable Europe Act], Official Journal of the European Union, 2024-03-13. link:https://web.archive.org/web/20261220020758/https://eur-lex.europa.eu/eli/reg/2024/903/oj/eng[Archived copy]
+* link:https://www.canada.ca/en/government/system/digital-government/policies-standards/government-canada-enterprise-architecture-framework.html[Government of Canada Enterprise Architecture Framework], Treasury Board of Canada Secretariat, page dated 2025-12-02. link:https://web.archive.org/web/20261004133529/https://www.canada.ca/en/government/system/digital-government/policies-standards/government-canada-enterprise-architecture-framework.html[Archived copy]
+* link:https://www.data.gouv.fr/fr/datasets/socle-interministeriel-de-logiciels-libres/[Socle interministériel de logiciels libres], DINUM, page updated 2026-12-24. link:https://web.archive.org/web/20250324205136/https://www.data.gouv.fr/fr/datasets/socle-interministeriel-de-logiciels-libres/[Archived copy]
+* link:https://www.quebec.ca/gouvernement/ministeres-organismes/cybersecurite-numerique/publications/architecture-entreprise-gouvernementale[Architecture d'entreprise gouvernementale], Ministère de la Cybersécurité et du Numérique, page updated 2026-12-15. link:https://web.archive.org/web/20261226204700/https://www.quebec.ca/gouvernement/ministeres-organismes/cybersecurite-numerique/publications/architecture-entreprise-gouvernementale[Archived copy]
 
 == Document history
-
-Add one row for each version that changes this page.
 
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.1.0 |2026-11-03 |First version.
+|0.1.0 |2026-12-26 |First version.
 |===

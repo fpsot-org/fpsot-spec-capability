@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Community-Spec-1.0 -->
+<!--
+  The bill of materials of the synthetic capability "example" (CAP-300): it imports
+  io.quarkus:quarkus-bom at the stream of the release, manages every module of the capability at
+  one version (CAP-301), aligns one third-party transitive version that quarkus-bom does not manage,
+  and overrides no constraint of the core. A BOM is JVM only by nature, so it declares
+  fpsot.native=jvm-only (CAP-603). Text fragment read by examples/check-examples.py.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>org.fpsot</groupId>
+  <artifactId>fpsot-psc-example-bom</artifactId>
+  <version>1.2.0</version>
+  <packaging>pom</packaging>
+
+  <name>FPSOT PSC example, bill of materials</name>
+  <description>Manages the versions of every module of the synthetic capability example.</description>
+  <url>https://example.org/fpsot/fpsot-psc-example</url>
+
+  <licenses>
+    <license>
+      <name>Apache-2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <name>Example capability maintainers</name>
+      <organization>Example public body</organization>
+      <organizationUrl>https://example.org</organizationUrl>
+    </developer>
+  </developers>
+  <scm>
+    <connection>scm:git:https://example.org/fpsot/fpsot-psc-example.git</connection>
+    <developerConnection>scm:git:ssh://git@example.org/fpsot/fpsot-psc-example.git</developerConnection>
+    <url>https://example.org/fpsot/fpsot-psc-example</url>
+  </scm>
+
+  <properties>
+    <quarkus.platform.version>3.40.1</quarkus.platform.version>
+    <fpsot.module>bom</fpsot.module>
+    <fpsot.native>jvm-only</fpsot.native>
+    <example.postal.version>4.2.0</example.postal.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- The core first: its constraints are immutable (CAP-300). -->
+      <dependency>
+        <groupId>io.quarkus.platform</groupId>
+        <artifactId>quarkus-bom</artifactId>
+        <version>${quarkus.platform.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <!-- Every module of the capability at the one version of the release (CAP-301). -->
+      <dependency>
+        <groupId>org.fpsot</groupId>
+        <artifactId>fpsot-psc-example-model</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.fpsot</groupId>
+        <artifactId>fpsot-psc-example-rules</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.fpsot</groupId>
+        <artifactId>fpsot-psc-example-api</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.fpsot</groupId>
+        <artifactId>fpsot-psc-example-runtime</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.fpsot</groupId>
+        <artifactId>fpsot-psc-example-deployment</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.fpsot</groupId>
+        <artifactId>fpsot-psc-example-app</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <!-- A fictional third-party library that the rules module uses: the BOM aligns its version
+           for every adopter, as the platform guide asks (CAP-300). quarkus-bom does not manage it. -->
+      <dependency>
+        <groupId>net.example.postal</groupId>
+        <artifactId>postal-codes</artifactId>
+        <version>${example.postal.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+</project>

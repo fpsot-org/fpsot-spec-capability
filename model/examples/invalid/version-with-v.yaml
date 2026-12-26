@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# Invalid: the release carries a leading v, which the SemanticVersion type of the data types
+# model refuses (DAT-093, CAP-301).
+# expect-json: 'v1.0.0' does not match
+id: example
+title: {en: Example capability, fr: Capacité exemple}
+function: {en: Register a fictional license, fr: Inscrire un permis fictif}
+release: v1.0.0
+conformanceClasses: [core]
+deploymentModes: [embedded]
+quarkusStream: "3.40"
+fullSupportEnd: "2027-09-30"
+repositoryUrl: https://example.org/fpsot/fpsot-psc-example
+modules:
+  - {kind: rules, artifactId: fpsot-psc-example-rules, status: stable, nativeSince: 1.0.0}

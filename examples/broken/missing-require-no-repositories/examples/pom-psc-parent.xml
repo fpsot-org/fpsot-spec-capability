@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: Community-Spec-1.0 -->
+<!--
+  Parent POM of the synthetic capability "example" (fpsot-psc-example): one Maven reactor with the
+  fixed module kinds (CAP-100), the Enforcer rules and the dependency analysis that every POM of a
+  capability passes (CAP-303), a reproducible output timestamp (CAP-702) and the Quarkus stream of
+  the release (CAP-305). The versions are examples. This is a text fragment that
+  examples/check-examples.py reads; the specification repository never runs Maven (CAP-008).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>org.fpsot</groupId>
+  <artifactId>fpsot-psc-example-parent</artifactId>
+  <version>1.2.0</version>
+  <packaging>pom</packaging>
+
+  <name>FPSOT PSC example, parent</name>
+  <description>Parent of the modules of the synthetic capability example.</description>
+  <url>https://example.org/fpsot/fpsot-psc-example</url>
+
+  <licenses>
+    <license>
+      <name>Apache-2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <name>Example capability maintainers</name>
+      <organization>Example public body</organization>
+      <organizationUrl>https://example.org</organizationUrl>
+    </developer>
+  </developers>
+  <scm>
+    <connection>scm:git:https://example.org/fpsot/fpsot-psc-example.git</connection>
+    <developerConnection>scm:git:ssh://git@example.org/fpsot/fpsot-psc-example.git</developerConnection>
+    <url>https://example.org/fpsot/fpsot-psc-example</url>
+  </scm>
+
+  <modules>
+    <module>model</module>
+    <module>rules</module>
+    <module>api</module>
+    <module>runtime</module>
+    <module>deployment</module>
+    <module>client</module>
+    <module>bom</module>
+    <module>app</module>
+  </modules>
+
+  <properties>
+    <!-- Java release 21: the same source compiles on the 3.40 stream and on 4.x (CAP-305). -->
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- Reproducible jars (CAP-702); the release plugin updates the timestamp. -->
+    <project.build.outputTimestamp>2026-12-24T00:00:00Z</project.build.outputTimestamp>
+    <!-- The Quarkus stream with long-term support that this release targets (CAP-305, CAP-703). -->
+    <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
+    <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
+    <quarkus.platform.version>3.40.1</quarkus.platform.version>
+    <!-- Native support of this module, mirrored by every module POM (CAP-603). -->
+    <fpsot.native.since>1.0.0</fpsot.native.since>
+    <enforcer.plugin.version>3.7.0</enforcer.plugin.version>
+    <dependency.plugin.version>3.11.0</dependency.plugin.version>
+    <jandex.plugin.version>3.5.0</jandex.plugin.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>${quarkus.platform.group-id}</groupId>
+        <artifactId>${quarkus.platform.artifact-id}</artifactId>
+        <version>${quarkus.platform.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <!-- A Jandex index so that a plain-Java module joins bean discovery (CAP-103). -->
+          <groupId>io.smallrye</groupId>
+          <artifactId>jandex-maven-plugin</artifactId>
+          <version>${jandex.plugin.version}</version>
+          <executions>
+            <execution>
+              <id>make-index</id>
+              <goals>
+                <goal>jandex</goal>
+              </goals>
+            </execution>
+          </executions>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>3.4.2</version>
+          <configuration>
+            <archive>
+              <manifestEntries>
+                <!-- CAP-107: a stable module name without the module path. -->
+                <Automatic-Module-Name>org.fpsot.psc.example.${project.artifactId}</Automatic-Module-Name>
+              </manifestEntries>
+            </archive>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <plugin>
+        <!-- CAP-303: the rules that let a government consume the capability with Maven alone. -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>${enforcer.plugin.version}</version>
+        <executions>
+          <execution>
+            <id>enforce-consumable</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <banDynamicVersions/>
+                <requireReleaseDeps>
+                  <onlyWhenRelease>true</onlyWhenRelease>
+                </requireReleaseDeps>
+                <requireUpperBoundDeps/>
+                <requireMavenVersion>
+                  <version>[3.9.6,4.0.0)</version>
+                </requireMavenVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <!-- CAP-303: used and declared dependencies stay in step. -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>${dependency.plugin.version}</version>
+        <executions>
+          <execution>
+            <id>analyze</id>
+            <goals>
+              <goal>analyze-only</goal>
+            </goals>
+            <configuration>
+              <failOnWarning>true</failOnWarning>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

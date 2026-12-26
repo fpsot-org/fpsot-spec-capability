@@ -1,0 +1,25 @@
+@startuml override-precedence-fr
+' SPDX-License-Identifier: Community-Spec-1.0
+' Des beans candidats d’un type à un seul bean ou à un échec de construction (spec/fr/override.adoc, CAP-201 à CAP-203).
+title Des candidats d’un type à un seul bean ou à un échec de construction
+skinparam monochrome true
+start
+:Rassembler les beans du type et des qualificatifs;
+if (Aucun candidat?) then (oui)
+  :La construction échoue : dépendance non satisfaite (CAP-203);
+  stop
+endif
+if (Un bean non par défaut existe?) then (oui)
+  :Écarter les candidats @DefaultBean (voie 1, CAP-201);
+endif
+if (Des alternatives sélectionnées existent?) then (oui)
+  :Garder les alternatives de plus haute @Priority (voie 2, CAP-201);
+endif
+if (Exactement un bean reste?) then (oui)
+  :Ce bean est injecté (CAP-202);
+  stop
+else (non)
+  :La construction échoue : dépendance ambiguë, une égalité (CAP-202);
+  stop
+endif
+@enduml

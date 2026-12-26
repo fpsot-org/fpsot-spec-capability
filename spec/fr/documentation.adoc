@@ -1,0 +1,124 @@
+= Documentation
+include::_fpsot-terms.adoc[]
+
+Une capacité que personne ne peut installer n’est pas réutilisable.
+Cette page fixe les documents que chaque capacité livre et ce que chacun tient.
+La spécification sur la documentation possède la forme des pages de la {abbr-fpsot-first}.
+Cette page possède le contenu qu’une capacité ajoute.
+Ce sont la matrice des modules, les types fournisseurs, la table de soutien et les métadonnées que les catalogues lisent.
+
+== Fichiers du dépôt
+
+[[CAP-800]]
+*CAP-800.* Le README DOIT donner les coordonnées Maven et l’extrait qui importe la nomenclature (BOM) après `quarkus-bom`, selon CAP-302.
+Il DOIT tenir une matrice des modules avec genre, identifiant d’artefact, état et prise en charge native par module.
+Les propriétés de CAP-603 DOIVENT produire cette matrice.
+Il DOIT tenir une section de démarrage pour le mode intégré et une pour le mode distant.
+Vérification : revue du README, et `examples/check-examples.py`, qui compare la matrice avec les propriétés des POM.
+
+Le référentiel de base de l’OpenSSF demande des guides d’utilisation à son premier niveau.
+La norme des biens publics numériques demande une documentation qui permet à un inconnu de lancer le logiciel.
+Camel Quarkus publie la même matrice à partir du même genre de propriétés.
+Elle a une colonne pour la première version native.
+
+[[CAP-801]]
+*CAP-801.* Une capacité DOIT tenir un `CHANGELOG.md` sous la forme de Keep a Changelog 1.1.0.
+Chaque changement incompatible DOIT porter une marque dans son entrée.
+Vérification : revue du journal des modifications à chaque version.
+
+Keep a Changelog groupe les entrées par type et les date sous la forme ISO 8601.
+Il garde une section `Unreleased` en tête.
+Le gabarit de spécification de GovStack demande les mêmes marques d’incompatibilité dans son historique des versions.
+VCS-106 possède la promesse de compatibilité qu’une marque d’incompatibilité signale.
+
+[[CAP-802]]
+*CAP-802.* Une capacité DOIT tenir un `SECURITY.md` avec la table des versions prises en charge de CAP-703.
+Le fichier DOIT donner un contact et le processus de divulgation de SEC-060 à SEC-064.
+Vérification : revue de `SECURITY.md`.
+
+La vérification Security-Policy de Scorecard lit ce fichier pour y trouver un contact et un texte de divulgation.
+GitHub le lit pour afficher la politique du dépôt.
+
+== Documentation de référence
+
+[[CAP-803]]
+*CAP-803.* Une capacité DOIT publier un module Antora `docs/`.
+Il DOIT tenir la référence de configuration générée et la déclaration d’alignement GovStack de CAP-004.
+Il DOIT tenir la liste des types fournisseurs de CAP-207, ce qu’un adoptant peut mettre en œuvre.
+Il DOIT tenir les voies de remplacement de CAP-201 et la déclaration de CAP-506 sur le mode intégré.
+Vérification : revue du site de documentation.
+
+Quarkiverse documente ses extensions avec Antora.
+Il produit la référence de configuration avec le `quarkus-config-doc-maven-plugin` depuis Quarkus 3.14.
+La liste des types fournisseurs dit à un adoptant quels types il peut mettre en œuvre.
+Elle dit lesquels il peut seulement appeler.
+
+[[CAP-804]]
+*CAP-804.* Chaque type public d’une capacité DOIT porter une balise Javadoc `@since`.
+La construction de la Javadoc DOIT s’exécuter avec doclint activé et `failOnWarnings` fixé à `true`.
+Vérification : la configuration du plugiciel Javadoc du POM parent.
+
+La spécification de l’outil Javadoc définit `@since` et `@deprecated`.
+Le plugiciel Maven Javadoc expose `doclint` et `failOnWarnings`.
+Un avertissement qui fait échouer la construction garde complètes les balises `@since` et `@deprecated` de CAP-706.
+
+== Métadonnées et langues
+
+[[CAP-805]]
+*CAP-805.* Une capacité DOIT livrer un `publiccode.yml` avec `softwareType` fixé à `library`, un `maintenance/type` et `localisation/availableLanguages` avec `en` et `fr`.
+Vérification : `examples/check-examples.py` sur le `publiccode.yml` des exemples, et revue.
+
+Le schéma de publiccode.yml nomme ces champs et les valeurs permises de `maintenance/type` : internal, contract, community ou none.
+L’Italie rend le fichier obligatoire pour les logiciels publics, et les catalogues européens le lisent.
+Le dépôt de cette spécification en livre un aussi.
+
+[[CAP-806]]
+*CAP-806.* La documentation destinée aux utilisateurs et les contrats de données d’une capacité DOIVENT exister en anglais et en français.
+Le code source, ses commentaires et ses identifiants ne sont pas exigés dans les deux langues.
+Vérification : `langparity` sur la documentation, et revue des contrats.
+
+Le guide canadien sur la publication de code ouvert exclut la source de la politique fédérale sur les langues officielles.
+Il garde la documentation pour les utilisateurs sous cette politique.
+Les normes fédérales sur les API demandent un contenu en anglais et en français dans les charges utiles.
+Le Québec rédige ses contrats en français.
+Son cadre de référence des logiciels libres offre la LiLiQ, sa propre licence libre, pour ce besoin.
+Les données juridictionnelles de cette spécification consignent ces points avec leurs sources.
+
+[[CAP-807]]
+*CAP-807.* La documentation de référence d’une capacité DEVRAIT suivre l’ordre des sections du gabarit GovStack là où il s’applique.
+L’ordre commence par l’identifiant, l’historique des versions et la terminologie.
+Il continue par les fonctionnalités, les exigences, les structures de données, les flux de travail, les tests et le reste.
+Vérification : revue du site de documentation.
+
+Un lecteur qui connaît une brique GovStack trouve alors chaque section là où il l’attend.
+Le gabarit demande aussi que chaque exigence REQUIRED corresponde à un élément de vérification, ce que CAP-002 demande déjà.
+
+== Références
+
+=== Références normatives
+
+* link:https://keepachangelog.com/en/1.1.0/[Keep a Changelog], version 1.1.0. link:https://web.archive.org/web/20261218075332/https://keepachangelog.com/en/1.1.0/[Copie archivée]
+* link:https://docs.oracle.com/en/java/javase/21/docs/specs/javadoc/doc-comment-spec.html[Documentation Comment Specification for the Standard Doclet, JDK 21], Oracle. link:https://web.archive.org/web/20261118003303/https://docs.oracle.com/en/java/javase/21/docs/specs/javadoc/doc-comment-spec.html[Copie archivée]
+* link:https://maven.apache.org/plugins/maven-javadoc-plugin/javadoc-mojo.html[javadoc:javadoc, Maven Javadoc Plugin], Apache Maven, version 3.12.0. link:https://web.archive.org/web/20261220163846/https://maven.apache.org/plugins/maven-javadoc-plugin/javadoc-mojo.html[Copie archivée]
+* link:https://publiccodeyml.github.io/v0/schema.core.html[publiccode.yml core schema], publiccode.yml, version 0.8.0. link:https://web.archive.org/web/20261103005943/https://publiccodeyml.github.io/v0/schema.core.html[Copie archivée]
+* link:https://specs.govstack.global/architecture/5-specification-framework/5.4-specification-template.md[Specification Template, GovStack Architecture], GovStack, version 2.2.0, lu le 2026-12-24. link:https://web.archive.org/web/20261225044031/https://specs.govstack.global/architecture/5-specification-framework/5.4-specification-template.md[Copie archivée]
+
+=== Références informatives
+
+* link:https://baseline.openssf.org/versions/2026-08-28[Open Source Project Security Baseline], OpenSSF, version 2026.08.28. link:https://web.archive.org/web/20261206101357/https://baseline.openssf.org/versions/2026-08-28[Copie archivée]
+* link:https://raw.githubusercontent.com/DPGAlliance/DPG-Standard/11d578e4f894dd33ec0161fdf431e6aeb2df147d/standard.md[Digital Public Goods Standard], Digital Public Goods Alliance, source au commit 11d578e, version 1.1.6.
+* link:https://camel.apache.org/camel-quarkus/latest/reference/index.html[Camel Quarkus extensions reference], Apache Software Foundation, lu le 2026-12-24. link:https://web.archive.org/web/20210922031646/https://camel.apache.org/camel-quarkus/latest/reference/index.html[Copie archivée]
+* link:https://raw.githubusercontent.com/ossf/scorecard/c138c5e688a98b67da39a3bbd54c3289513d4f95/docs/checks.md[Scorecard checks], OpenSSF, source au commit c138c5e.
+* link:https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository[Adding a security policy to your repository], GitHub Docs, lu le 2026-12-24. link:https://web.archive.org/web/20260112184230/https://docs.github.com/en/code-security/getting-started/adding-a-security-policy-to-your-repository[Copie archivée]
+* link:https://github.com/quarkiverse/quarkiverse/wiki/DocumentingYourExtension[Documenting your extension], wiki Quarkiverse, lu le 2026-12-24. link:https://web.archive.org/web/20261225044310/https://github.com/quarkiverse/quarkiverse/wiki/DocumentingYourExtension[Copie archivée]
+* link:https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/open-source-software/guide-for-publishing-open-source-code.html[Guide for Publishing Open Source Code], Secrétariat du Conseil du Trésor du Canada, 2020-07-28. link:https://web.archive.org/web/20260515164059/https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/open-source-software/guide-for-publishing-open-source-code.html[Copie archivée]
+* link:https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/government-canada-standards-apis.html[Government of Canada Standards on APIs], Secrétariat du Conseil du Trésor du Canada, page datée du 2026-08-12. link:https://web.archive.org/web/20261017061648/https://www.canada.ca/en/government/system/digital-government/digital-government-innovations/government-canada-standards-apis.html[Copie archivée]
+* link:https://cdn-contenu.quebec.ca/cdn-contenu/gouvernement/SCT/vitrine_numeriQc/gouvernement_ouvert/Logiciel_libre/Cadre_reference_logiciels_libres.pdf[Cadre de référence des logiciels libres], Gouvernement du Québec, version 4.1, 2022-12. link:https://web.archive.org/web/20261103005101/https://cdn-contenu.quebec.ca/cdn-contenu/gouvernement/SCT/vitrine_numeriQc/gouvernement_ouvert/Logiciel_libre/Cadre_reference_logiciels_libres.pdf[Copie archivée]
+
+== Historique du document
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Changement
+|0.1.0 |2026-12-26 |Première version.
+|===

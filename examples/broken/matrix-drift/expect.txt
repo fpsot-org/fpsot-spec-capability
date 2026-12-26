@@ -1,0 +1,1 @@
+gives fpsot-psc-example-runtime the native value 1\.1\.0, but its POM says 1\.0\.0 \(CAP-603, CAP-800\)

@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# A capability at its first release that claims only the core class (CAP-003): the model, the
+# rules and the ports, with no Quarkus block yet. It still ships every required module kind.
+id: notice
+title: {en: Notice capability, fr: Capacité des avis}
+function: {en: Compute the notice period of a fictional decision, fr: Calculer le délai d’avis d’une décision fictive}
+release: 0.1.0
+conformanceClasses: [core]
+deploymentModes: [embedded]
+quarkusStream: "3.40"
+fullSupportEnd: "2027-09-30"
+repositoryUrl: https://example.net/fpsot/fpsot-psc-notice
+modules:
+  - {kind: model, artifactId: fpsot-psc-notice-model, status: preview, jvmOnly: true}
+  - {kind: rules, artifactId: fpsot-psc-notice-rules, status: preview, jvmOnly: true}
+  - {kind: api, artifactId: fpsot-psc-notice-api, status: preview, jvmOnly: true}
+  - {kind: runtime, artifactId: fpsot-psc-notice-runtime, status: experimental, jvmOnly: true}
+  - {kind: deployment, artifactId: fpsot-psc-notice-deployment, status: experimental, jvmOnly: true}
+  - {kind: client, artifactId: fpsot-psc-notice-client, status: experimental, jvmOnly: true}
+  - {kind: bom, artifactId: fpsot-psc-notice-bom, status: preview, jvmOnly: true}
+  - {kind: app, artifactId: fpsot-psc-notice-app, status: experimental, jvmOnly: true}

@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: Community-Spec-1.0
+# The Quarkus release streams that the pages of this specification name (CAP-305, CAP-703).
+# examples/check-examples.py fails when a page names a stream that this file does not list.
+# Dates are the community dates; a stream with long-term support gets twelve months of fixes.
+# "lts" says whether the stream has long-term support. "end" is the last day of community fixes,
+# or null when the stream has no fixed end yet. "checked" is the day the source was read.
+streams:
+  - stream: "3.33"
+    lts: true
+    start: "2026-03-25"
+    end: "2027-03-25"
+    source: {title: "Quarkus 4.0 released, Quarkus blog", url: "https://quarkus.io/blog/quarkus-4-0-released/", archive: "https://web.archive.org/web/20261220031755/https://quarkus.io/blog/quarkus-4-0-released/"}
+    checked: "2026-12-24"
+  - stream: "3.40"
+    lts: true
+    start: "2026-09-30"
+    end: "2027-09-30"
+    source: {title: "Quarkus 4.0 released, Quarkus blog", url: "https://quarkus.io/blog/quarkus-4-0-released/", archive: "https://web.archive.org/web/20261220031755/https://quarkus.io/blog/quarkus-4-0-released/"}
+    checked: "2026-12-24"
+  - stream: "4.0"
+    lts: false
+    start: "2026-11-25"
+    end: null
+    note: "No long-term support announced for 4.0 as of 2026-12: neither the release post nor the post on long-term support names it. The roadmap discussion names March 2027 for a 4.x stream with long-term support; to be verified when it ships."
+    source: {title: "Quarkus 4.0 released, Quarkus blog, and Long-Term Support releases, Quarkus blog", url: "https://quarkus.io/blog/quarkus-4-0-released/", archive: "https://web.archive.org/web/20261220031755/https://quarkus.io/blog/quarkus-4-0-released/"}
+    checked: "2026-12-24"
+  # Streams that a page names as the release a guide or a plugin cites, not as a target stream.
+  # Their dates were not read; they appear so that the check of CAP-703 stays complete.
+  - stream: "3.14"
+    lts: false
+    start: null
+    end: null
+    note: "Named on the documentation page as the release that introduced the quarkus-config-doc-maven-plugin; not a target stream, dates not read."
+    source: {title: "Documenting your extension, Quarkiverse wiki", url: "https://github.com/quarkiverse/quarkiverse/wiki/DocumentingYourExtension", archive: "https://web.archive.org/web/20261225044310/https://github.com/quarkiverse/quarkiverse/wiki/DocumentingYourExtension"}
+    checked: "2026-12-24"
+  - stream: "3.34"
+    lts: false
+    start: null
+    end: null
+    note: "Named on the packaging page as the release of the benchmark of the native guide; not a target stream, dates not read."
+    source: {title: "Building a native executable, Quarkus guides", url: "https://quarkus.io/guides/building-native-image", archive: "https://web.archive.org/web/20261219041029/https://quarkus.io/guides/building-native-image"}
+    checked: "2026-12-24"

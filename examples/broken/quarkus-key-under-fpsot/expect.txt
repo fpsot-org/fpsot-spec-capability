@@ -1,0 +1,1 @@
+puts a quarkus segment under the fpsot\.example\. mapping \(CAP-407\)

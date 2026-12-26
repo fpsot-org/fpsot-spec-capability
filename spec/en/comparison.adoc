@@ -1,0 +1,72 @@
+= Comparison
+include::_fpsot-terms.adoc[]
+
+This page is informative.
+It sets no rule.
+It places the capability of this specification beside four notions that readers may know under other names.
+Each row gives the English term, the French term that this specification uses for it, and what the notion covers.
+
+== Five notions
+
+[cols="2,2,4,3",options="header"]
+|===
+|Notion |French term |What it covers |Source
+
+|Business capability
+|Capacité d'affaires
+|What an organization can do, stated without its implementation. An abstract unit of enterprise architecture. The definition of The Open Group sits behind a login wall [unverified].
+|TOGAF Standard, Business Capabilities guide [unverified]
+
+|Packaged business capability
+|Capacité d'affaires conditionnée
+|A software unit that a vendor packages around one business function, with its data schema, its services and its {abbr-api-first}. A term of an analyst firm, read through vendor glossaries [unverified].
+|Analyst glossary [unverified]
+
+|Building block
+|Brique
+|A reusable software component that provides a basic digital service at scale, exposes {abbr-rest-first} APIs and ships as a container. Open or proprietary.
+|GovStack common terminology, version 2.2.0
+
+|Interoperability solution
+|Solution d'interopérabilité
+|Anything reusable that helps public bodies work together on the legal, organizational, semantic or technical plane: a framework, a guideline, a specification, a service or documented source code.
+|Regulation (EU) 2024/903, Article 2
+
+|Public Sector Capability
+|Capacité du secteur public
+|A versioned set of models, rules, contracts and software for one public-sector function, delivered as libraries first and adoptable in parts. Open by definition. The unit of this specification.
+|CAP-001
+|===
+
+== Where the capability sits
+
+A capability has the content of a packaged business capability: a model, rules, contracts and code around one function.
+It has the public purpose of a building block.
+It differs from both in one way.
+A body can consume it below the {abbr-api} level, as a plain Java module.
+That is why it claims alignment with GovStack and not compliance, under CAP-004.
+
+The notion of the European Union is the broadest of the four.
+A capability maps onto its four layers.
+The model is semantic and the contracts are technical.
+The rules carry the legal parameters, and the documentation carries the organizational part.
+The French catalog of the Interoperable Europe portal uses « solutions d'interopérabilité » for its entries.
+The business capability of enterprise architecture is the naming key: a capability of this specification implements one business capability.
+
+== References
+
+=== Informative
+
+* link:https://specs.govstack.global/architecture/2-common-terminology.md[Common Terminology, GovStack Architecture], GovStack, version 2.2.0, read 2026-12-24. link:https://web.archive.org/web/20261225043742/https://specs.govstack.global/architecture/2-common-terminology.md[Archived copy]
+* link:https://eur-lex.europa.eu/eli/reg/2024/903/oj/eng[Regulation (EU) 2024/903, Interoperable Europe Act], Official Journal of the European Union, 2024-03-13. link:https://web.archive.org/web/20261220020758/https://eur-lex.europa.eu/eli/reg/2024/903/oj/eng[Archived copy]
+* link:https://interoperable-europe.ec.europa.eu/fr/interoperabilite-resolutions-catalogue[Catalogue de solutions d'interopérabilité], Interoperable Europe, European Commission, read 2026-12-24. link:https://web.archive.org/web/20261225044143/https://interoperable-europe.ec.europa.eu/fr/interoperabilite-resolutions-catalogue[Archived copy]
+* link:https://pubs.opengroup.org/togaf-standard/business-architecture/business-capabilities.html[Business Capabilities, TOGAF Standard], The Open Group, not read at the source, login required [unverified]. link:https://web.archive.org/web/20250127081316/https://pubs.opengroup.org/togaf-standard/business-architecture/business-capabilities.html[Archived copy]
+* link:https://spryker.com/glossary/pbcs-packaged-business-capabilities[Packaged business capabilities, glossary], Spryker, vendor glossary [unverified]. link:https://web.archive.org/web/20260215194531/https://spryker.com/glossary/pbcs-packaged-business-capabilities[Archived copy]
+
+== Document history
+
+[cols="1,1,4",options="header"]
+|===
+|Version |Date |Change
+|0.1.0 |2026-12-26 |First version.
+|===

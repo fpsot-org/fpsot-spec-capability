@@ -1,11 +1,16 @@
 # Instructions for agents
 
-This repository holds an FPSOT specification.
-Replace this line with what the specification covers.
+This repository holds the FPSOT capability specification: the rules for building a Public Sector Capability (`fpsot-psc-<id>`) as plain-Java modules plus Quarkus extension blocks that a public body assembles into its own application or runs as a separate service. It owns the contract between a capability and its adopter: the module kinds, the two override routes and their precedence, the bill of materials and its import order, the names that keep two capabilities apart, the embedded and remote modes, the JVM and native packaging, the release and support window, and the documentation.
 
-- The normative text is in `spec/en/` and `spec/fr/`. Every rule has an ID such as `XYZ-001`.
-- Follow `skill/SKILL.md` when you work on this specification. The spec text wins on any difference.
+- The normative text is in `spec/en/` and `spec/fr/`. Every rule has an ID such as `CAP-201`.
+- Follow `skill/SKILL.md` when you write or review the reactor, the BOM, the extension descriptor, a rule override, the configuration, the schema, the REST paths, the mode, the native build, the image, the release or the documentation of a capability, or an application that assembles one. The spec text wins on any difference.
 - Every page exists in English and in French, with the same file name and the same IDs.
-- Terms and abbreviations come from the term base of `fpsot-spec-writing`. Add a missing term there first.
-- Do not copy text from outside standards. Summarize them in your own words and cite the exact version.
+- Terms and abbreviations come from the term base of `fpsot-spec-writing`. Add a missing term there first; `TERMS-NEEDED.md` lists the ones this spec waits for. `extension` in the term base means a clock extension: write "Quarkus extension" in plain text.
+- This is a layer 1 specification. It cites layer 0 and layer 1 specifications by rule ID, and REG-004 to REG-006 only as the example of a layer 2 specification. No specification cites it in v0.1.
+- The code specification owns the Java, Maven, Quarkus and native idioms (COD-100 to COD-114, COD-200 to COD-213). Naming owns the repository kind, packages and artifact ids (NAM-020 to NAM-023). Cite their rules; never redefine them. Nothing here restates a sibling rule.
+- Every answer to a question of assembly comes from the Quarkus build: a rule names the Maven or Quarkus gate that catches a violation. Never invent a manifest, a resolver or a file that a build would have to read (CAP-008). `model/capability.yaml` is documentation data only.
+- Legal points live in `jurisdictions/` with their sources, in informative notes or in `questions-for-counsel.adoc`, never in a rule. A text that nobody read at the source is marked `[unverified]` or « à vérifier ».
+- Versions to cite are in `support/quarkus-streams.yaml` and on the index page; `examples/check-examples.py` fails when a page names a Quarkus stream that the file does not list.
+- Examples hold synthetic data only: the capability `example`, the repository `fpsot-psc-example`, the package `org.fpsot.psc.example`, fictional bodies and documentation domains (`example.org`, `example.net`). The spec CI never runs Maven or Quarkus; the examples are text that `examples/check-examples.py` reads. When you change an example, a feature file, a page or the streams, run `bash examples/test-examples.sh`; when you change the model, run `bash model/test-model.sh`.
+- Do not copy text from Quarkus, Maven, GraalVM, GovStack, EUR-Lex or any other source. Summarize; property names, annotations, artifact ids and error names are facts. Cite each source with its version or date and an archived copy; a GitHub source is pinned to a full commit in its `raw.githubusercontent.com` form. Never cite a book.
 - Commits follow Conventional Commits and are signed. Pull requests are squash-merged.

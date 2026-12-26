@@ -26,6 +26,28 @@ jobs:
     with:
       prefix: ${{ needs.prefix.outputs.value }}
       doc-rules: true
+  examples:
+    # Checks the POM fragments, the extension descriptor, the properties, the Java, SQL and
+    # metadata examples, the README matrix, the streams and the scenarios against the structural
+    # rules of the specification, then checks that the check rejects every broken copy (CAP-008).
+    # The action installs Python and PyYAML from one hash-pinned lock and sets
+    # FPSOT_EXAMPLE_TOOLS=required. Neither Maven nor Quarkus runs here.
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: fpsot-org/GitHub-Actions/.github/actions/setup-example-tools@v0
+      - run: bash examples/test-examples.sh
+  model:
+    # Fails when a generated file drifts from model/capability.yaml, or when an example gives the
+    # wrong result (DMO-015, DMO-017). The action installs LinkML and its tools from one
+    # hash-pinned lock, at the releases that model/requirements.txt names (DMO-016).
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: fpsot-org/GitHub-Actions/.github/actions/setup-example-tools@v0
+      - run: bash model/test-model.sh
   diagrams:
     if: github.ref_type != 'tag'
     uses: fpsot-org/GitHub-Actions/.github/workflows/diagrams.yml@v0

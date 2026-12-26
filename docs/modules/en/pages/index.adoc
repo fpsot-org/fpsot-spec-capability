@@ -1,15 +1,89 @@
-= Guide
-:page-type: explanation
+= Assemble two capabilities into one application under the capability specification
+:page-type: how-to
 include::_fpsot-terms.adoc[]
 
-This page explains the specification for the people who adopt it.
-Each guide page has one type.
-It is a tutorial, a how-to guide, a reference or an explanation.
+This guide takes a public body from two capabilities on Maven Central to one Quarkus application that runs both.
+Each step cites the rule that it meets.
+The files in `examples/` follow the synthetic capability `example` through every step.
+A second synthetic capability, `notice`, stands in for the one you add.
+The guide is not legal advice.
+The page of questions for counsel lists the points that a lawyer must settle.
+
+== Decide what you take
+
+Read CAP-003.
+A capability has three {term-conformance-class} names: `core`, `service` and `deployable`.
+Take `core` alone when you want only the model, the rules and the ports in your own program.
+Take `service` when you want the Quarkus blocks and the {abbr-http-first} contracts in your own application.
+Take `deployable` when you want to run the capability as a separate service.
+That service is an assembly built on the model of the reference assembly.
+
+== Pick the stream and import the BOMs
+
+Read the Quarkus stream of each capability in its `CapabilityDescriptor` and in its `SECURITY.md`, under CAP-703.
+Both capabilities must share one stream, under CAP-301.
+Import `io.quarkus:quarkus-bom` first, then the BOM of each capability, under CAP-302.
+The file `examples/pom-adopter.xml` shows the order.
+Never override a constraint of the core: the earlier import wins, and your own `dependencyManagement` wins over every import.
+
+== Add the blocks
+
+In embedded mode, add the `-runtime` artifact of each capability as a dependency.
+Its deployment module follows through the extension descriptor of CAP-104.
+In remote mode, add the `-api` and `-client` artifacts instead and none of `-rules`, `-runtime` or `-deployment`, under CAP-507.
+The build refuses two providers of one extension capability name, under CAP-105, so two copies of one capability never coexist.
+Keep the optional integrations out unless you need them, under CAP-304.
+
+== Give each capability its names
+
+Each capability owns one schema, one datasource and one persistence unit, all named by its id, under CAP-401.
+Set `quarkus.flyway.<id>.locations`, `quarkus.flyway.<id>.schemas`, `quarkus.hibernate-orm.<id>.datasource` and `quarkus.hibernate-orm.<id>.database.default-schema` for `example` and for `notice`.
+Set the {abbr-rest-first} root of your application with `quarkus.rest.path`, under CAP-403.
+Each capability already starts its paths with its id and a major version, such as `/example/v1/licenses`, so they never collide.
+Set `quarkus.smallrye-openapi.<id>.scan-profiles` for each one, under CAP-404, and you get one OpenAPI document per capability beside your own.
+The file `examples/application.properties` shows every key for `example`.
+
+== Replace a rule
+
+Read the list of provider types in the documentation of the capability, under CAP-803.
+A provider type is a type you may implement, under CAP-207.
+Declare a bean of the same type and the default steps aside, under route 1 of CAP-201.
+When you keep two candidates, give yours `@Alternative` and a `@Priority`, under route 2.
+In a chain of rules, 2000 or more runs before every default and below 1000 runs after, under CAP-205.
+A tie fails your build, under CAP-202, and the message names the type.
+
+The file `examples/OverrideTest.java` shows the three cases.
+
+== Choose the mode
+
+Set `fpsot.<id>.mode` to `embedded` or `remote` for each capability, under CAP-501.
+In remote mode, set `quarkus.rest-client.<id>.url` and its timeouts for the `-client` artifact, under CAP-502.
+Then deploy a service assembly of the capability, built in embedded mode on the model of its `-app`, under CAP-507.
+The `-app` itself serves tests and demonstrations only, under CAP-308.
+A port behaves the same in both modes, because every port operation opens its own transaction, under CAP-500.
+Every event of the contract reaches you through the outbox in both modes, under CAP-508.
+
+Mark your calls to non-idempotent writes with an `Idempotency-Key`, under CAP-503.
+
+== Build, test and ship
+
+Build a `fast-jar` by default, under CAP-600.
+Build natively only when you measured a startup or memory need, under CAP-602.
+Every module of both capabilities must then declare native support, under CAP-603.
+Each capability proves its classes with its own suite against its reference assembly, under CAP-900.
+Run the plain tests of `core` in your own program, and write a composition test on the model of CAP-902.
+Pin your base image by digest and sign it, under CAP-607.
+
+== Read the jurisdiction data
+
+Open `jurisdictions/ca.yaml`, `jurisdictions/ca/qc.yaml` or `jurisdictions/fr.yaml` for the support windows, the language duties and the licenses of your jurisdiction.
+Where a row says that nobody read its source, ask a lawyer.
+The support window of each capability release follows its Quarkus stream, under CAP-703.
 
 == Document history
 
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.1.0 |2026-11-03 |First version.
+|0.1.0 |2026-12-26 |First version.
 |===

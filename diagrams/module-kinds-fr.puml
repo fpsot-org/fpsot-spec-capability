@@ -1,0 +1,39 @@
+@startuml module-kinds-fr
+' SPDX-License-Identifier: Community-Spec-1.0
+' Les modules d’une capacité et leurs dépendances permises (spec/fr/modules.adoc, CAP-100 à CAP-105).
+title Les modules d’une capacité et leurs dépendances permises
+skinparam monochrome true
+skinparam componentStyle rectangle
+package "Java ordinaire, sans importation de cadriciel (CAP-101)" {
+  [fpsot-psc-example-model] as model
+  [fpsot-psc-example-rules] as rules
+  [fpsot-psc-example-api] as api
+}
+package "Extension Quarkus (COD-201)" {
+  [fpsot-psc-example-runtime] as runtime
+  [fpsot-psc-example-deployment] as deployment
+}
+[fpsot-psc-example-client] as client
+[fpsot-psc-example-app\n(assemblage de référence, CAP-308)] as app
+[fpsot-psc-example-bom\n(gère chaque version, CAP-300)] as bom
+rules --> model
+api --> model
+runtime --> rules
+runtime --> api
+runtime --> [io.quarkus:quarkus-core]
+deployment --> runtime
+client --> api
+app --> runtime
+app --> client
+bom ..> model : gère
+bom ..> runtime : gère
+bom ..> app : gère
+note right of deployment
+  Jamais l’inverse :
+  runtime ne dépend jamais
+  de deployment. Une application
+  ne dépend que de runtime; le
+  module deployment suit par
+  le descripteur.
+end note
+@enduml

@@ -1,0 +1,1 @@
+declares neither fpsot\.native\.since nor fpsot\.native=jvm-only \(CAP-603\)

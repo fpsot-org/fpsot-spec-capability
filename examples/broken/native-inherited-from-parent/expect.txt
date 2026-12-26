@@ -1,0 +1,1 @@
+the parent POM declares a native property.*\(CAP-603\)

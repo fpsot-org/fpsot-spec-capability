@@ -1,0 +1,29 @@
+# Comparison data. The format is defined by fpsot-spec-doc (model/jurisdiction.yaml).
+# The Québec rows rest on the Cadre de référence des logiciels libres, version 4.1 of December
+# 2022, read on 2026-12-24, and on the page of the Architecture d’entreprise gouvernementale,
+# updated 2026-12-15. The Loi sur la gouvernance et la gestion des ressources informationnelles
+# was not read at LégisQuébec, which refuses automated readers; its rows are marked to be verified.
+# This file is informational and not legal advice.
+code: CA-QC
+name: {en: Québec, fr: Québec}
+rows:
+  - id: CAP-704
+    text: {en: "No Québec instrument read sets a support duration for a free-software component; the free-software framework asks a body to assess the community, the maturity and the comparable initiatives of a product before it adopts it. To be verified.", fr: "Aucun instrument québécois lu ne fixe une durée de soutien pour un composant libre; le cadre de référence des logiciels libres demande à un organisme d’évaluer la communauté, la maturité et les initiatives comparables d’un produit avant de l’adopter. À vérifier."}
+    status: not-covered
+    source: {title: "Cadre de référence des logiciels libres, chapters 4.1 to 4.3", version: "4.1", date: "2022-12", url: "https://cdn-contenu.quebec.ca/cdn-contenu/gouvernement/SCT/vitrine_numeriQc/gouvernement_ouvert/Logiciel_libre/Cadre_reference_logiciels_libres.pdf", archive: "https://web.archive.org/web/20261103005101/https://cdn-contenu.quebec.ca/cdn-contenu/gouvernement/SCT/vitrine_numeriQc/gouvernement_ouvert/Logiciel_libre/Cadre_reference_logiciels_libres.pdf"}
+    last_checked: "2026-12-24"
+  - id: CAP-001
+    text: {en: "The free-software framework rests on the act on the governance of information resources, which since its 2017 update asks the officers in charge to consider every technology that offers savings or benefits, including free software; the framework asks to target projects with a potential for pooling and to consider solutions built on a base of free software. The act itself was not read at the source; to be verified.", fr: "Le cadre de référence des logiciels libres repose sur la loi sur la gouvernance et la gestion des ressources informationnelles, qui depuis sa mise à jour de 2017 demande aux dirigeants de considérer l’ensemble des technologies offrant un potentiel d’économies ou de bénéfices, dont les logiciels libres; le cadre demande de cibler les projets à potentiel de mutualisation et de considérer des solutions s’appuyant sur un socle de logiciels libres. La loi elle-même n’a pas été lue à la source; à vérifier."}
+    status: same
+    source: {title: "Cadre de référence des logiciels libres, chapters 1, 7.2 and 7.3", version: "4.1", date: "2022-12", url: "https://cdn-contenu.quebec.ca/cdn-contenu/gouvernement/SCT/vitrine_numeriQc/gouvernement_ouvert/Logiciel_libre/Cadre_reference_logiciels_libres.pdf", archive: "https://web.archive.org/web/20261103005101/https://cdn-contenu.quebec.ca/cdn-contenu/gouvernement/SCT/vitrine_numeriQc/gouvernement_ouvert/Logiciel_libre/Cadre_reference_logiciels_libres.pdf"}
+    last_checked: "2026-12-24"
+  - id: CAP-806
+    text: {en: "The free-software framework explains that the Licence Libre du Québec was written for the need to conclude contracts in French under Québec civil law; the Architecture d’entreprise gouvernementale lists the web accessibility standard SGQRI 008 3.0 among its documents. The language obligations of a Québec public body under its own statutes were not read; to be verified.", fr: "Le cadre de référence des logiciels libres explique que la Licence Libre du Québec a été rédigée pour le besoin de conclure des contrats en français selon le droit civil québécois; l’Architecture d’entreprise gouvernementale compte le standard d’accessibilité des sites Web SGQRI 008 3.0 parmi ses documents. Les obligations linguistiques d’un organisme public québécois selon ses propres lois n’ont pas été lues; à vérifier."}
+    status: stricter
+    source: {title: "Cadre de référence des logiciels libres, chapter 3.2.2", version: "4.1", date: "2022-12", url: "https://cdn-contenu.quebec.ca/cdn-contenu/gouvernement/SCT/vitrine_numeriQc/gouvernement_ouvert/Logiciel_libre/Cadre_reference_logiciels_libres.pdf", archive: "https://web.archive.org/web/20261103005101/https://cdn-contenu.quebec.ca/cdn-contenu/gouvernement/SCT/vitrine_numeriQc/gouvernement_ouvert/Logiciel_libre/Cadre_reference_logiciels_libres.pdf"}
+    last_checked: "2026-12-24"
+  - id: CAP-006
+    text: {en: "The free-software framework sorts licenses into permissive ones, such as MIT, BSD, Apache and LiLiQ-P, and reciprocal ones, such as GPL and LiLiQ-R; the Licence Libre du Québec exists in three variants by degree of reciprocity and is recognized by the Open Source Initiative. Whether a body may combine LiLiQ additions with an Apache-2.0 core is question 4 for counsel.", fr: "Le cadre de référence des logiciels libres classe les licences en permissives, comme MIT, BSD, Apache et LiLiQ-P, et en réciproques, comme GPL et LiLiQ-R; la Licence Libre du Québec existe en trois variantes selon le degré de réciprocité et est reconnue par l’Open Source Initiative. La combinaison d’ajouts sous LiLiQ avec un cœur Apache-2.0 est la question 4 pour les conseillers juridiques."}
+    status: same
+    source: {title: "Cadre de référence des logiciels libres, chapter 3.2", version: "4.1", date: "2022-12", url: "https://cdn-contenu.quebec.ca/cdn-contenu/gouvernement/SCT/vitrine_numeriQc/gouvernement_ouvert/Logiciel_libre/Cadre_reference_logiciels_libres.pdf", archive: "https://web.archive.org/web/20261103005101/https://cdn-contenu.quebec.ca/cdn-contenu/gouvernement/SCT/vitrine_numeriQc/gouvernement_ouvert/Logiciel_libre/Cadre_reference_logiciels_libres.pdf"}
+    last_checked: "2026-12-24"
