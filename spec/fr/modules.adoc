@@ -163,7 +163,7 @@ Le nom paraît dans la ligne de démarrage de l’application, qui liste les fon
 * link:https://quarkus.io/guides/extension-writing-dev-service[Writing a Dev Service], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260811112342/https://quarkus.io/guides/extension-writing-dev-service[Copie archivée]
 * link:https://quarkus.io/guides/modularity[Modularity], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20260717232310/https://quarkus.io/guides/modularity[Copie archivée]
 * link:https://docs.spring.io/spring-modulith/reference/fundamentals.html[Fundamentals, Spring Modulith reference], Broadcom, version 2.2.0. link:https://web.archive.org/web/20261124151506/https://docs.spring.io/spring-modulith/reference/fundamentals.html[Copie archivée]
-* link:https://groups.google.com/g/quarkus-dev/c/L1w88Nq-6XQ[New SplitPackageProcessor Warning], liste de diffusion quarkus-dev. link:https://web.archive.org/web/20261225044421/https://groups.google.com/g/quarkus-dev/c/L1w88Nq-6XQ[Copie archivée]
+* link:https://raw.githubusercontent.com/quarkusio/quarkus/e5a274a5079dae1181adde8965eb053ded0051bc/extensions/arc/deployment/src/main/java/io/quarkus/arc/deployment/SplitPackageProcessor.java[SplitPackageProcessor.java], projet Quarkus, source au commit e5a274a.
 * link:https://maven.apache.org/plugins/maven-artifact-plugin/plugin-issues.html[Plugins with reproducibility issues], Apache Maven, lu le 2026-12-24. link:https://web.archive.org/web/20261020235833/https://maven.apache.org/plugins/maven-artifact-plugin/plugin-issues.html[Copie archivée]
 
 == Historique du document

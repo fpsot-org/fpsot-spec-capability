@@ -54,8 +54,8 @@ L’assemblage DOIT posséder `quarkus.rest.path` et `quarkus.http.root-path`.
 Vérification : `examples/check-examples.py`, qui refuse `@ApplicationPath` dans un exemple et un `@Path` hors de `/<id>`, et la revue.
 
 Quarkus REST a un seul chemin racine par application.
-En 2021, une seconde classe portant `@ApplicationPath` faisait échouer la construction.
-Le message était `Multiple classes have been annotated with @ApplicationPath` [à vérifier pour la formulation actuelle].
+Le guide RESTEasy Classic dit qu’une seconde classe `Application` fait échouer la construction avec le message `Multiple classes have been annotated with @ApplicationPath which is currently not supported`.
+La formulation de Quarkus REST pour le même cas n’a pas été lue [à vérifier].
 Quarkus détecte les points d’accès en double au moment de la construction.
 Il échoue quand le chemin, la méthode et les types de média coïncident.
 
@@ -176,7 +176,7 @@ Une boîte d’envoi par application est l’hypothèse sûre.
 * link:https://raw.githubusercontent.com/flyway/flyway/97a7cee037a4ad1a2a5579bbf53ad091f408b242/README.md[Flyway README], Redgate, source au commit 97a7cee, version 13.15.0.
 * link:https://www.postgresql.org/docs/current/ddl-schemas.html[Schemas, PostgreSQL documentation], PostgreSQL Global Development Group, version courante. link:https://web.archive.org/web/20261220092448/https://www.postgresql.org/docs/current/ddl-schemas.html[Copie archivée]
 * link:https://quarkus.io/blog/path-resolution-in-quarkus[Path resolution in Quarkus], blogue Quarkus, 2021-03-04. link:https://web.archive.org/web/20260617104348/https://quarkus.io/blog/path-resolution-in-quarkus[Copie archivée]
-* link:https://groups.google.com/g/quarkus-dev/c/msROQvP3wec[Quarkus support for multiple @ApplicationPaths?], liste de diffusion quarkus-dev, 2021. link:https://web.archive.org/web/20261225044400/https://groups.google.com/g/quarkus-dev/c/msROQvP3wec[Copie archivée]
+* link:https://raw.githubusercontent.com/quarkusio/quarkus/e5a274a5079dae1181adde8965eb053ded0051bc/docs/src/main/asciidoc/resteasy.adoc[Using RESTEasy Classic, Only a single Jakarta REST application], guides Quarkus, source au commit e5a274a.
 * link:https://smallrye.io/smallrye-config/Main/config/mappings/[Mappings, SmallRye Config], SmallRye, lu le 2026-12-24. link:https://web.archive.org/web/20260514041344/https://smallrye.io/smallrye-config/Main/config/mappings/[Copie archivée]
 * link:https://debezium.io/documentation/reference/stable/quarkus/outbox.html[Debezium Quarkus outbox extension], Debezium, version stable, lu le 2026-12-24. link:https://web.archive.org/web/20261225044444/https://debezium.io/documentation/reference/stable/quarkus/outbox.html[Copie archivée]
 * link:https://docs.spring.io/spring-modulith/reference/events.html[Working with Application Events, Spring Modulith reference], Broadcom, version 2.2.0. link:https://web.archive.org/web/20261104005229/https://docs.spring.io/spring-modulith/reference/events.html[Copie archivée]
