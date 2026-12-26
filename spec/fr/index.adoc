@@ -251,5 +251,5 @@ Un fait que personne n’a lu à sa source porte la marque [à vérifier].
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.1.0 |Non publiée |Première version.
+|0.1.0 |2026-12-26 |Première version.
 |===

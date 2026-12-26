@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-26
+
 ### Added
 
 - What a capability is, CAP-001 to CAP-008: a versioned set of models, rules, contracts and software for one public-sector function, with one id that names the repository, the artifacts, the root package, the configuration prefix, the REST path segment and the database schema; a stable identifier and a testability class per contract rule; the conformance classes `core`, `service` and `deployable`; GovStack alignment stated per capability and never claimed as compliance in embedded mode, with an optional adapter module; the component-level indicators of the Digital Public Goods Standard; the French term « capacité » glossed against « brique » and « solution d'interopérabilité »; no manifest, since Maven POMs and Quarkus extension descriptors alone assemble a capability and the model is documentation data.
@@ -59,4 +61,5 @@ The rules below rest on inference from documented building blocks rather than on
 - The Wayback Machine copies of the SILL dataset page and of a few other pages are older than the text read; the Quarkus guides, the GovStack pages and the wiki pages were saved on 2026-12-25.
 - The `examples` job reads text only; the first `fpsot-psc-*` repository, the registry proof of concept of CAP-903, is where the rules get built for real.
 
-[Unreleased]: https://github.com/fpsot-org/fpsot-spec-capability/commits/main
+[Unreleased]: https://github.com/fpsot-org/fpsot-spec-capability/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/fpsot-org/fpsot-spec-capability/releases/tag/v0.1.0
