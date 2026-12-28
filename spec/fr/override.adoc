@@ -125,10 +125,10 @@ Vérification : revue des conditions, et `examples/application.properties`.
 
 Quarkus évalue `@IfBuildProperty` au moment de la construction, et une valeur fixée à l’exécution n’a aucun effet sur lui.
 Cela fait de la propriété le bon outil pour un choix fixé par assemblage, comme le mode de CAP-501.
-Le membre `enableIfMissing` vaut `false` par défaut, donc un bean est inactif quand la propriété est absente.
-L’adaptateur du mode par défaut déclare donc `enableIfMissing = true`, comme le montre `examples/LocalLicenseAdapter.java`.
 Cela en fait le mauvais outil pour une règle.
 Un organisme remplace une règle par l’une des deux voies de CAP-201.
+Le membre `enableIfMissing` vaut `false` par défaut, donc un bean est inactif quand la propriété est absente.
+L’adaptateur du mode par défaut déclare donc `enableIfMissing = true`, comme le montre `examples/LocalLicenseAdapter.java`.
 
 == Ce sur quoi un adoptant peut compter
 

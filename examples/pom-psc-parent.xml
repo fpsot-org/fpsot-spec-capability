@@ -143,7 +143,7 @@
           </execution>
           <execution>
             <!-- COD-201: a module other than -deployment never depends on a deployment artifact.
-                 The -deployment module sets fpsot.enforcer.deployment-ban.skip to true in its own POM.
+                 A real -deployment POM sets fpsot.enforcer.deployment-ban.skip to true.
                  Test scope stays allowed, since an extension test brings deployment artifacts there. -->
             <id>enforce-no-deployment</id>
             <goals>

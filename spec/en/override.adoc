@@ -122,10 +122,10 @@ Check: review of the conditions, and `examples/application.properties`.
 
 Quarkus evaluates `@IfBuildProperty` at build time, and a value set at run time has no effect on it.
 That makes the property the right tool for a choice fixed per assembly, such as the mode of CAP-501.
-The member `enableIfMissing` defaults to `false`, so a bean is off when the property is absent.
-The adapter of the default mode therefore declares `enableIfMissing = true`, as `examples/LocalLicenseAdapter.java` shows.
 It makes the property the wrong tool for a rule.
 A body replaces a rule by one of the two routes of CAP-201.
+The member `enableIfMissing` defaults to `false`, so a bean is off when the property is absent.
+The adapter of the default mode therefore declares `enableIfMissing = true`, as `examples/LocalLicenseAdapter.java` shows.
 
 == What an adopter may rely on
 
