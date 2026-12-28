@@ -22,8 +22,8 @@ Il refuse aussi une version de noyau incompatible.
 Cette spécification dirige le nommage et l’empaquetage d’une capacité vers ces barrières.
 Un organisme qui assemble plusieurs capacités obtient alors une erreur de construction au lieu d’une surprise à l’exécution.
 
-Un nom de capacité d’extension est la fonctionnalité qu’une extension Quarkus déclare dans `quarkus-extension.yaml`.
-Ce n’est pas une capacité au sens de cette spécification.
+Un nom de capacité d’extension est un nom qu’une extension Quarkus fournit par son descripteur d’extension.
+Ce n’est ni la fonctionnalité de l’extension, ni une capacité au sens de cette spécification.
 
 image::../../diagrams/module-kinds-fr.svg["Les modules d’une capacité et leurs dépendances permises : les modules model, rules et api tiennent du Java ordinaire et n’importent aucun cadriciel; le module runtime dépend d’eux et du noyau Quarkus; le module deployment dépend du module runtime; le module client dépend du module api; le module app assemble chaque bloc; le module bom gère les versions de tous."]
 
@@ -144,15 +144,15 @@ Il n’alimente jamais une construction.
 
 == Pages
 
-* xref:modules.adoc[Modules] fixe les genres de modules, leurs suffixes et leurs frontières d’importation, CAP-100 à CAP-115.
-* xref:override.adoc[Remplacement] fixe les deux voies par lesquelles un adoptant remplace une règle, leur préséance et les échecs, CAP-200 à CAP-215.
-* xref:assembly.adoc[Assemblage] fixe la nomenclature, son ordre d’importation et l’assemblage de référence, CAP-300 à CAP-315.
-* xref:collisions.adoc[Collisions] fixe les noms qui gardent deux capacités distinctes dans une application, CAP-400 à CAP-419.
-* xref:embedded-and-remote.adoc[Intégré et distant] fixe comment un port s’exécute dans un processus ou derrière un réseau, CAP-500 à CAP-512.
-* xref:packaging.adoc[Empaquetage] fixe l’artefact {abbr-jvm-first}, l’option native et l’image de conteneur, CAP-600 à CAP-615.
-* xref:release-and-support.adoc[Publication et soutien] fixe Maven Central, la chaîne d’approvisionnement et la fenêtre de soutien, CAP-700 à CAP-712.
-* xref:documentation.adoc[Documentation] fixe ce qu’une capacité documente, CAP-800 à CAP-810.
-* xref:conformance.adoc[Conformité] fixe la suite, le test de composition et la preuve de concept, CAP-900 à CAP-906.
+* xref:modules.adoc[Modules] fixe les genres de modules, leurs suffixes et leurs frontières d’importation, CAP-100 à CAP-110.
+* xref:override.adoc[Remplacement] fixe les deux voies par lesquelles un adoptant remplace une règle, leur préséance et les échecs, CAP-200 à CAP-208.
+* xref:assembly.adoc[Assemblage] fixe la nomenclature, son ordre d’importation et l’assemblage de référence, CAP-300 à CAP-309.
+* xref:collisions.adoc[Collisions] fixe les noms qui gardent deux capacités distinctes dans une application, CAP-400 à CAP-410.
+* xref:embedded-and-remote.adoc[Intégré et distant] fixe comment un port s’exécute dans un processus ou derrière un réseau, CAP-500 à CAP-508.
+* xref:packaging.adoc[Empaquetage] fixe l’artefact {abbr-jvm-first}, l’option native et l’image de conteneur, CAP-600 à CAP-609.
+* xref:release-and-support.adoc[Publication et soutien] fixe Maven Central, la chaîne d’approvisionnement et la fenêtre de soutien, CAP-700 à CAP-708.
+* xref:documentation.adoc[Documentation] fixe ce qu’une capacité documente, CAP-800 à CAP-807.
+* xref:conformance.adoc[Conformité] fixe la suite, le test de composition et la preuve de concept, CAP-900 à CAP-904.
 
 Deux pages informatives suivent les règles.
 
@@ -168,7 +168,7 @@ Elle cite les règles des spécifications des couches 0 et 1 par leur numéro.
 Elle possède les paquets et les identifiants d’artefact selon NAM-021 à NAM-023.
 * La spécification sur le code possède les idiomes Java, Maven, Quarkus et natifs, COD-100 à COD-114 et COD-200 à COD-213.
 Cette spécification les cite et ajoute le contrat d’une capacité.
-La page des règles remplaçables de la spécification sur le code pointe ici dès sa prochaine version corrective.
+La page des règles remplaçables de la spécification sur le code pointe ici depuis sa version 0.1.2.
 * La spécification sur l’{abbr-api} possède les chemins de ressources selon API-010 et le chemin de base selon API-019.
 Elle possède la description selon API-022 et les événements selon API-100 à API-104.
 * La spécification sur les décisions renvoie le contrat de remplacement à cette spécification selon DEC-003.
@@ -190,7 +190,7 @@ Aucune spécification ne cite celle-ci dans la version 0.1.
 Cette version cite ces versions des autres spécifications.
 
 * Rédaction v0.2.18, nommage v0.5.2 et documentation v0.3.1.
-* Code v0.1.1, décisions v0.3.0, types de données v0.2.0 et modèles de données v0.1.2.
+* Code v0.1.2, décisions v0.3.0, types de données v0.2.0 et modèles de données v0.1.2.
 * API RESTful v0.2.0, tests v0.1.1, sécurité v0.1.1, observabilité v0.1.1 et contrôle de version v0.3.1.
 * Registres v0.2.0, comme exemple de spécification de couche 2.
 
@@ -251,5 +251,6 @@ Un fait que personne n’a lu à sa source porte la marque [à vérifier].
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
+|0.1.1 |Non publiée |Corrige les plages de règles de la liste des pages, le nom de capacité d’extension et la version de la spécification sur le code.
 |0.1.0 |2026-12-26 |Première version.
 |===

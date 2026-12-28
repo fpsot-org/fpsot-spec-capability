@@ -88,9 +88,14 @@ Un module adaptateur qui met en œuvre un port de la capacité DOIT fournir `org
 Un module NE DOIT PAS fournir un nom de capacité d’extension sous l’identifiant d’une autre capacité.
 Vérification : `examples/check-examples.py` sur `examples/pom-runtime.xml`, et revue.
 
-Un nom de capacité d’extension est la fonctionnalité qu’une extension Quarkus déclare dans `quarkus-extension.yaml`, non une capacité de cette spécification.
+Un nom de capacité d’extension n’est ni la fonctionnalité d’une extension, ni une capacité de cette spécification.
+L’élément `<capabilities><provides>` du but `extension-descriptor` le déclare.
+Le but l’écrit comme `provides-capabilities` dans `META-INF/quarkus-extension.properties`.
+Une fonctionnalité en double échoue plutôt avec `Multiple extensions registered a feature of the same name:`.
+
 Le guide des capacités permet un fournisseur par nom dans une application.
 Deux fournisseurs font échouer la construction avec une `IllegalStateException`, et une capacité requise manquante aussi.
+Le message pour deux fournisseurs commence par `Please make sure there is only one provider of the following capabilities:`.
 Deux mises en œuvre d’un port dans un assemblage font donc échouer la construction sans code supplémentaire.
 L’étape `CapabilityAggregationStep` de Quarkus collecte les noms et signale les conflits.
 Quarkus 4.0 a changé la signature de `CapabilityContract` en `of(extension, provides, requires)`.
@@ -171,5 +176,6 @@ Le nom paraît dans la ligne de démarrage de l’application, qui liste les fon
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
+|0.1.1 |Non publiée |Corrige la note de CAP-105 sur la façon de déclarer un nom de capacité d’extension.
 |0.1.0 |2026-12-26 |Première version.
 |===

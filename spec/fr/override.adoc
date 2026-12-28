@@ -32,6 +32,9 @@ La référence CDI de Quarkus décrit `@DefaultBean` comme une capacité que CDI
 Le résolveur ArC le traite comme un bean de réserve.
 Il écarte la réserve en premier dès qu’un bean non par défaut des mêmes types existe.
 
+Quarkus 4.0 déprécie `@DefaultBean` en vue de son retrait et renvoie à `jakarta.enterprise.inject.Reserve` avec `@Priority`.
+La Javadoc de `@DefaultBean` dit qu’un bean de réserve sans priorité n’est pas inscrit.
+
 == Deux voies
 
 [[CAP-201]]
@@ -75,10 +78,17 @@ Seule une condition qui dépend d’une configuration `RUN_TIME` PEUT échouer a
 Vérification : `examples/OverrideTest.java`, qui attend l’échec de la construction sans le fournisseur.
 
 Quarkus résout l’injection au moment de la construction, donc un point d’injection non satisfait fait déjà échouer la construction.
-Un fournisseur qu’une étape de construction cherche par son nom a besoin de l’erreur de validation explicite.
-Le guide d’intégration CDI montre le motif : consommer `ValidationPhaseBuildItem`, produire `ValidationErrorBuildItem`.
+ArC le signale par `Unsatisfied dependency for type`, une fois par point d’injection.
+La preuve de concept du registre a montré qu’ArC échoue sur ces points d’injection avant de lire un `ValidationErrorBuildItem`.
+Dans la preuve, une vérification qui nomme le fournisseur absent s’exécute après la découverte des beans et lève `UnsatisfiedResolutionException`.
+Le guide d’intégration CDI montre le motif pour un fournisseur qu’une étape de construction cherche par son nom.
+La classe est la classe imbriquée `ValidationPhaseBuildItem.ValidationErrorBuildItem`.
+
 Une valeur que seul le déploiement connaît, comme une clé, ne peut pas échouer avant le démarrage.
-`ConfigurationException` vit dans `io.quarkus.runtime.configuration`, et sa Javadoc n’a pas été lue [à vérifier].
+`ConfigurationException` vit dans `io.quarkus.runtime.configuration`, et sa Javadoc la décrit comme un échec de configuration.
+SmallRye Config fait échouer le démarrage avec sa propre `io.smallrye.config.ConfigValidationException` pour une clé inconnue sous `fpsot.<id>.`.
+Son message porte le code `SRCFG00050` et les mots `does not map to any root`.
+À confirmer en v0.2.0 : si la règle garde `ValidationErrorBuildItem`, et comment elle traite `ConfigValidationException`.
 
 [[CAP-204]]
 *CAP-204.* Une capacité NE DOIT PAS employer `java.util.ServiceLoader` pour choisir un seul fournisseur.
@@ -115,6 +125,8 @@ Vérification : revue des conditions, et `examples/application.properties`.
 
 Quarkus évalue `@IfBuildProperty` au moment de la construction, et une valeur fixée à l’exécution n’a aucun effet sur lui.
 Cela fait de la propriété le bon outil pour un choix fixé par assemblage, comme le mode de CAP-501.
+Le membre `enableIfMissing` vaut `false` par défaut, donc un bean est inactif quand la propriété est absente.
+L’adaptateur du mode par défaut déclare donc `enableIfMissing = true`, comme le montre `examples/LocalLicenseAdapter.java`.
 Cela en fait le mauvais outil pour une règle.
 Un organisme remplace une règle par l’une des deux voies de CAP-201.
 
@@ -159,6 +171,9 @@ Le test s’exécute dans le module de déploiement, non dans une application, c
 
 * link:https://raw.githubusercontent.com/quarkusio/quarkus/e5a274a5079dae1181adde8965eb053ded0051bc/independent-projects/arc/processor/src/main/java/io/quarkus/arc/processor/Beans.java[Beans.java, processeur ArC], Quarkus, source au commit e5a274a.
 * link:https://raw.githubusercontent.com/quarkusio/quarkus/e5a274a5079dae1181adde8965eb053ded0051bc/extensions/arc/runtime/src/main/java/io/quarkus/arc/properties/IfBuildProperty.java[IfBuildProperty.java], Quarkus, source au commit e5a274a.
+* link:https://raw.githubusercontent.com/quarkusio/quarkus/d5ffb48daf4508f955da34ec142425c9a926856b/extensions/arc/deployment/src/main/java/io/quarkus/arc/deployment/ValidationPhaseBuildItem.java[ValidationPhaseBuildItem.java], Quarkus 3.40.2, source au commit d5ffb48.
+* link:https://raw.githubusercontent.com/quarkusio/quarkus/d5ffb48daf4508f955da34ec142425c9a926856b/core/runtime/src/main/java/io/quarkus/runtime/configuration/ConfigurationException.java[ConfigurationException.java], Quarkus 3.40.2, source au commit d5ffb48.
+* link:https://raw.githubusercontent.com/quarkusio/quarkus/61a3805983731979f1f6ad251e915f73f3ccf200/independent-projects/arc/runtime/src/main/java/io/quarkus/arc/DefaultBean.java[DefaultBean.java], Quarkus 4.0.2.1, source au commit 61a3805.
 * link:https://siom79.github.io/japicmp/MavenPlugin.html[japicmp Maven plugin], japicmp, lu le 2026-12-24. link:https://web.archive.org/web/20260814005222/https://siom79.github.io/japicmp/MavenPlugin.html[Copie archivée]
 * link:https://revapi.org/revapi-java/0.28.4/differences.html[Java API differences], Revapi, version 0.28.4. link:https://web.archive.org/web/20260618150637/https://revapi.org/revapi-java/0.28.4/differences.html[Copie archivée]
 * link:https://raw.githubusercontent.com/apache/commons-parent/33f58d82576329889501452e9f3bcb52cb534b5a/pom.xml[commons-parent pom.xml], Apache Commons, source au commit 33f58d8.
@@ -173,5 +188,6 @@ Le test s’exécute dans le module de déploiement, non dans une application, c
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
+|0.1.1 |Non publiée |Corrige les notes de CAP-203 sur les types d’échec, et ajoute la note sur Quarkus 4.0 à CAP-200 et la note sur `enableIfMissing` à CAP-206.
 |0.1.0 |2026-12-26 |Première version.
 |===

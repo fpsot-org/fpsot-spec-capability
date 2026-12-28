@@ -52,9 +52,13 @@ The assembly MUST own `quarkus.rest.path` and `quarkus.http.root-path`.
 Check: `examples/check-examples.py`, which refuses `@ApplicationPath` in an example and a `@Path` outside `/<id>`, and review.
 
 Quarkus REST has one root path per application.
-The RESTEasy Classic guide says that a second `Application` class fails the build with the message `Multiple classes have been annotated with @ApplicationPath which is currently not supported`.
-The wording of Quarkus REST for the same case was not read [unverified].
+Quarkus REST fails the build with a `RuntimeException` whose message starts with `More than one Application class:`.
+The message then lists the classes, and RESTEasy Classic uses the same text in Quarkus 3.40.
+The check counts every concrete subclass of `Application`, with or without `@ApplicationPath`.
+
 Quarkus detects duplicate endpoints at build time and fails when the path, the method and the media types coincide.
+The property `quarkus.rest.fail-on-duplicate`, `true` by default, turns that failure into a warning when set to `false`.
+To confirm in v0.2.0: whether the rule also forbids a concrete `Application` subclass without `@ApplicationPath`.
 
 API-019 lets a deployment choose the base path of a capability.
 This specification fixes it to the capability id, so two capabilities never need to agree on it.
@@ -72,6 +76,10 @@ SmallRye OpenAPI emits one named document per profile at `/q/openapi-<id>`, besi
 The vendor extension produces the document per capability, and the path of API-022 is where a client finds it.
 The same resource code then produces the same document whether the capability runs embedded or alone.
 The `+mp.openapi.*+` settings apply to every document, so a per-capability value would leak into the others.
+
+Named OpenAPI documents exist since Quarkus 3.31, so the streams 3.33 and 3.40 both have them.
+SmallRye OpenAPI 4.3.5, which Quarkus 3.40 manages, writes OpenAPI 3.1.0 by default.
+It has no output for OpenAPI 3.2, and API-020 accepts version 3.1.
 
 [[CAP-405]]
 *CAP-405.* An operational endpoint of a capability MUST register through `NonApplicationRootPathBuildItem`.
@@ -93,6 +101,8 @@ Check: `examples/check-examples.py` on `examples/application.properties`, when a
 The separate gRPC server of Quarkus listens on port 9000 by default.
 The management interface listens on port 9000 by default too.
 The unified {abbr-http-first} server is the documented way to serve gRPC on the main port.
+Quarkus 4.0 removes the separate gRPC server and the property `quarkus.grpc.server.use-separate-server`.
+In 4.0, gRPC runs on the main {abbr-http} server, and the separate port 9000 is gone.
 
 == Configuration
 
@@ -109,7 +119,7 @@ The own settings of a capability are those of its plain-Java modules, its ports 
 The Quarkus extensions it relies on are the datasource, Flyway, Hibernate ORM, OpenAPI and the REST client.
 The `+quarkus.*+` properties that CAP-401, CAP-404, CAP-406 and CAP-502 name belong to those extensions, not to the capability.
 COD-203 puts the keys of a general-purpose Quarkus extension under `quarkus.<extension>`, and a capability is not one.
-The code specification points at this rule for capabilities from its next patch release.
+The code specification points at this rule for capabilities since its version 0.1.2.
 
 The plain-Java modules of a capability must work without Quarkus, which argues for a prefix that the foundation owns.
 SmallRye Config validates unknown keys under a mapped prefix and fails with a `ConfigValidationException`.
@@ -171,6 +181,11 @@ One outbox per application is the safe assumption.
 * link:https://www.postgresql.org/docs/current/ddl-schemas.html[Schemas, PostgreSQL documentation], PostgreSQL Global Development Group, current release. link:https://web.archive.org/web/20261220092448/https://www.postgresql.org/docs/current/ddl-schemas.html[Archived copy]
 * link:https://quarkus.io/blog/path-resolution-in-quarkus[Path resolution in Quarkus], Quarkus blog, 2021-03-04. link:https://web.archive.org/web/20260617104348/https://quarkus.io/blog/path-resolution-in-quarkus[Archived copy]
 * link:https://raw.githubusercontent.com/quarkusio/quarkus/e5a274a5079dae1181adde8965eb053ded0051bc/docs/src/main/asciidoc/resteasy.adoc[Using RESTEasy Classic, Only a single Jakarta REST application], Quarkus guides, source at commit e5a274a.
+* link:https://raw.githubusercontent.com/quarkusio/quarkus/620ecbe0135886fd52aef16b6a033486bd4c3fe7/independent-projects/resteasy-reactive/common/processor/src/main/java/org/jboss/resteasy/reactive/common/processor/scanning/ResteasyReactiveScanner.java[ResteasyReactiveScanner.java], Quarkus 3.40.2, source at commit 620ecbe.
+* link:https://raw.githubusercontent.com/quarkusio/quarkus/20f125ca22c74843bb56569fe9a812ed8ef535f6/docs/src/main/asciidoc/openapi-swaggerui.adoc[Using OpenAPI and Swagger UI, Multiple OpenAPI documents], Quarkus guides, source at tag 3.31.0, commit 20f125c.
+* link:https://raw.githubusercontent.com/quarkusio/quarkus/d5ffb48daf4508f955da34ec142425c9a926856b/docs/src/main/asciidoc/openapi-swaggerui.adoc[Using OpenAPI and Swagger UI, OpenAPI version], Quarkus guides, source at tag 3.40.2, commit d5ffb48.
+* link:https://raw.githubusercontent.com/smallrye/smallrye-open-api/f01ad1583d1fb0d95b6a5871ec20fb08590b88eb/model/src/main/java/io/smallrye/openapi/model/OpenApiVersion.java[OpenApiVersion.java], SmallRye OpenAPI 4.3.5, source at commit f01ad15.
+* link:https://github.com/quarkusio/quarkus/wiki/Migration-Guide-4.0[Migration Guide 4.0], Quarkus wiki, read 2026-12-24. link:https://web.archive.org/web/20261213115440/https://github.com/quarkusio/quarkus/wiki/Migration-Guide-4.0[Archived copy]
 * link:https://smallrye.io/smallrye-config/Main/config/mappings/[Mappings, SmallRye Config], SmallRye, read 2026-12-24. link:https://web.archive.org/web/20260514041344/https://smallrye.io/smallrye-config/Main/config/mappings/[Archived copy]
 * link:https://debezium.io/documentation/reference/stable/quarkus/outbox.html[Debezium Quarkus outbox extension], Debezium, stable release, read 2026-12-24. link:https://web.archive.org/web/20261225044444/https://debezium.io/documentation/reference/stable/quarkus/outbox.html[Archived copy]
 * link:https://docs.spring.io/spring-modulith/reference/events.html[Working with Application Events, Spring Modulith reference], Broadcom, version 2.2.0. link:https://web.archive.org/web/20261104005229/https://docs.spring.io/spring-modulith/reference/events.html[Archived copy]
@@ -180,5 +195,6 @@ One outbox per application is the safe assumption.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
+|0.1.1 |Unreleased |Corrects the notes of CAP-403 on the error text, adds the OpenAPI versions to CAP-404 and the Quarkus 4.0 note to CAP-406, and updates the pointer of the code specification.
 |0.1.0 |2026-12-26 |First version.
 |===

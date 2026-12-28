@@ -93,7 +93,12 @@ GraalVM has had an open request for reproducible native images since 2018.
 Lambdas get random names, the compiler runs in parallel, and the heap of the image keeps hash codes of identity.
 A report of November 2026 reached identical output only with a patched fork [unverified beyond the issue thread].
 The record above is what a body can verify instead.
-`quarkus.native.sources-only` writes the `native-image.args` file, and Mandrel 25.0.4.0 added the embedded {abbr-sbom}.
+`quarkus.native.sources-only` writes the `native-image.args` file.
+
+Mandrel builders may offer an embedded {abbr-sbom}.
+When the builder has none, the CycloneDX file of the build stands in.
+The registry proof of concept found no such option in Mandrel 25.0.5.1.
+To confirm in v0.2.0: the embedded {abbr-sbom} that this rule requires.
 
 == Containers
 
@@ -173,5 +178,6 @@ The {abbr-fpsot-first} ships no rule engine of its own, and this rule binds the 
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
+|0.1.1 |Unreleased |Corrects the note of CAP-606 on the embedded SBOM of Mandrel.
 |0.1.0 |2026-12-26 |First version.
 |===

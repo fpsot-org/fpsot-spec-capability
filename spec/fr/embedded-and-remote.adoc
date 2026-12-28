@@ -57,7 +57,7 @@ Vérification : `examples/check-examples.py` sur `examples/application.propertie
 
 Le guide du client REST rend une interface injectable et configurée par sa clé de configuration.
 Le délai de lecture par défaut est de 30000 millisecondes, qu’une capacité fixe à dessein plutôt que par défaut.
-La configuration {abbr-tls-first} du client suit SEC-040.
+La configuration {abbr-tls-first} du client suit API-080, la règle de transport de la spécification sur l’{abbr-api}.
 
 [[CAP-503]]
 *CAP-503.* Le contrat et la Javadoc de chaque opération de port DOIVENT la marquer idempotente ou non.
@@ -157,5 +157,6 @@ La boîte d’envoi fait du même événement un enregistrement que les deux mod
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
+|0.1.1 |Non publiée |Corrige le renvoi à la règle de transport dans la note de CAP-502.
 |0.1.0 |2026-12-26 |Première version.
 |===

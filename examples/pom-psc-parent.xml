@@ -64,6 +64,7 @@
     <!-- No fpsot.native.since or fpsot.native here: Maven properties inherit, and CAP-603 wants the
          declaration in the POM of each module, so that no module claims native support by accident. -->
     <enforcer.plugin.version>3.7.0</enforcer.plugin.version>
+    <fpsot.enforcer.deployment-ban.skip>false</fpsot.enforcer.deployment-ban.skip>
     <dependency.plugin.version>3.11.0</dependency.plugin.version>
     <jandex.plugin.version>3.5.0</jandex.plugin.version>
   </properties>
@@ -137,6 +138,28 @@
                 <requireMavenVersion>
                   <version>[3.9.6,4.0.0)</version>
                 </requireMavenVersion>
+              </rules>
+            </configuration>
+          </execution>
+          <execution>
+            <!-- COD-201: a module other than -deployment never depends on a deployment artifact.
+                 The -deployment module sets fpsot.enforcer.deployment-ban.skip to true in its own POM.
+                 Test scope stays allowed, since an extension test brings deployment artifacts there. -->
+            <id>enforce-no-deployment</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <skip>${fpsot.enforcer.deployment-ban.skip}</skip>
+              <rules>
+                <bannedDependencies>
+                  <excludes>
+                    <exclude>*:*-deployment:*:*:compile</exclude>
+                    <exclude>*:*-deployment:*:*:runtime</exclude>
+                    <exclude>*:*-deployment:*:*:provided</exclude>
+                  </excludes>
+                  <message>Only the -deployment module may depend on a deployment artifact (COD-201).</message>
+                </bannedDependencies>
               </rules>
             </configuration>
           </execution>

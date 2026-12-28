@@ -97,7 +97,12 @@ Les lambdas reçoivent des noms aléatoires et le compilateur tourne en parallè
 Le tas de l’image garde des codes de hachage d’identité.
 Un rapport de novembre 2026 n’a atteint une sortie identique qu’avec une branche modifiée [à vérifier au-delà du fil].
 Le compte rendu ci-dessus est ce qu’un organisme peut vérifier à la place.
-`quarkus.native.sources-only` écrit le fichier `native-image.args`, et Mandrel 25.0.4.0 a ajouté la {abbr-sbom} intégrée.
+`quarkus.native.sources-only` écrit le fichier `native-image.args`.
+
+Les constructeurs Mandrel peuvent offrir une {abbr-sbom} intégrée.
+Quand le constructeur n’en a pas, le fichier CycloneDX de la construction en tient lieu.
+La preuve de concept du registre n’a trouvé aucune telle option dans Mandrel 25.0.5.1.
+À confirmer en v0.2.0 : la {abbr-sbom} intégrée que cette règle exige.
 
 == Conteneurs
 
@@ -179,5 +184,6 @@ La {abbr-fpsot-first} ne livre aucun moteur de règles, et cette règle lie l’
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
+|0.1.1 |Non publiée |Corrige la note de CAP-606 sur la SBOM intégrée de Mandrel.
 |0.1.0 |2026-12-26 |Première version.
 |===

@@ -20,8 +20,8 @@ It also refuses an incompatible core version.
 This specification routes the naming and packaging of a capability onto those gates.
 A body that assembles several capabilities then gets one build error instead of a surprise at run time.
 
-An extension capability name is the feature that a Quarkus extension declares in `quarkus-extension.yaml`.
-It is not a capability in the sense of this specification.
+An extension capability name is a name that a Quarkus extension provides through its extension descriptor.
+It is not the feature of the extension, and not a capability in the sense of this specification.
 
 image::../../diagrams/module-kinds-en.svg["The modules of a capability and their allowed dependencies: the model, rules and api modules hold plain Java and import no framework; the runtime module depends on them and on Quarkus core; the deployment module depends on the runtime module; the client module depends on the api module; the app module assembles every block; the bom module manages the versions of all of them."]
 
@@ -140,15 +140,15 @@ It never feeds a build.
 
 == Pages
 
-* xref:modules.adoc[Modules] sets the module kinds, their suffixes and their import boundaries, CAP-100 to CAP-115.
-* xref:override.adoc[Override] sets the two routes by which an adopter replaces a rule, their precedence and the failures, CAP-200 to CAP-215.
-* xref:assembly.adoc[Assembly] sets the bill of materials, its import order and the reference assembly, CAP-300 to CAP-315.
-* xref:collisions.adoc[Collisions] sets the names that keep two capabilities apart in one application, CAP-400 to CAP-419.
-* xref:embedded-and-remote.adoc[Embedded and remote] sets how one port runs in a process or behind a network, CAP-500 to CAP-512.
-* xref:packaging.adoc[Packaging] sets the {abbr-jvm-first} artifact, the native option and the container image, CAP-600 to CAP-615.
-* xref:release-and-support.adoc[Release and support] sets Maven Central, the supply chain and the support window, CAP-700 to CAP-712.
-* xref:documentation.adoc[Documentation] sets what a capability documents, CAP-800 to CAP-810.
-* xref:conformance.adoc[Conformance] sets the suite, the composition test and the proof of concept, CAP-900 to CAP-906.
+* xref:modules.adoc[Modules] sets the module kinds, their suffixes and their import boundaries, CAP-100 to CAP-110.
+* xref:override.adoc[Override] sets the two routes by which an adopter replaces a rule, their precedence and the failures, CAP-200 to CAP-208.
+* xref:assembly.adoc[Assembly] sets the bill of materials, its import order and the reference assembly, CAP-300 to CAP-309.
+* xref:collisions.adoc[Collisions] sets the names that keep two capabilities apart in one application, CAP-400 to CAP-410.
+* xref:embedded-and-remote.adoc[Embedded and remote] sets how one port runs in a process or behind a network, CAP-500 to CAP-508.
+* xref:packaging.adoc[Packaging] sets the {abbr-jvm-first} artifact, the native option and the container image, CAP-600 to CAP-609.
+* xref:release-and-support.adoc[Release and support] sets Maven Central, the supply chain and the support window, CAP-700 to CAP-708.
+* xref:documentation.adoc[Documentation] sets what a capability documents, CAP-800 to CAP-807.
+* xref:conformance.adoc[Conformance] sets the suite, the composition test and the proof of concept, CAP-900 to CAP-904.
 
 Two informative pages follow the rules.
 
@@ -163,7 +163,7 @@ It cites the rules of the layer 0 and layer 1 specifications by number.
 * The naming specification owns the repository kind `psc` under NAM-020, and packages and artifact ids under NAM-021 to NAM-023.
 * The code specification owns the Java, Maven, Quarkus and native idioms under COD-100 to COD-114 and COD-200 to COD-213.
 This specification cites them and adds the contract of a capability.
-The overridable-rules page of the code specification points here from its next patch release.
+The overridable-rules page of the code specification points here since its version 0.1.2.
 * The {abbr-api} specification owns the resource paths under API-010 and the base path under API-019.
 It owns the description under API-022 and the events under API-100 to API-104.
 * The decisions specification defers the override contract to this specification under DEC-003.
@@ -183,7 +183,7 @@ No specification cites this one in version 0.1.
 This release cites these versions of the other specifications.
 
 * Writing v0.2.18, naming v0.5.2 and documentation v0.3.1.
-* Code v0.1.1, decisions v0.3.0, data types v0.2.0 and data models v0.1.2.
+* Code v0.1.2, decisions v0.3.0, data types v0.2.0 and data models v0.1.2.
 * RESTful API v0.2.0, testing v0.1.1, security v0.1.1, observability v0.1.1 and version control v0.3.1.
 * Registry v0.2.0, as the example of a layer 2 specification.
 
@@ -242,5 +242,6 @@ A fact that nobody read at its source carries the mark [unverified].
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
+|0.1.1 |Unreleased |Corrects the rule ranges of the page list, the extension capability name and the version of the code specification.
 |0.1.0 |2026-12-26 |First version.
 |===

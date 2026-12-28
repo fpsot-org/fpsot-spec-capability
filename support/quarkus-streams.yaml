@@ -33,6 +33,13 @@ streams:
     note: "Named on the documentation page as the release that introduced the quarkus-config-doc-maven-plugin; not a target stream, dates not read."
     source: {title: "Documenting your extension, Quarkiverse wiki", url: "https://github.com/quarkiverse/quarkiverse/wiki/DocumentingYourExtension", archive: "https://web.archive.org/web/20261225044310/https://github.com/quarkiverse/quarkiverse/wiki/DocumentingYourExtension"}
     checked: "2026-12-24"
+  - stream: "3.31"
+    lts: false
+    start: null
+    end: null
+    note: "Named on the collisions page as the release that introduced named OpenAPI documents; not a target stream, dates not read."
+    source: {title: "Using OpenAPI and Swagger UI, Quarkus guides, source at tag 3.31.0", url: "https://raw.githubusercontent.com/quarkusio/quarkus/20f125ca22c74843bb56569fe9a812ed8ef535f6/docs/src/main/asciidoc/openapi-swaggerui.adoc", archive: "https://raw.githubusercontent.com/quarkusio/quarkus/20f125ca22c74843bb56569fe9a812ed8ef535f6/docs/src/main/asciidoc/openapi-swaggerui.adoc"}
+    checked: "2026-12-28"
   - stream: "3.34"
     lts: false
     start: null
