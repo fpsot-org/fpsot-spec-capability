@@ -9,7 +9,6 @@ package org.fpsot.psc.example.runtime;
 
 import io.quarkus.arc.properties.IfBuildProperty;
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.transaction.Transactional.TxType;
 import org.fpsot.psc.example.api.LicensePort;
@@ -23,11 +22,14 @@ import org.fpsot.psc.example.rules.RenewalEligibility;
 @Transactional(TxType.REQUIRES_NEW)
 class LocalLicenseAdapter implements LicensePort {
 
-    @Inject
-    LicenseRepository licenses;
+    private final LicenseRepository licenses;
+    private final RenewalEligibility eligibility;
 
-    @Inject
-    RenewalEligibility eligibility;
+    /** Constructor injection, with a package-private constructor (COD-204). */
+    LocalLicenseAdapter(LicenseRepository licenses, RenewalEligibility eligibility) {
+        this.licenses = licenses;
+        this.eligibility = eligibility;
+    }
 
     /** Idempotent: reading the same license twice gives the same view. */
     @Override

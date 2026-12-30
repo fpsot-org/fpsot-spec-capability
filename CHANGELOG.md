@@ -6,6 +6,30 @@ and versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.h
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-30
+
+### Fixed
+
+- The page list of the index gives the rule ranges that the pages hold, such as CAP-100 to CAP-110 instead of CAP-100 to CAP-115.
+- The index cites code v0.1.2, and the index and CAP-407 say that the code specification points here since that version.
+- CAP-105 and the index: an extension capability name comes from `<capabilities><provides>` of the `extension-descriptor` goal, written as `provides-capabilities`, and is not the feature of an extension; the note quotes the duplicate-provider and duplicate-feature messages.
+- CAP-502 cites API-080 for the transport of the remote client, instead of SEC-040, which is the reporting channel for vulnerabilities.
+- CAP-203: the note names `ValidationPhaseBuildItem.ValidationErrorBuildItem`, the `Unsatisfied dependency for type` error, the order that the registry proof of concept observed, and `ConfigValidationException` with `SRCFG00050` for an unknown key; the Javadoc of `ConfigurationException` is now read.
+- CAP-403 quotes the Quarkus REST error `More than one Application class:` instead of a RESTEasy Classic text that Quarkus 3.40 does not hold, and names `quarkus.rest.fail-on-duplicate`.
+- CAP-404 says that named OpenAPI documents exist since Quarkus 3.31, and that SmallRye OpenAPI 4.3.5 writes OpenAPI 3.1.0, not 3.2; `support/quarkus-streams.yaml` lists 3.31.
+- CAP-206 says that `enableIfMissing` defaults to `false`, so the adapter of the default mode declares `enableIfMissing = true`.
+- CAP-200 and CAP-406 carry a note on Quarkus 4.0: `@DefaultBean` deprecated for `@Reserve` with `@Priority`, and the separate gRPC server and its property removed.
+- CAP-606 no longer says that Mandrel 25.0.4.0 added an embedded SBOM: the registry proof of concept found no such option in Mandrel 25.0.5.1, and the CycloneDX file of the build stands in.
+- Examples: `LocalLicenseAdapter.java` and the consumer bean of `OverrideTest.java` use constructor injection under COD-204; `pom-psc-parent.xml` adds a `bannedDependencies` execution for deployment artifacts under COD-201; `application.properties` sets `%prod.quarkus.flyway.example.clean-disabled=true` and the OCI labels `version` and `revision`.
+
+### To confirm in v0.2.0
+
+These findings would change a rule, so this patch only marks them in a note.
+
+- CAP-203: whether the rule keeps `ValidationErrorBuildItem`, and how it treats the `ConfigValidationException` of SmallRye Config.
+- CAP-403: whether the rule also forbids a concrete `Application` subclass without `@ApplicationPath`.
+- CAP-606: the embedded SBOM that the rule requires in the build record.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
@@ -61,5 +85,6 @@ The rules below rest on inference from documented building blocks rather than on
 - The Wayback Machine copies of the SILL dataset page and of a few other pages are older than the text read; the Quarkus guides, the GovStack pages and the wiki pages were saved on 2026-12-25.
 - The `examples` job reads text only; the first `fpsot-psc-*` repository, the registry proof of concept of CAP-903, is where the rules get built for real.
 
-[Unreleased]: https://github.com/fpsot-org/fpsot-spec-capability/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/fpsot-org/fpsot-spec-capability/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/fpsot-org/fpsot-spec-capability/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/fpsot-org/fpsot-spec-capability/releases/tag/v0.1.0

@@ -133,6 +133,10 @@ class PatchedEligibility implements RenewalEligibility {
 /** A bean that needs the provider; without any provider the build fails. */
 @ApplicationScoped
 class ConsumerOfEligibility {
-    @Inject
-    RenewalEligibility eligibility;
+    private final RenewalEligibility eligibility;
+
+    /** Constructor injection, with a package-private constructor (COD-204). */
+    ConsumerOfEligibility(RenewalEligibility eligibility) {
+        this.eligibility = eligibility;
+    }
 }

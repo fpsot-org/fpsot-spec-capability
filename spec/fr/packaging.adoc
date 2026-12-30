@@ -97,7 +97,12 @@ Les lambdas reçoivent des noms aléatoires et le compilateur tourne en parallè
 Le tas de l’image garde des codes de hachage d’identité.
 Un rapport de novembre 2026 n’a atteint une sortie identique qu’avec une branche modifiée [à vérifier au-delà du fil].
 Le compte rendu ci-dessus est ce qu’un organisme peut vérifier à la place.
-`quarkus.native.sources-only` écrit le fichier `native-image.args`, et Mandrel 25.0.4.0 a ajouté la {abbr-sbom} intégrée.
+`quarkus.native.sources-only` écrit le fichier `native-image.args`.
+
+Les constructeurs Mandrel peuvent offrir une {abbr-sbom} intégrée.
+Quand le constructeur n’en a pas, le fichier CycloneDX de la construction en tient lieu.
+La preuve de concept du registre n’a trouvé aucune telle option dans Mandrel 25.0.5.1.
+À confirmer en v0.2.0 : la {abbr-sbom} intégrée que cette règle exige.
 
 == Conteneurs
 
@@ -166,7 +171,7 @@ La {abbr-fpsot-first} ne livre aucun moteur de règles, et cette règle lie l’
 * link:https://www.graalvm.org/latest/reference-manual/native-image/overview/BuildOutput/[Native Image Build Output], manuel de référence GraalVM, lu le 2026-12-24. link:https://web.archive.org/web/20261207095208/https://www.graalvm.org/latest/reference-manual/native-image/overview/BuildOutput/[Copie archivée]
 * link:https://www.graalvm.org/latest/reference-manual/native-image/optimizations-and-performance/[Optimizations and Performance], manuel de référence GraalVM, lu le 2026-12-24. link:https://web.archive.org/web/20261126060150/https://www.graalvm.org/latest/reference-manual/native-image/optimizations-and-performance/[Copie archivée]
 * link:https://www.graalvm.org/latest/reference-manual/native-image/metadata/[Reachability Metadata], manuel de référence GraalVM, lu le 2026-12-24. link:https://web.archive.org/web/20261209225709/https://www.graalvm.org/latest/reference-manual/native-image/metadata/[Copie archivée]
-* link:https://quay.io/repository/quarkus/ubi10-quarkus-mandrel-builder-image?tab=tags[ubi10-quarkus-mandrel-builder-image tags], Quay.io, lu le 2026-12-24. link:https://web.archive.org/web/20261225044505/https://quay.io/repository/quarkus/ubi10-quarkus-mandrel-builder-image?tab=tags[Copie archivée]
+* link:https://quay.io/repository/quarkus/ubi10-quarkus-mandrel-builder-image?tab=tags[ubi10-quarkus-mandrel-builder-image tags], Quay.io, lu le 2026-12-24. link:https://github.com/quarkusio/quarkus-images/tree/005e6099f0ec585b861c0624735db7c02546b0ba/quarkus-mandrel-builder-image[Source au commit 005e609]
 * link:https://github.com/oracle/graal/issues/291[Reproducible builds for GraalVM Native Image, issue 291], Oracle GraalVM, ouvert depuis le 2018-01-28. link:https://web.archive.org/web/20260410171217/https://github.com/oracle/graal/issues/291[Copie archivée]
 * link:https://docs.sigstore.dev/cosign/signing/signing_with_containers/[Signing Containers], documentation Sigstore, lu le 2026-12-24. link:https://web.archive.org/web/20261220182622/https://docs.sigstore.dev/cosign/signing/signing_with_containers/[Copie archivée]
 * link:https://docs.github.com/en/actions/concepts/security/artifact-attestations[Artifact attestations], GitHub Docs, lu le 2026-12-24. link:https://web.archive.org/web/20261206123653/https://docs.github.com/en/actions/concepts/security/artifact-attestations[Copie archivée]
@@ -179,5 +184,6 @@ La {abbr-fpsot-first} ne livre aucun moteur de règles, et cette règle lie l’
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
+|0.1.1 |2026-12-30 |Corrige la note de CAP-606 sur la SBOM intégrée de Mandrel.
 |0.1.0 |2026-12-26 |Première version.
 |===

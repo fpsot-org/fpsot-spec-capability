@@ -87,9 +87,14 @@ An adapter module that implements a port of the capability MUST provide `org.fps
 A module MUST NOT provide an extension capability name under the id of another capability.
 Check: `examples/check-examples.py` on `examples/pom-runtime.xml`, and review.
 
-An extension capability name is the feature that a Quarkus extension declares in `quarkus-extension.yaml`, not a capability of this specification.
+An extension capability name is not the feature of an extension, nor a capability of this specification.
+The `<capabilities><provides>` element of the `extension-descriptor` goal declares it.
+The goal writes it as `provides-capabilities` in `META-INF/quarkus-extension.properties`.
+A duplicate feature fails instead with `Multiple extensions registered a feature of the same name:`.
+
 The capabilities guide allows one provider per name in an application.
 Two providers fail the build with an `IllegalStateException`, and so does a missing required capability.
+The message for two providers starts with `Please make sure there is only one provider of the following capabilities:`.
 Two implementations of one port in one assembly therefore fail the build with no extra code.
 The step `CapabilityAggregationStep` of Quarkus collects the names and reports the conflicts.
 Quarkus 4.0 changed the signature of `CapabilityContract` to `of(extension, provides, requires)`.
@@ -170,5 +175,6 @@ The name appears in the startup line of the application, which lists the install
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
+|0.1.1 |2026-12-30 |Corrects the note of CAP-105 on how an extension capability name is declared.
 |0.1.0 |2026-12-26 |First version.
 |===
