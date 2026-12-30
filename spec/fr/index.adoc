@@ -251,6 +251,6 @@ Un fait que personne n’a lu à sa source porte la marque [à vérifier].
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.1.1 |Non publiée |Corrige les plages de règles de la liste des pages, le nom de capacité d’extension et la version de la spécification sur le code.
+|0.1.1 |2026-12-30 |Corrige les plages de règles de la liste des pages, le nom de capacité d’extension et la version de la spécification sur le code.
 |0.1.0 |2026-12-26 |Première version.
 |===

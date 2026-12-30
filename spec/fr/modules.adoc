@@ -176,6 +176,6 @@ Le nom paraît dans la ligne de démarrage de l’application, qui liste les fon
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.1.1 |Non publiée |Corrige la note de CAP-105 sur la façon de déclarer un nom de capacité d’extension.
+|0.1.1 |2026-12-30 |Corrige la note de CAP-105 sur la façon de déclarer un nom de capacité d’extension.
 |0.1.0 |2026-12-26 |Première version.
 |===

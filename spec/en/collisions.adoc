@@ -195,6 +195,6 @@ One outbox per application is the safe assumption.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.1.1 |Unreleased |Corrects the notes of CAP-403 on the error text, adds the OpenAPI versions to CAP-404 and the Quarkus 4.0 note to CAP-406, and updates the pointer of the code specification.
+|0.1.1 |2026-12-30 |Corrects the notes of CAP-403 on the error text, adds the OpenAPI versions to CAP-404 and the Quarkus 4.0 note to CAP-406, and updates the pointer of the code specification.
 |0.1.0 |2026-12-26 |First version.
 |===

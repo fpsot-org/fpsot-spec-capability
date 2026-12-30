@@ -178,6 +178,6 @@ The {abbr-fpsot-first} ships no rule engine of its own, and this rule binds the 
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.1.1 |Unreleased |Corrects the note of CAP-606 on the embedded SBOM of Mandrel.
+|0.1.1 |2026-12-30 |Corrects the note of CAP-606 on the embedded SBOM of Mandrel.
 |0.1.0 |2026-12-26 |First version.
 |===

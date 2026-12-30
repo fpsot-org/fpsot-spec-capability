@@ -201,6 +201,6 @@ Une boîte d’envoi par application est l’hypothèse sûre.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.1.1 |Non publiée |Corrige les notes de CAP-403 sur le texte d’erreur, ajoute les versions OpenAPI à CAP-404 et la note sur Quarkus 4.0 à CAP-406, et met à jour le renvoi de la spécification sur le code.
+|0.1.1 |2026-12-30 |Corrige les notes de CAP-403 sur le texte d’erreur, ajoute les versions OpenAPI à CAP-404 et la note sur Quarkus 4.0 à CAP-406, et met à jour le renvoi de la spécification sur le code.
 |0.1.0 |2026-12-26 |Première version.
 |===

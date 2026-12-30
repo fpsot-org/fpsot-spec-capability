@@ -175,6 +175,6 @@ The name appears in the startup line of the application, which lists the install
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.1.1 |Unreleased |Corrects the note of CAP-105 on how an extension capability name is declared.
+|0.1.1 |2026-12-30 |Corrects the note of CAP-105 on how an extension capability name is declared.
 |0.1.0 |2026-12-26 |First version.
 |===

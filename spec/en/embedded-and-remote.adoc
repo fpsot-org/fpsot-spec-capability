@@ -157,6 +157,6 @@ The outbox turns the same event into a record that both modes deliver.
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.1.1 |Unreleased |Corrects the citation of the transport rule in the note of CAP-502.
+|0.1.1 |2026-12-30 |Corrects the citation of the transport rule in the note of CAP-502.
 |0.1.0 |2026-12-26 |First version.
 |===

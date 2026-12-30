@@ -242,6 +242,6 @@ A fact that nobody read at its source carries the mark [unverified].
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Change
-|0.1.1 |Unreleased |Corrects the rule ranges of the page list, the extension capability name and the version of the code specification.
+|0.1.1 |2026-12-30 |Corrects the rule ranges of the page list, the extension capability name and the version of the code specification.
 |0.1.0 |2026-12-26 |First version.
 |===

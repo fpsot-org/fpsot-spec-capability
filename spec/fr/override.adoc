@@ -188,6 +188,6 @@ Le test s’exécute dans le module de déploiement, non dans une application, c
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.1.1 |Non publiée |Corrige les notes de CAP-203 sur les types d’échec, et ajoute la note sur Quarkus 4.0 à CAP-200 et la note sur `enableIfMissing` à CAP-206.
+|0.1.1 |2026-12-30 |Corrige les notes de CAP-203 sur les types d’échec, et ajoute la note sur Quarkus 4.0 à CAP-200 et la note sur `enableIfMissing` à CAP-206.
 |0.1.0 |2026-12-26 |Première version.
 |===

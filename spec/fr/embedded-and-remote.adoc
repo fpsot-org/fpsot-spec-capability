@@ -157,6 +157,6 @@ La boîte d’envoi fait du même événement un enregistrement que les deux mod
 [cols="1,1,4",options="header"]
 |===
 |Version |Date |Changement
-|0.1.1 |Non publiée |Corrige le renvoi à la règle de transport dans la note de CAP-502.
+|0.1.1 |2026-12-30 |Corrige le renvoi à la règle de transport dans la note de CAP-502.
 |0.1.0 |2026-12-26 |Première version.
 |===
