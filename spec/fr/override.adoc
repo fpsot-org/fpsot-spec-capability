@@ -165,7 +165,7 @@ Le test s’exécute dans le module de déploiement, non dans une application, c
 * link:https://quarkus.io/guides/cdi-integration[CDI integration guide], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20261111141800/https://quarkus.io/guides/cdi-integration[Copie archivée]
 * link:https://quarkus.io/guides/writing-extensions[Writing your own extension], guides Quarkus, lu le 2026-12-24. link:https://web.archive.org/web/20261219041028/https://quarkus.io/guides/writing-extensions[Copie archivée]
 * link:https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html[Class ServiceLoader, Java SE 21 API], Oracle. link:https://web.archive.org/web/20261005125858/https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html[Copie archivée]
-* link:https://jakarta.ee/specifications/interceptors/2.2/apidocs/jakarta.interceptor/jakarta/interceptor/Interceptor.Priority.html[Interceptor.Priority, Jakarta Interceptors 2.2 API], Eclipse Foundation. link:https://web.archive.org/web/20261225044208/https://jakarta.ee/specifications/interceptors/2.2/apidocs/jakarta.interceptor/jakarta/interceptor/Interceptor.Priority.html[Copie archivée]
+* link:https://jakarta.ee/specifications/interceptors/2.2/apidocs/jakarta.interceptor/jakarta/interceptor/Interceptor.Priority.html[Interceptor.Priority, Jakarta Interceptors 2.2 API], Eclipse Foundation. link:https://raw.githubusercontent.com/jakartaee/interceptors/4dd9af5ff4abf1ceb2e143cc35e41e899b58719e/api/src/main/java/jakarta/interceptor/Interceptor.java[Source au commit 4dd9af5]
 
 === Références informatives
 

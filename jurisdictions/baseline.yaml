@@ -40,7 +40,7 @@ rows:
     topic: languages
     requirement: {en: "Publish user-facing documentation and data contracts in English and French; source code is not required in both languages.", fr: "Publier la documentation destinée aux utilisateurs et les contrats de données en anglais et en français; le code source n’est pas exigé dans les deux langues."}
     international: {en: "GovStack requires English documentation stored with the source and recommends that a building block be localizable.", fr: "GovStack exige une documentation en anglais conservée avec le source et recommande qu’une brique soit localisable."}
-    international_source: {title: "Quality, GovStack Cross-Functional Requirements", version: "2.2.0", date: "2026-12-24", url: "https://specs.govstack.global/architecture/6-cross-functional-requirements/6.4-quality", archive: "https://web.archive.org/web/20261225044556/https://specs.govstack.global/architecture/6-cross-functional-requirements/6.4-quality"}
+    international_source: {title: "Quality, GovStack Cross-Functional Requirements", version: "2.2.0", date: "2026-12-24", url: "https://specs.govstack.global/architecture/6-cross-functional-requirements/6.4-quality", archive: "https://raw.githubusercontent.com/GovStackWorkingGroup/cfr-architecture/aed3da486330ca5040d81f4e3992e30c9bc9f8be/spec/6-cross-functional-requirements/6.4-quality.md"}
     fpsot: {en: "Both languages for the documentation and the contracts; the code, its comments and its identifiers are not required in both.", fr: "Les deux langues pour la documentation et les contrats; le code, ses commentaires et ses identifiants ne sont pas exigés dans les deux."}
   - id: CAP-006
     topic: licenses

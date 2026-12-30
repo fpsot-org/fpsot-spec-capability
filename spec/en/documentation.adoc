@@ -97,7 +97,7 @@ The template also asks that every REQUIRED requirement map to a verification ite
 * link:https://docs.oracle.com/en/java/javase/21/docs/specs/javadoc/doc-comment-spec.html[Documentation Comment Specification for the Standard Doclet, JDK 21], Oracle. link:https://web.archive.org/web/20261118003303/https://docs.oracle.com/en/java/javase/21/docs/specs/javadoc/doc-comment-spec.html[Archived copy]
 * link:https://maven.apache.org/plugins/maven-javadoc-plugin/javadoc-mojo.html[javadoc:javadoc, Maven Javadoc Plugin], Apache Maven, version 3.12.0. link:https://web.archive.org/web/20261220163846/https://maven.apache.org/plugins/maven-javadoc-plugin/javadoc-mojo.html[Archived copy]
 * link:https://publiccodeyml.github.io/v0/schema.core.html[publiccode.yml core schema], publiccode.yml, version 0.8.0. link:https://web.archive.org/web/20261103005943/https://publiccodeyml.github.io/v0/schema.core.html[Archived copy]
-* link:https://specs.govstack.global/architecture/5-specification-framework/5.4-specification-template.md[Specification Template, GovStack Architecture], GovStack, version 2.2.0, read 2026-12-24. link:https://web.archive.org/web/20261225044031/https://specs.govstack.global/architecture/5-specification-framework/5.4-specification-template.md[Archived copy]
+* link:https://specs.govstack.global/architecture/5-specification-framework/5.4-specification-template.md[Specification Template, GovStack Architecture], GovStack, version 2.2.0, read 2026-12-24. link:https://raw.githubusercontent.com/GovStackWorkingGroup/cfr-architecture/aed3da486330ca5040d81f4e3992e30c9bc9f8be/spec/5-specification-framework/5.4-specification-template.md[Source at commit aed3da4]
 
 === Informative
 
