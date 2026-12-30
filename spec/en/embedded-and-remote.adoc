@@ -57,7 +57,7 @@ Check: `examples/check-examples.py` on `examples/application.properties`, and re
 
 The REST client guide makes an interface injectable and configured by its config key.
 The default read timeout is 30000 milliseconds, which a capability sets on purpose rather than by default.
-The {abbr-tls-first} configuration of the client follows API-080, the transport rule of the {abbr-api} specification.
+The {abbr-tls-first} configuration of the client follows API-080, the transport rule of the {abbr-api-first} specification.
 
 [[CAP-503]]
 *CAP-503.* The contract and the Javadoc of every port operation MUST mark it idempotent or not.
